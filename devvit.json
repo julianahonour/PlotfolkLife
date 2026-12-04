@@ -4,12 +4,12 @@
   "post": {
     "dir": "dist/client",
     "entrypoints": {
-      "default": { "entry": "index.html", "inline": true, "height": "tall" },
+      "default": { "entry": "index.html", "height": "tall" },
       "game": { "entry": "game.html" }
     }
   },
   "server": { "dir": "dist/server", "entry": "index.cjs" },
-  "permissions": { "redis": true, "reddit": true },
+  "permissions": { "redis": true, "reddit": { "enable": true } },
   "menu": {
     "items": [{
       "label": "Create Switchyard Stories post",
@@ -23,6 +23,6 @@
       "daily-city": { "endpoint": "/internal/cron/daily-city", "cron": "1 0 * * *" }
     }
   },
-  "marketingAssets": { "icon": "public/icon.png" },
+  "marketingAssets": { "icon": "assets/devvit-icon.png" },
   "scripts": { "build": "npm run build", "dev": "npm run build" }
 }

@@ -37,7 +37,7 @@ Npm failed with EAI_AGAIN and loopback listening returned EPERM in this environm
 
 ## Last working checkpoint
 
-The latest local commit that passes `npm test` is the verified source checkpoint. No deployable commit has been verified. See the Git log and docs/TEST_EVIDENCE.md.
+`baab151` is the first verified source checkpoint. Later commit notes and docs/TEST_EVIDENCE.md record subsequent checks. No deployable commit has been verified. See the Git log and docs/TEST_EVIDENCE.md.
 
 ## Next concrete tasks
 

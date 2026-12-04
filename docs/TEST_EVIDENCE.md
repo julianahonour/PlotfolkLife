@@ -2,7 +2,7 @@
 
 ## Executed December 4, 2026
 
-- `npm test` passed 10 tests. Coverage includes all backgrounds, the three job paths, loans excluded, banking and spending, home needs and possessions, branching rental consequences, UTC voter outcomes, 1/7/30-day absence, rate limit behavior, deletion and restart persistence.
+- `npm test` passed 10 tests. Coverage includes all backgrounds, the three job paths, banking and spending, home needs and possessions, branching rental consequences, UTC voter outcomes, 1/7/30-day absence, rate limit behavior, deletion and restart persistence.
 - The concurrency test runs through two simultaneous Request objects against the actual local HTTP request handler and verifies that only one purchase survives. It uses two simulated identities in separate cookie sessions.
 - `node --check` passed for source modules.
 - Hallmark static lint reported no failures after fixes. The render tier could not run without Puppeteer. The static social cover PNG was inspected and FFprobe reported 960 × 680.

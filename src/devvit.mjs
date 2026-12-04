@@ -1,4 +1,5 @@
 import { Hono } from 'hono';
+import { bodyLimit } from 'hono/body-limit';
 import { serve } from '@hono/node-server';
 import { context, createServer, getServerPort, reddit, redis } from '@devvit/web/server';
 import { apply, erase, GameError, snapshot, rollCity } from './game.mjs';
@@ -41,14 +42,12 @@ app.get('/api/health', async request => {
   return request.json({ ok: true });
 });
 app.get('/api/init', async request => request.json(snapshot(decodeWorld(await redis.get(key)), user(), Date.now())));
-app.post('/api/action', async request => {
+app.post('/api/action', bodyLimit({ maxSize: 4096, onError: request => request.json({ error: 'Action is too large.' }, 413) }), async request => {
   const id = user();
   if (!id) return request.json({ error: 'Sign in to Reddit to play.' }, 401);
   if (!request.req.header('content-type')?.startsWith('application/json')) return request.json({ error: 'Expected JSON.' }, 415);
-  const body = await request.req.text();
-  if (body.length > 4096) return request.json({ error: 'Action is too large.' }, 413);
   let action;
-  try { action = JSON.parse(body); }
+  try { action = await request.req.json(); }
   catch { return request.json({ error: 'Invalid action.' }, 400); }
   const result = await update(world => apply(world, id, action, Date.now()));
   return request.json(result);
