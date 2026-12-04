@@ -1,0 +1,28 @@
+{
+  "$schema": "https://developers.reddit.com/schema/config-file.v1.json",
+  "name": "switchyard-stories",
+  "post": {
+    "dir": "dist/client",
+    "entrypoints": {
+      "default": { "entry": "index.html", "inline": true, "height": "tall" },
+      "game": { "entry": "game.html" }
+    }
+  },
+  "server": { "dir": "dist/server", "entry": "index.cjs" },
+  "permissions": { "redis": true, "reddit": true },
+  "menu": {
+    "items": [{
+      "label": "Create Switchyard Stories post",
+      "location": "subreddit",
+      "forUserType": "moderator",
+      "endpoint": "/internal/menu/post-create"
+    }]
+  },
+  "scheduler": {
+    "tasks": {
+      "daily-city": { "endpoint": "/internal/cron/daily-city", "cron": "1 0 * * *" }
+    }
+  },
+  "marketingAssets": { "icon": "public/icon.png" },
+  "scripts": { "build": "npm run build", "dev": "npm run build" }
+}

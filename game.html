@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Live a life and shape a neighborhood in Switchyard Stories."><title>Switchyard Stories</title><link rel="icon" href="./icon.svg"><link rel="stylesheet" href="./src/style.css"></head>
+<body class="game"><main id="game">
+  <canvas id="world" aria-label="Switchyard city"></canvas><div id="world-labels" aria-hidden="true"></div>
+  <header class="hud" hidden><div><strong id="place">Juniper Square</strong><small id="character"></small></div><span id="balance"></span><button id="phone" type="button">Phone</button></header>
+  <section id="needs" class="needs" aria-label="Character needs" hidden></section>
+  <aside id="map" class="map" aria-label="Neighborhood map" hidden></aside>
+  <p id="mode" class="mode" hidden></p>
+  <div class="movement" hidden aria-label="Movement controls">
+    <button data-move="w" type="button" aria-label="Move north">↑</button>
+    <button data-move="a" type="button" aria-label="Move west">←</button>
+    <button data-move="s" type="button" aria-label="Move south">↓</button>
+    <button data-move="d" type="button" aria-label="Move east">→</button>
+  </div>
+  <button id="interact" type="button" hidden></button>
+  <section id="start" class="start"><img src="./icon.svg" width="54" height="54" alt=""><h1>Switchyard Stories</h1><p id="loading">Opening the city…</p><noscript>Enable JavaScript to live your Switchyard story.</noscript></section>
+  <p id="notice" role="status"></p>
+  <dialog id="panel" aria-labelledby="panel-title"><header><h2 id="panel-title"></h2><button type="button" id="close" aria-label="Close panel">×</button></header><div id="panel-body"></div></dialog>
+</main><script type="module" src="./src/play.mjs"></script></body></html>

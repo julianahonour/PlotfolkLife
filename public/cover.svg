@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="680" viewBox="0 0 960 680" role="img" aria-label="Switchyard neighborhood">
+<defs>
+<pattern id="brick" width="35" height="19" patternUnits="userSpaceOnUse"><path d="M0 1h35M0 10h35M18 1v9M5 10v9" stroke="#603c35" stroke-opacity=".16" fill="none"/></pattern>
+<pattern id="stone" width="55" height="27" patternUnits="userSpaceOnUse"><path d="M0 1h55M0 14h55M24 1v13M48 14v13" stroke="#71684a" stroke-opacity=".14" fill="none"/></pattern>
+</defs>
+<path fill="#b7cfb0" d="M0 0h960v680H0z"/>
+<circle cx="681" cy="159" r="102" fill="#f6d27e"/>
+<path fill="#92ad88" d="M0 318l95-70 102 44 95-105 125 93 122-70 127 102 170-79 124 81v225H0z"/>
+<path fill="#d9be94" d="M0 460l476-112 484 161v171H0z"/>
+<path fill="url(#stone)" d="M0 460l476-112 484 161v171H0z"/>
+<path fill="#526d64" d="M0 597l393-156 290 53 277 126v60H0z"/>
+<path d="M0 646l410-162 243 53 307 135" stroke="#f3d48e" stroke-width="7" stroke-dasharray="28 20" fill="none"/>
+<g stroke="#573d33" stroke-width="5" stroke-linejoin="round">
+<path fill="#d58161" d="M62 278l181-52 120 75v176l-184 51-117-67z"/>
+<path fill="url(#brick)" stroke="none" d="M63 279l116 72v175l-116-67z"/>
+<path fill="#a95348" d="M62 279l123-112 178 134-184 52z"/>
+<path fill="#f3c68d" d="M179 353l184-52v176l-184 51z"/>
+<path fill="#42675e" d="M209 394l42-12v72l-42 12zm91-26l35-10v55l-35 11z"/>
+<path fill="#f4e0b7" d="M179 387l184-52v19l-184 53z"/>
+<path fill="#719286" d="M522 275l140-35 107 59v128l-143 38-104-53z"/>
+<path fill="#f1cc8a" d="M522 275l124-88 123 112-143 37z"/>
+<path fill="#df9b62" d="M636 381l43-12v80l-43 11zm69-28l45-12v40l-45 13z"/>
+<path fill="#d6ad68" d="M386 254l69-36 77 30v111l-70 34-76-34z"/>
+<path fill="#986a54" d="M386 254l65-67 81 61-70 37z"/>
+<path fill="#567270" d="M479 295l30-14v44l-30 14z"/>
+</g>
+<g fill="#416c54"><ellipse cx="94" cy="494" rx="42" ry="21"/><ellipse cx="803" cy="469" rx="63" ry="30"/><ellipse cx="896" cy="514" rx="33" ry="16"/></g>
+<g fill="#7f5f48"><rect x="89" y="430" width="12" height="66"/><rect x="795" y="367" width="16" height="102"/><rect x="890" y="456" width="11" height="61"/></g>
+<g fill="#638454"><circle cx="80" cy="429" r="36"/><circle cx="109" cy="427" r="29"/><circle cx="778" cy="373" r="49"/><circle cx="828" cy="379" r="42"/><circle cx="898" cy="452" r="32"/></g>
+<ellipse cx="509" cy="499" rx="91" ry="28" fill="#a89373"/><ellipse cx="509" cy="489" rx="86" ry="28" fill="#f3dfb5"/><ellipse cx="509" cy="487" rx="72" ry="19" fill="#76a39b"/>
+<path d="M500 486v-48h17v48" fill="#efe0b6"/><ellipse cx="508" cy="439" rx="34" ry="9" fill="#efe0b6"/>
+<g transform="translate(414 516)"><ellipse cx="0" cy="64" rx="34" ry="10" fill="#263d34" opacity=".3"/><path d="M-15 37l-7 27h14l8-18 9 18h15l-9-27z" fill="#384d48"/><path d="M-24 18q24-20 48 0l-5 27h-38z" fill="#e7ab55"/><circle cy="0" r="19" fill="#925e48"/><path d="M-19 1q-4-30 26-22 17 4 13 22-19-10-39 0" fill="#44322d"/></g>
+</svg>

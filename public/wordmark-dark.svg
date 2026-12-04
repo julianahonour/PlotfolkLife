@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 648 150" role="img" aria-label="Switchyard Stories">
+<rect width="648" height="150" rx="20" fill="#213a32"/>
+<rect x="17" y="17" width="116" height="116" rx="19" fill="#29594a"/>
+<path d="M35 68V55l20-18 20 18v15h10V57l18-15 14 15v20H35z" fill="#fff2d4"/>
+<path d="M33 93h86M33 106h86M47 87v25m17-25v25m20-25v25m18-25v25" fill="none" stroke="#f2bd55" stroke-width="4"/>
+<text x="150" y="92" fill="#fff2d4" font-family="Georgia,serif" font-size="57" font-weight="bold" textLength="472" lengthAdjust="spacingAndGlyphs">Switchyard Stories</text>
+</svg>

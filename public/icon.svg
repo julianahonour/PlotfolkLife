@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Switchyard Stories">
+  <rect x="2" y="2" width="92" height="92" rx="19" fill="#29594a"/>
+  <path d="M17 57V40l12-13 12 13v17zm26 0V34l17-13 18 13v23z" fill="#fff2d4"/>
+  <path d="M27 43h6v14h-6m25-16h6v7h-6m12-7h6v7h-6" fill="#29594a"/>
+  <path d="M13 69h69M13 78h69M23 65v17m16-17v17m16-17v17m16-17v17" fill="none" stroke="#f2bd55" stroke-width="3"/>
+</svg>

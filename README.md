@@ -1,0 +1,30 @@
+# Switchyard Stories
+
+Everyone has a story. Live yours.
+
+Switchyard Stories is the provisional public title of Threadville, a 3D neighborhood life sim built for Reddit Interactive Posts. The current checkout is a vertical slice awaiting Reddit playtest.
+
+## Play
+
+1. Choose a nickname, background, skin, outfit, hair and aspiration.
+2. Walk with WASD, arrow keys or the on-screen arrows. Drag the scene to rotate the camera. Scroll to zoom.
+3. Approach a door and press E or use the interaction button. Walk to the counter, bed, wash station or other marker to use it.
+4. At Sunbeam Café, build the order in sequence. At Parcel Depot, sort colored packages or deliver a parcel to another physical location. Shifts pay LifeCoins.
+5. Restore needs, buy items or upgrade your apartment. Nia at the café remembers your visits and how you handle an overdue jacket rental.
+6. Vote at Civic Hall. The winning proposal changes tomorrow’s actual meal price or delivery wage. The City Chronicle reports the outcome.
+
+LifeCoins are fictional and have no monetary value. Player saves use a Reddit user ID on the platform. Phone → Settings includes save deletion.
+
+## Run and verify
+
+Use Node 24 or newer. For the local preview, run `npm run dev` and visit http://127.0.0.1:4173. Each browser session gets a local test identity. The preview uses native WebGL and saves to a gitignored file. It also offers the gameplay-preserving Canvas 2D compatibility renderer on devices without WebGL.
+
+```sh
+npm test
+npm install
+npm run build
+npx playwright install chromium
+npm run test:browser
+```
+
+The Devvit build uses Three.js, Hono, Devvit Redis and Scheduler. No external fetch domains are configured. Platform testing is tracked in [NEXT_SESSION.md](NEXT_SESSION.md), and actual test results are in [docs/TEST_EVIDENCE.md](docs/TEST_EVIDENCE.md).

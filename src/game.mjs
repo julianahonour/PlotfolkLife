@@ -1,0 +1,276 @@
+import { city, backgrounds, names, skins, outfits, aspirations, recipes, dailyKey, dayIndex, target } from './map.mjs';
+
+const startingNeeds = { hunger: 85, energy: 85, hygiene: 85, happiness: 75, social: 60 };
+const changed = (value, amount) => Math.max(0, Math.min(100, value + amount));
+export const createWorld = () => ({ version: 1, players: {}, days: {} });
+export class GameError extends Error {}
+
+function requireThat(condition, message) {
+  if (!condition) throw new GameError(message);
+}
+
+function getDay(world, day) {
+  return world.days[day] ??= { ballot: {}, votes: { meals: 0, transit: 0 }, shifts: 0 };
+}
+
+export function cityState(world, now) {
+  const day = dailyKey(now);
+  const yesterday = new Date(Date.parse(day) - 86400000).toISOString().slice(0, 10);
+  const before = world.days[yesterday]?.votes;
+  const policy = before && before.meals !== before.transit ? (before.meals > before.transit ? 'meals' : 'transit') : null;
+  const current = world.days[day];
+  return {
+    day, policy, votes: current?.votes ?? { meals: 0, transit: 0 }, shifts: current?.shifts ?? 0,
+    foodPrice: policy === 'meals' ? 3 : 7,
+    parcelPay: policy === 'transit' ? 24 : 18,
+    headline: policy === 'meals' ? 'City vote brings cheaper meals to the market' :
+      policy === 'transit' ? 'City vote boosts parcel delivery wages' :
+        ['Market Day at Juniper Square', 'The depot has a new parcel route', 'Sunbeam Café opens its daily counter'][dayIndex(day) % 3],
+  };
+}
+
+export function snapshot(world, id, now) {
+  const player = world.players[id];
+  if (!player) return { city: cityState(world, now), player: null, signedIn: Boolean(id) };
+  const view = structuredClone(player);
+  advance(view, now);
+  delete view.requests;
+  return { city: cityState(world, now), player: view, signedIn: true };
+}
+
+function advance(player, now) {
+  const day = dailyKey(now);
+  const elapsed = Math.max(0, Math.floor((now - player.updatedAt) / 900000));
+  if (elapsed > 0) {
+    for (const need of Object.keys(player.needs)) {
+      player.needs[need] = Math.max(Math.min(player.needs[need], 35), player.needs[need] - Math.min(25, elapsed * (need === 'hunger' ? 3 : 1)));
+    }
+    player.updatedAt += elapsed * 900000;
+  }
+  if (player.day === day) return;
+  player.day = day;
+  player.completed = [];
+  player.job = null;
+  if (player.showpiece && player.cash < 28) {
+    player.story = 'overdue';
+    player.journal.unshift('The jacket rental came due. Nia asked about the unopened invoice.');
+  } else if (player.showpiece) {
+    pay(player, -28, 'Showpiece renewal');
+  }
+  if (player.rented) {
+    if (player.cash >= 8) pay(player, -8, 'Apartment rent');
+    else {
+      player.rented = false;
+      player.journal.unshift('Juniper moved you back to the starter room after a missed rent payment.');
+    }
+  }
+  player.journal = player.journal.slice(0, 20);
+}
+
+function pay(player, amount, label) {
+  requireThat(player.cash + amount >= 0, 'You need more LifeCoins.');
+  player.cash += amount;
+  player.ledger.unshift({ amount, label, day: player.day });
+  player.ledger = player.ledger.slice(0, 20);
+}
+
+function at(player, location) {
+  requireThat(player.inside === location, 'Visit that building first.');
+}
+
+function finish(player, community, amount) {
+  const { kind } = player.job;
+  pay(player, amount, kind === 'cafe' ? 'Café shift' : kind === 'delivery' ? 'Parcel delivery' : 'Depot sorting');
+  player.completed.push(kind);
+  player.skills[kind]++;
+  player.xp += 10;
+  player.needs.energy = changed(player.needs.energy, -14);
+  player.needs.hunger = changed(player.needs.hunger, -8);
+  player.job = null;
+  community.shifts++;
+}
+
+export function apply(world, id, action, now) {
+  requireThat(id && typeof id === 'string', 'Sign in to Reddit to save your life.');
+  requireThat(action && typeof action === 'object' && typeof action.type === 'string' &&
+    typeof action.key === 'string' && /^[a-zA-Z0-9-]{8,64}$/.test(action.key), 'Invalid action.');
+  const state = cityState(world, now);
+  let player = world.players[id];
+  if (player?.requests.some(request => request.key === action.key)) return snapshot(world, id, now);
+  if (action.type === 'create') {
+    requireThat(!player, 'Your character already exists.');
+    requireThat(names.includes(action.name) && backgrounds.includes(action.background) &&
+      aspirations.includes(action.aspiration) && skins.includes(action.skin) &&
+      outfits.includes(action.outfit) && [0, 1, 2].includes(action.hair), 'Choose valid character options.');
+    const bonus = backgrounds.indexOf(action.background);
+    player = world.players[id] = {
+      version: 1, name: action.name, background: action.background, aspiration: action.aspiration,
+      skin: action.skin, outfit: action.outfit, hair: action.hair, cash: 32 + (bonus % 3) * 4,
+      savings: 0, clout: bonus % 4, credibility: 55 - (bonus % 3) * 4, trust: 10, xp: 0,
+      needs: { ...startingNeeds }, day: state.day, updatedAt: now, inside: null,
+      completed: [], requests: [], job: null, skills: { cafe: 0, delivery: 0, sorting: 0 },
+      rented: false, chair: false, bike: false, showpiece: false, story: null, spoke: null,
+      journal: ['Moved into Juniper’s starter room.'], ledger: [],
+    };
+  } else {
+    requireThat(player, 'Make a character first.');
+    advance(player, now);
+    const recent = player.requests.filter(request => now - request.at < 1000);
+    requireThat(recent.length < 8, 'Give the city a moment and try again.');
+    switch (action.type) {
+      case 'enter':
+        requireThat(!player.inside && city.some(site => site.id === action.site), 'Use a city entrance.');
+        player.inside = action.site;
+        break;
+      case 'leave':
+        requireThat(player.inside, 'You’re already outside.');
+        player.inside = null;
+        break;
+      case 'job': {
+        requireThat(['cafe', 'delivery', 'sorting'].includes(action.kind), 'Choose a shift.');
+        at(player, action.kind === 'cafe' ? 'cafe' : 'depot');
+        requireThat(!player.job && !player.completed.includes(action.kind), 'That shift is unavailable.');
+        requireThat(player.needs.energy >= 15 && player.needs.hunger >= 12, 'Rest and eat before taking a shift.');
+        player.job = { kind: action.kind, began: now, steps: [], target: target(state.day, action.kind) };
+        break;
+      }
+      case 'cancel':
+        player.job = null;
+        break;
+      case 'work': {
+        const job = player.job;
+        requireThat(job && now - job.began >= 600, 'Take a moment before working.');
+        const community = getDay(world, state.day);
+        if (job.kind === 'delivery') {
+          at(player, job.target);
+          requireThat(now - job.began >= 3000, 'The parcel is still being dispatched.');
+          finish(player, community, state.parcelPay);
+        } else if (job.kind === 'sorting') {
+          at(player, 'depot');
+          requireThat(action.item === job.target, 'That parcel goes in a different bin.');
+          job.steps.push(action.item);
+          if (job.steps.length === 3) finish(player, community, 13);
+          else job.target = ['blue', 'amber', 'green'].find(color => !job.steps.includes(color));
+        } else {
+          at(player, 'cafe');
+          const recipe = recipes[dayIndex(state.day) % recipes.length];
+          requireThat(action.item === recipe[job.steps.length], 'Check the order before adding an ingredient.');
+          job.steps.push(action.item);
+          if (job.steps.length === recipe.length) finish(player, community, 16);
+        }
+        break;
+      }
+      case 'food':
+        at(player, 'market');
+        pay(player, -state.foodPrice, 'Market meal');
+        player.needs.hunger = changed(player.needs.hunger, 38);
+        break;
+      case 'rest':
+      case 'wash':
+      case 'relax':
+        at(player, 'home');
+        if (action.type === 'rest') player.needs.energy = 100;
+        if (action.type === 'wash') player.needs.hygiene = 100;
+        if (action.type === 'relax') {
+          requireThat(player.chair, 'Bring home a reading chair first.');
+          player.needs.happiness = 100;
+        }
+        break;
+      case 'rent':
+        at(player, 'home');
+        requireThat(!player.rented, 'This apartment is already yours.');
+        pay(player, -24, 'Apartment deposit');
+        player.rented = true;
+        player.journal.unshift('Signed a lease for a brighter apartment at Juniper.');
+        break;
+      case 'buy': {
+        at(player, 'market');
+        const catalog = { chair: [16, 'Reading chair'], bike: [35, 'City bike'], showpiece: [22, 'Showpiece jacket rental'] };
+        const item = Object.hasOwn(catalog, action.item) ? catalog[action.item] : null;
+        requireThat(item && !player[action.item], 'That item is unavailable.');
+        pay(player, -item[0], item[1]);
+        player[action.item] = true;
+        if (action.item === 'showpiece') {
+          player.clout += 12;
+          player.story = 'attention';
+          player.journal.unshift('The gold rental jacket drew a crowd. It costs 28 LifeCoins to renew tomorrow.');
+        }
+        break;
+      }
+      case 'visit':
+        at(player, 'cafe');
+        requireThat(player.spoke !== state.day, 'Nia has gone back to the kitchen for today.');
+        player.spoke = state.day;
+        player.trust = changed(player.trust, 9);
+        player.needs.social = changed(player.needs.social, 25);
+        player.needs.happiness = changed(player.needs.happiness, 8);
+        player.journal.unshift(player.trust > 25 ? 'Nia saved you a seat by the window.' : 'Nia told you about the old rail loop.');
+        break;
+      case 'story':
+        at(player, 'cafe');
+        requireThat(player.story === 'overdue', 'There’s no overdue rental to discuss.');
+        requireThat(['return', 'keep'].includes(action.choice), 'Choose a response.');
+        if (action.choice === 'return') {
+          player.showpiece = false;
+          player.clout = Math.max(0, player.clout - 8);
+          player.credibility = changed(player.credibility, 12);
+          player.trust = changed(player.trust, 12);
+          player.story = 'resolved';
+          player.journal.unshift('You returned the jacket and told Nia the truth. She thanked you for trusting her.');
+        } else {
+          player.credibility = changed(player.credibility, -10);
+          player.trust = changed(player.trust, -6);
+          player.story = 'continued';
+          player.journal.unshift('You kept up appearances. Nia stopped bringing up the invoice.');
+        }
+        break;
+      case 'vote': {
+        at(player, 'hall');
+        requireThat(['meals', 'transit'].includes(action.choice), 'Choose a city proposal.');
+        const day = getDay(world, state.day);
+        requireThat(!day.ballot[id], 'You already voted today.');
+        day.ballot[id] = action.choice;
+        day.votes[action.choice]++;
+        player.voted = state.day;
+        break;
+      }
+      case 'bank':
+        at(player, 'hall');
+        requireThat(Number.isSafeInteger(action.amount) && action.amount >= 1 && action.amount <= 1000, 'Enter a whole amount from 1 to 1,000.');
+        if (action.direction === 'save') {
+          pay(player, -action.amount, 'Savings deposit');
+          player.savings += action.amount;
+        } else {
+          requireThat(action.direction === 'withdraw' && player.savings >= action.amount, 'Insufficient savings.');
+          player.savings -= action.amount;
+          pay(player, action.amount, 'Savings withdrawal');
+        }
+        break;
+      default:
+        throw new GameError('Unknown activity.');
+    }
+  }
+  player.journal = player.journal.slice(0, 20);
+  player.requests = [...player.requests.slice(-127), { key: action.key, at: now }];
+  return snapshot(world, id, now);
+}
+
+export function erase(world, id, now = Date.now()) {
+  requireThat(id, 'Sign in before deleting your save.');
+  delete world.players[id];
+  for (const [date, day] of Object.entries(world.days)) {
+    const vote = day.ballot[id];
+    if (!vote) continue;
+    delete day.ballot[id];
+    if (date === dailyKey(now)) day.votes[vote]--;
+  }
+}
+
+export function rollCity(world, now) {
+  const today = dailyKey(now);
+  getDay(world, today);
+  for (const [day, data] of Object.entries(world.days)) {
+    if (day < today) data.ballot = {};
+    if (dayIndex(today) - dayIndex(day) > 31) delete world.days[day];
+  }
+}

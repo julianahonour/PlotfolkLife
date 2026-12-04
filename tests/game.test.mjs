@@ -1,0 +1,168 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { randomUUID } from 'node:crypto';
+import { apply, cityState, createWorld, erase, rollCity, snapshot } from '../src/game.mjs';
+import { backgrounds, skins, outfits, aspirations, dailyKey, dayIndex, recipes } from '../src/map.mjs';
+import { decodeWorld } from '../src/persistence.mjs';
+
+const opening = Date.parse('2026-12-04T12:00:00Z');
+const day = 86400000;
+function play() {
+  const world = createWorld();
+  let now = opening;
+  const act = (id, type, props = {}) => apply(world, id, { type, key: randomUUID(), ...props }, now += 1000);
+  const create = (id, background = 0) => act(id, 'create', { name: 'Ari', skin: skins[0], hair: 0, outfit: outfits[0], aspiration: aspirations[0], background: backgrounds[background] });
+  const enter = (id, site) => act(id, 'enter', { site });
+  const leave = id => act(id, 'leave');
+  return { world, act, create, enter, leave, time: () => now, advance: offset => now += offset };
+}
+
+test('sign-in and version checks protect saves', () => {
+  const game = play();
+  assert.throws(() => game.create(null), /Sign in/);
+  assert.throws(() => game.create('unknown', 99), /Choose/);
+  const state = game.create('ari');
+  assert.equal(state.player.cash, 32);
+  assert.equal(Object.hasOwn(state.player, 'requests'), false);
+  assert.equal(snapshot(game.world, 'other', game.time()).player, null);
+  assert.equal(decodeWorld(JSON.stringify(game.world)).players.ari.name, 'Ari');
+  assert.equal(decodeWorld('{"players":{},"days":{}}').version, 1);
+  assert.throws(() => decodeWorld('{"version":999,"players":{},"days":{}}'));
+});
+
+test('all backgrounds create and can complete a café shift', () => {
+  for (const [background] of backgrounds.entries()) {
+    const game = play();
+    const { player } = game.create('ari', background);
+    game.enter('ari', 'cafe');
+    game.act('ari', 'job', { kind: 'cafe' });
+    const recipe = recipes[dayIndex(dailyKey(game.time())) % recipes.length];
+    const bad = ['bread', 'tomato', 'cheese'].find(item => item !== recipe[0]);
+    assert.throws(() => game.act('ari', 'work', { item: bad }), /Check the order/);
+    for (const item of recipe) game.act('ari', 'work', { item });
+    assert.equal(game.world.players.ari.cash, player.cash + 16);
+    assert.equal(game.world.players.ari.xp, 10);
+    assert.equal(game.world.players.ari.skills.cafe, 1);
+    assert.throws(() => game.act('ari', 'job', { kind: 'cafe' }), /unavailable/);
+  }
+});
+
+test('sorting and delivery use distinct validation and stable payout', () => {
+  const game = play();
+  game.create('ari');
+  game.enter('ari', 'depot');
+  game.act('ari', 'job', { kind: 'sorting' });
+  for (let i = 0; i < 3; i++) game.act('ari', 'work', { item: game.world.players.ari.job.target });
+  const delivery = game.act('ari', 'job', { kind: 'delivery' }).player.job;
+  assert.throws(() => game.act('ari', 'work'), /Visit/);
+  game.leave('ari');
+  game.enter('ari', delivery.target);
+  game.act('ari', 'work');
+  assert.equal(game.world.players.ari.cash, 63);
+  assert.equal(cityState(game.world, game.time()).shifts, 2);
+});
+
+test('housing, food, savings and possessions affect a persistent life', () => {
+  const game = play();
+  game.create('ari', 2);
+  game.enter('ari', 'market');
+  game.act('ari', 'food');
+  game.act('ari', 'buy', { item: 'chair' });
+  assert.equal(game.world.players.ari.needs.hunger, 100);
+  game.leave('ari');
+  game.enter('ari', 'home');
+  assert.throws(() => game.act('ari', 'rent'), /more LifeCoins/);
+  game.act('ari', 'relax');
+  game.act('ari', 'rest');
+  game.act('ari', 'wash');
+  assert.equal(game.world.players.ari.needs.happiness, 100);
+  assert.equal(game.world.players.ari.needs.energy, 100);
+  game.leave('ari');
+  game.enter('ari', 'hall');
+  game.act('ari', 'bank', { direction: 'save', amount: 5 });
+  assert.equal(game.world.players.ari.savings, 5);
+  assert.throws(() => game.act('ari', 'bank', { direction: 'withdraw', amount: 6 }));
+  game.act('ari', 'bank', { direction: 'withdraw', amount: 5 });
+  assert.equal(game.world.players.ari.cash, 17);
+  assert.equal(decodeWorld(JSON.stringify(game.world)).players.ari.chair, true);
+});
+
+test('unaffordable jacket renewals trigger a branching story based on server clock', () => {
+  for (const choice of ['return', 'keep']) {
+    const game = play();
+    game.create('ari');
+    game.enter('ari', 'market');
+    game.act('ari', 'buy', { item: 'showpiece' });
+    const before = snapshot(game.world, 'ari', game.time()).player;
+    assert.equal(before.story, 'attention');
+    game.leave('ari');
+    game.enter('ari', 'cafe');
+    assert.throws(() => game.act('ari', 'story', { choice }), /no overdue/);
+    game.advance(day);
+    assert.equal(snapshot(game.world, 'ari', game.time()).player.story, 'overdue');
+    const after = game.act('ari', 'story', { choice }).player;
+    assert.equal(after.credibility, before.credibility + (choice === 'return' ? 12 : -10));
+    assert.equal(after.showpiece, choice === 'keep');
+  }
+});
+
+test('two separate players vote and the next-day decision changes the game economy', () => {
+  const game = play();
+  for (const user of ['ari', 'bex', 'cass']) {
+    game.create(user);
+    game.enter(user, 'hall');
+    game.act(user, 'vote', { choice: user === 'cass' ? 'transit' : 'meals' });
+    assert.throws(() => game.act(user, 'vote', { choice: 'transit' }), /already voted/);
+  }
+  assert.equal(cityState(game.world, game.time()).foodPrice, 7);
+  game.advance(day);
+  rollCity(game.world, game.time());
+  const scheduled = structuredClone(game.world);
+  rollCity(game.world, game.time());
+  assert.deepEqual(game.world, scheduled);
+  assert.equal(cityState(game.world, game.time()).foodPrice, 3);
+  assert.equal(cityState(game.world, game.time()).votes.meals, 0);
+  game.leave('ari');
+  game.enter('ari', 'market');
+  assert.equal(game.act('ari', 'food').player.cash, 29);
+});
+
+test('long absences have bounded need loss and do not multiply rent', () => {
+  for (const length of [1, 7, 30]) {
+    const game = play();
+    game.create('ari');
+    game.enter('ari', 'home');
+    game.act('ari', 'rent');
+    game.advance(day * length);
+    const projected = snapshot(game.world, 'ari', game.time()).player;
+    assert.equal(projected.cash, 0);
+    assert.equal(projected.rented, true);
+    assert.equal(projected.ledger.filter(entry => entry.label === 'Apartment rent').length, 1);
+    assert.ok(Object.values(projected.needs).every(need => need >= 35));
+  }
+});
+
+test('repeated requests do not spend twice and deleting a save removes personal ballots', () => {
+  const game = play();
+  game.create('ari');
+  game.enter('ari', 'market');
+  const action = { type: 'buy', item: 'showpiece', key: randomUUID() };
+  apply(game.world, 'ari', action, game.time());
+  apply(game.world, 'ari', action, game.time());
+  assert.equal(game.world.players.ari.cash, 10);
+  game.leave('ari');
+  game.enter('ari', 'hall');
+  game.act('ari', 'vote', { choice: 'meals' });
+  erase(game.world, 'ari', game.time());
+  assert.equal(snapshot(game.world, 'ari', game.time()).player, null);
+  assert.equal(cityState(game.world, game.time()).votes.meals, 0);
+  assert.deepEqual(Object.keys(game.world.days[dailyKey(game.time())].ballot), []);
+});
+
+test('server-time rate limit caps bursts of valid actions', () => {
+  const game = play();
+  game.create('ari');
+  game.enter('ari', 'home');
+  for (let i = 0; i < 7; i++) apply(game.world, 'ari', { type: 'rest', key: randomUUID() }, game.time());
+  assert.throws(() => apply(game.world, 'ari', { type: 'rest', key: randomUUID() }, game.time()), /moment/);
+});
