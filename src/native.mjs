@@ -125,13 +125,15 @@ export function createNativeRenderer(canvas, scene, player) {
     gl.vertexAttribPointer(attributes[1], 3, gl.FLOAT, false, 24, 12);
     gl.drawArrays(gl.TRIANGLES, 0, mesh.count);
   }
+  const neighbors = new Map();
   let focus;
+  let view;
   return {
     draw(state, elapsed) {
       const width = canvas.clientWidth;
       const height = canvas.clientHeight;
       if (!width || !height) return [];
-      const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
+      const ratio = Math.min(window.devicePixelRatio || 1, state.quality?.ratio ?? 1.5);
       const pixelWidth = Math.floor(width * ratio);
       const pixelHeight = Math.floor(height * ratio);
       if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
@@ -147,6 +149,7 @@ export function createNativeRenderer(canvas, scene, player) {
       const right = unit(cross(forward, [0, 1, 0]));
       const up = cross(right, forward);
       const projection = [2.25 * height / width, 2.25];
+      view = { eye, forward, right, up, projection, width, height };
       const night = state.reducedMotion ? 0 : (1 - Math.cos(elapsed / 100)) * .5;
       gl.clearColor(.75 - night * .45, .84 - night * .48, .76 - night * .31, 1);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -160,16 +163,48 @@ export function createNativeRenderer(canvas, scene, player) {
         const offset = stride * (index % 2 === 0 ? 1 : -1);
         draw(limb, [state.x + Math.sin(state.angle) * offset, 0, state.z + Math.cos(state.angle) * offset], state.angle);
       });
-      return scene.labels.map(label => {
+      const players = state.players ?? [];
+      const visible = new Set();
+      for (const other of players) {
+        visible.add(other.id);
+        const style = [other.appearance.skin, other.appearance.hair, other.appearance.outfit, other.appearance.showpiece].join('/');
+        let model = neighbors.get(other.id);
+        if (!model || model.style !== style) {
+          if (model) gl.deleteBuffer(model.handle);
+          model = { ...buffer(avatar(other.appearance).map(([, part]) => part)), style };
+          neighbors.set(other.id, model);
+        }
+        draw(model, [other.x, 0, other.z], other.angle);
+      }
+      for (const [id, model] of neighbors) {
+        if (visible.has(id)) continue;
+        gl.deleteBuffer(model.handle);
+        neighbors.delete(id);
+      }
+      const labels = scene.labels.concat(players.map(other => ({
+        x: other.x, z: other.z, y: 2, label: other.appearance.name + ' (player)', remote: true,
+      })));
+      return labels.map(label => {
         const rel = subtract([label.x, label.y, label.z], eye);
         const depth = dot(forward, rel);
         return { ...label, x: (1 + dot(right, rel) * projection[0] / depth) * width / 2,
           y: (1 - dot(up, rel) * projection[1] / depth) * height / 2, hidden: depth <= .1 || depth >= 50 };
       });
     },
-    dispose() {
-      for (const mesh of [terrain, body, ...limbs]) gl.deleteBuffer(mesh.handle);
+    pickGround(x, y) {
+      if (!view) return null;
+      const { eye, forward, right, up, projection, width, height } = view;
+      const horizontal = (2 * x / width - 1) / projection[0];
+      const vertical = (1 - 2 * y / height) / projection[1];
+      const ray = forward.map((value, axis) => value + horizontal * right[axis] + vertical * up[axis]);
+      if (ray[1] >= 0) return null;
+      const distance = -eye[1] / ray[1];
+      return { x: eye[0] + ray[0] * distance, z: eye[2] + ray[2] * distance };
+    },
+    dispose(releaseContext = true) {
+      for (const mesh of [terrain, body, ...limbs, ...neighbors.values()]) gl.deleteBuffer(mesh.handle);
       gl.deleteProgram(program);
+      if (releaseContext) gl.getExtension('WEBGL_lose_context')?.loseContext();
     },
   };
 }

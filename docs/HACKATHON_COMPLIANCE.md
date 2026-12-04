@@ -7,4 +7,9 @@ Verified December 4, 2026. The deadline is December 8 at 6 PM PST, December 9 at
 - https://developers.reddit.com/docs/devvit_rules
 - https://developers.reddit.com/docs/capabilities/devvit-web/devvit_web_overview
 
-The provisional public name is Switchyard Stories because Threadville is already used by a Roblox game. App handle availability and formal brand clearance remain pending.
+Plotfolk Life is the amended public name. The preferred handle is unregistered from this workspace and needs a Devvit availability check. See [the name search record](BRAND_AVAILABILITY.md).
+
+Desktop and mobile play are project release criteria. The general launch and featuring guides cover a later public release. The competition allows a private app upload with an accessible judging installation. Equal-weight criteria are Delightful UX, Polish, Reddity and Daily Content.
+
+- https://developers.reddit.com/docs/guides/launch/launch-guide
+- https://developers.reddit.com/docs/guides/launch/feature-guide

@@ -1,5 +1,5 @@
 {
-  "name": "switchyard-stories",
+  "name": "plotfolk-life",
   "private": true,
   "type": "module",
   "engines": {
@@ -9,7 +9,8 @@
     "dev": "node src/local.mjs",
     "test": "node --test --test-isolation=none tests/*.test.mjs",
     "build": "vite build && esbuild src/devvit.mjs --bundle --platform=node --format=cjs --outfile=dist/server/index.cjs",
-    "test:browser": "playwright test"
+    "test:browser": "playwright test",
+    "report:bundle": "node scripts/bundle-report.mjs"
   },
   "dependencies": {
     "@devvit/web": "0.15.4",

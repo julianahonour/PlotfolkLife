@@ -1,3 +1,4 @@
+import { progressionView, recordProgress } from './progression.mjs';
 import { city, backgrounds, names, skins, outfits, aspirations, recipes, dailyKey, dayIndex, target } from './map.mjs';
 
 const startingNeeds = { hunger: 85, energy: 85, hygiene: 85, happiness: 75, social: 60 };
@@ -35,6 +36,8 @@ export function snapshot(world, id, now) {
   const view = structuredClone(player);
   advance(view, now);
   delete view.requests;
+  view.progression = progressionView(view);
+  delete view.activity;
   return { city: cityState(world, now), player: view, signedIn: true };
 }
 
@@ -88,6 +91,7 @@ function finish(player, community, amount) {
   player.needs.hunger = changed(player.needs.hunger, -8);
   player.job = null;
   community.shifts++;
+  recordProgress(player, 'work');
 }
 
 export function apply(world, id, action, now) {
@@ -250,6 +254,7 @@ export function apply(world, id, action, now) {
         throw new GameError('Unknown activity.');
     }
   }
+  if (action.type !== 'work') recordProgress(player, action.type);
   player.journal = player.journal.slice(0, 20);
   player.requests = [...player.requests.slice(-127), { key: action.key, at: now }];
   return snapshot(world, id, now);

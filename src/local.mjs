@@ -8,11 +8,11 @@ import { decodeWorld } from './persistence.mjs';
 const files = new Map([
   ['/', 'index.html'], ['/index.html', 'index.html'], ['/game.html', 'game.html'],
   ...['icon.svg', 'cover.svg', 'icon.png'].map(name => ['/' + name, 'public/' + name]),
-  ...['style.css', 'splash.mjs', 'play.mjs', 'map.mjs', 'scene.mjs', 'compat.mjs', 'native.mjs'].map(name => ['/src/' + name, 'src/' + name]),
+  ...['style.css', 'splash.mjs', 'brand.mjs', 'controls.mjs', 'quality.mjs', 'presence-client.mjs', 'presence-protocol.mjs', 'play.mjs', 'map.mjs', 'scene.mjs', 'compat.mjs', 'native.mjs'].map(name => ['/src/' + name, 'src/' + name]),
 ]);
-const mime = { html: 'text/html', mjs: 'text/javascript', css: 'text/css', svg: 'image/svg+xml', png: 'image/png' };
+const mime = { html: 'text/html', mjs: 'text/javascript', js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml', png: 'image/png' };
 
-export async function createLocalHandler({ path = '.threadville-save.json', clock = Date.now } = {}) {
+export async function createLocalHandler({ path = '.threadville-save.json', clock = Date.now, built = false } = {}) {
   const file = resolve(path);
   let world = decodeWorld(await readFile(file, 'utf8').catch(error => {
     if (error.code !== 'ENOENT') throw error;
@@ -38,7 +38,9 @@ export async function createLocalHandler({ path = '.threadville-save.json', cloc
     const send = (status, body) => Response.json(body, { status, headers });
     try {
       if (!pathname.startsWith('/api/')) {
-        const filename = files.get(pathname);
+        const entry = pathname === '/' ? '/index.html' : pathname;
+        const publicAsset = /^\/(?:assets\/)?[a-zA-Z0-9_.-]+\.(?:html|css|js|svg|png)$/.test(entry);
+        const filename = built ? (publicAsset ? 'dist/client' + entry : null) : files.get(pathname);
         if (!filename || !['GET', 'HEAD'].includes(request.method)) return send(404, { error: 'Page not found.' });
         const bytes = await readFile(new URL('../' + filename, import.meta.url));
         headers.set('content-type', mime[filename.split('.').at(-1)]);
@@ -73,7 +75,7 @@ export async function createLocalHandler({ path = '.threadville-save.json', cloc
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === new URL(import.meta.url).pathname) {
-  const handle = await createLocalHandler();
+  const handle = await createLocalHandler({ built: process.env.PLOTFOLK_BROWSER_BUILD === '1' });
   const server = createServer(async (request, response) => {
     try {
       const options = { method: request.method, headers: request.headers };

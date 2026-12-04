@@ -42,3 +42,9 @@ Npm failed with EAI_AGAIN and loopback listening returned EPERM in this environm
 ## Next concrete tasks
 
 Restore npm and loopback access, build, run browser tests, fix runtime issues, authenticate a dedicated Devvit identity, playtest the independent install, and capture genuine gameplay. Continue expanded systems after the Reddit slice is stable.
+
+## Amendment checkpoint
+
+Plotfolk Life is the public title in the existing Threadville repository. Implemented since the original checkpoint are keyboard and touch parity in source, joystick, pathfinding, camera gestures, adaptive Three.js graphics, a graphics retry path, live public-zone avatar source, daily goals and achievements. The Node suite passes 22 tests. Rendered browser behavior, Redis and Realtime under Devvit, and physical device behavior remain pending. The Codex process denied independent socket operations. The direct package and authentication steps are in docs/WORKSPACE_ACCESS.md.
+
+Asynchronous civic voting remains the independently tested multiplayer loop. Friendships, home visits, shared investigations, reporting and blocking, the fuller narrative catalogue, advanced vehicles, businesses and other expansion features remain open. No Devvit installation, judge-accessible post, remote push or verified gameplay video exists at this checkpoint.

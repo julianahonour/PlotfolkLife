@@ -12,3 +12,10 @@
 - `npm install --fetch-retries=0 --fetch-timeout=3000` failed with npm EAI_AGAIN resolving registry.npmjs.org. `npm run build` could not locate Vite.
 - `npm run dev` reached the listen call and returned EPERM for 127.0.0.1.
 - Playwright checks were authored and wired into CI. They were not executed here. No real browser screenshots, frame timings, mobile device results, Devvit Redis test, authenticated Reddit playtest or gameplay video were captured.
+
+## Amendment checkpoint, December 4, 2026
+
+- `npm test` passed 22 tests, including touch pathfinding, automatic quality changes, daily progress, presence bounds and privacy, a 36-reservation rolling limit, interpolation, and simulated transport transitions.
+- Module syntax checks passed. Hallmark static lint reported no failures, reflex findings or warnings for either entry. Rendered Hallmark and Impeccable checks remain pending.
+- Automated browser coverage now includes eight viewport projects and WebGL context loss and retry. `npm run test:browser` stopped because Playwright was unavailable. `npm run build` stopped because Vite was unavailable. CI is configured to run browser tests against the built Three.js client.
+- No live Devvit movement, actual message rates, latency, screenshots, frame rates or physical mobile results were measured. The local transport test uses an injected fixture.

@@ -1,13 +1,13 @@
-# Switchyard Stories
+# Plotfolk Life
 
 Everyone has a story. Live yours.
 
-Switchyard Stories is the provisional public title of Threadville, a 3D neighborhood life sim built for Reddit Interactive Posts. The current checkout is a vertical slice awaiting Reddit playtest.
+Plotfolk Life is the public title of Threadville, a 3D neighborhood life sim built for Reddit Interactive Posts. The current checkout is a vertical slice awaiting Reddit playtest.
 
 ## Play
 
 1. Choose a nickname, background, skin, outfit, hair and aspiration.
-2. Walk with WASD, arrow keys or the on-screen arrows. Drag the scene to rotate the camera. Scroll to zoom.
+2. Walk with WASD, arrow keys, the joystick or a tap on reachable ground. Drag to rotate the camera. Scroll or pinch to zoom. Use I for inventory and P for the phone.
 3. Approach a door and press E or use the interaction button. Walk to the counter, bed, wash station or other marker to use it.
 4. At Sunbeam Café, build the order in sequence. At Parcel Depot, sort colored packages or deliver a parcel to another physical location. Shifts pay LifeCoins.
 5. Restore needs, buy items or upgrade your apartment. Nia at the café remembers your visits and how you handle an overdue jacket rental.
@@ -23,8 +23,11 @@ Use Node 24 or newer. For the local preview, run `npm run dev` and visit http://
 npm test
 npm install
 npm run build
+npm run report:bundle
 npx playwright install chromium
 npm run test:browser
 ```
 
-The Devvit build uses Three.js, Hono, Devvit Redis and Scheduler. No external fetch domains are configured. Platform testing is tracked in [NEXT_SESSION.md](NEXT_SESSION.md), and actual test results are in [docs/TEST_EVIDENCE.md](docs/TEST_EVIDENCE.md).
+The Devvit build uses Three.js, Hono, Devvit Redis, Scheduler and Realtime. No external fetch domains are configured. Platform testing is tracked in [NEXT_SESSION.md](NEXT_SESSION.md), and actual test results are in [docs/TEST_EVIDENCE.md](docs/TEST_EVIDENCE.md).
+
+For testing the built Three.js client with the local server, run `PLOTFOLK_BROWSER_BUILD=1 npm run test:browser` after a successful build. This mode uses local test identities. See the [native Reddit acceptance checklist](docs/CROSS_PLATFORM_TEST.md) for device verification.

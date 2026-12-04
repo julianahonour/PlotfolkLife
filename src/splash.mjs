@@ -1,3 +1,6 @@
+import { applyBrand } from './brand.mjs';
+
+applyBrand(document);
 const button = document.querySelector('#play');
 button.addEventListener('click', async event => {
   if (location.hostname === '127.0.0.1' || location.hostname === 'localhost') {

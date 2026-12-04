@@ -166,3 +166,26 @@ test('server-time rate limit caps bursts of valid actions', () => {
   for (let i = 0; i < 7; i++) apply(game.world, 'ari', { type: 'rest', key: randomUUID() }, game.time());
   assert.throws(() => apply(game.world, 'ari', { type: 'rest', key: randomUUID() }, game.time()), /moment/);
 });
+
+test('daily goals rotate and badges reflect completed activities only', () => {
+  const game = play();
+  const initial = game.create('ari').player.progression;
+  assert.equal(initial.daysInLastWeek, 0);
+  assert.deepEqual(initial.badges, []);
+  game.enter('ari', 'cafe');
+  game.act('ari', 'job', { kind: 'cafe' });
+  assert.deepEqual(snapshot(game.world, 'ari', game.time()).player.progression.badges, []);
+  const order = recipes[dayIndex(dailyKey(game.time())) % recipes.length];
+  for (const item of order) game.act('ari', 'work', { item });
+  const played = snapshot(game.world, 'ari', game.time()).player.progression;
+  assert.equal(played.daysInLastWeek, 1);
+  assert.deepEqual(played.badges, ['First Paycheque']);
+  game.advance(day);
+  const next = snapshot(game.world, 'ari', game.time()).player.progression;
+  assert.notEqual(next.objective, initial.objective);
+  assert.equal(next.done, false);
+  game.advance(day * 7);
+  const absent = snapshot(game.world, 'ari', game.time()).player.progression;
+  assert.equal(absent.daysInLastWeek, 0);
+  assert.deepEqual(absent.badges, played.badges);
+});

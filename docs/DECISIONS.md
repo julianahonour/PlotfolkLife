@@ -1,6 +1,6 @@
 # Decisions
 
-- Keep Threadville as the internal repository name. Use Switchyard Stories provisionally in public-facing assets.
+- Keep Threadville as the internal repository and Plotfolk Life as the public brand. The previous slug only existed in local source. Preserve the storage key for compatible saves.
 - Keep local development dependency-free at runtime. npm registry DNS was unavailable during inspection.
 - Limit the initial city to a connected neighborhood with full interiors. Use reusable geometry and an overhead camera.
 - Use an optimistic installation-scoped Redis transaction to keep civic and economy effects consistent. Revisit contention before broad release.
@@ -10,3 +10,7 @@
   - https://lagoslife.app/wiki/how-to
   - https://developers.reddit.com/apps/arcane-arena
   - https://github.com/reddit/devvit-template-react
+- Give desktop, mobile and tablet the same simulation and progression. Use Pointer Events and tap routing across renderers. This follows the deployed iframe constraints reported by Planet Outpost.
+- Use HTTP plus Devvit Realtime and keep each presence record ephemeral. The installation-wide budget is intentionally lower than the documented platform ceiling. Asynchronous voting remains available independently of live movement.
+- Keep original procedural meshes and export the original open-book and rowhouse mark from a shared palette. No third-party model pack was imported. Collect real size, lighting and frame data after building the app.
+- Treat release evidence in this order: local domain tests, production bundle, actual desktop and mobile browser checks, then an authenticated Reddit test post.

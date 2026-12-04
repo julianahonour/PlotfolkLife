@@ -1,6 +1,6 @@
 {
   "$schema": "https://developers.reddit.com/schema/config-file.v1.json",
-  "name": "switchyard-stories",
+  "name": "plotfolk-life",
   "post": {
     "dir": "dist/client",
     "entrypoints": {
@@ -9,10 +9,10 @@
     }
   },
   "server": { "dir": "dist/server", "entry": "index.cjs" },
-  "permissions": { "redis": true, "reddit": { "enable": true } },
+  "permissions": { "redis": true, "realtime": true, "reddit": { "enable": true } },
   "menu": {
     "items": [{
-      "label": "Create Switchyard Stories post",
+      "label": "Create Plotfolk Life post",
       "location": "subreddit",
       "forUserType": "moderator",
       "endpoint": "/internal/menu/post-create"

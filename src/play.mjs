@@ -2,6 +2,12 @@ import { city, backgrounds, names, skins, outfits, aspirations, recipes, dayInde
 import { buildScene } from './scene.mjs';
 import { createNativeRenderer } from './native.mjs';
 import { createCompatibilityRenderer } from './compat.mjs';
+import { applyBrand, brand } from './brand.mjs';
+import { createPresenceClient } from './presence-client.mjs';
+import { createQualityController } from './quality.mjs';
+import { canWalk, createControls, walkingRoute } from './controls.mjs';
+
+applyBrand(document);
 
 const $ = selector => document.querySelector(selector);
 const dialog = $('#panel');
@@ -11,7 +17,14 @@ const board = $('#map');
 const mapDot = document.createElement('span');
 mapDot.className = 'map-dot';
 mapDot.setAttribute('aria-hidden', 'true');
-const input = new Set();
+const touchControls = matchMedia('(any-pointer: coarse)');
+let graphicsPreference = 'auto';
+let liveNeighbors = true;
+try {
+  graphicsPreference = localStorage.getItem('plotfolk.graphics') ?? 'auto';
+  liveNeighbors = localStorage.getItem('plotfolk.neighbors') !== 'off';
+} catch {}
+const quality = createQualityController({ touch: touchControls.matches, initial: graphicsPreference });
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const motion = { x: 0, z: 3.2, orbit: 0, angle: 0, zoom: 1, moving: false, reducedMotion: reducedMotion.matches };
 let data;
@@ -25,7 +38,17 @@ let venue;
 let threeModule;
 
 const local = location.hostname === '127.0.0.1' || location.hostname === 'localhost';
-if (!local || import.meta.env?.DEV) threeModule = import('./three.mjs').catch(() => null);
+const presence = local ? null : createPresenceClient({
+  getPosition: () => render ? { x: motion.x, z: motion.z, angle: motion.angle } : null,
+});
+function refreshPresence() {
+  const player = data?.player;
+  if (!presence) return;
+  if (!player || !liveNeighbors || document.hidden) presence.stop();
+  else presence.start(player.inside ?? 'street');
+}
+
+if (!local || import.meta.env?.DEV || import.meta.env?.PROD) threeModule = import('./three.mjs').catch(() => null);
 
 function message(text) {
   const notice = $('#notice');
@@ -55,7 +78,7 @@ function button(label, click) {
 }
 
 function open(title, fill) {
-  input.clear();
+  controls.clear();
   $('#panel-title').textContent = title;
   const body = $('#panel-body');
   body.replaceChildren();
@@ -100,6 +123,7 @@ async function transact(type, details = {}, success = '') {
       body: JSON.stringify({ type, key: crypto.randomUUID(), ...details }),
     });
     if (!before || before.inside !== data.player.inside) {
+      controls.clear();
       if (data.player.inside) {
         outsideEntrance = city.find(site => site.id === data.player.inside);
         Object.assign(motion, { x: 0, z: 3.2, orbit: 0 });
@@ -109,6 +133,7 @@ async function transact(type, details = {}, success = '') {
     }
     if (!before || ['buy', 'rent', 'story', 'enter', 'leave'].includes(type)) refreshScene();
     updateHud();
+    refreshPresence();
     if (before?.job && !data.player.job && type === 'work') success = 'Shift complete. Your wages are in your wallet.';
     message(success);
     if (venue) showVenue(venue);
@@ -152,17 +177,19 @@ function resetCanvas() {
   canvas = fresh;
   canvas.addEventListener('webglcontextlost', event => {
     event.preventDefault();
-    refreshScene(true);
+    if (event.currentTarget === canvas && render) refreshScene(true);
   });
-  bindCamera();
+  controls.bindCamera(canvas);
 }
 
 async function refreshScene(forceCompatibility = false) {
   const current = ++revision;
   const player = data.player;
   scene = buildScene(player);
-  render?.dispose();
+  const previous = render;
   render = null;
+  previous?.dispose(!forceCompatibility);
+  quality.resetSample();
   const three = !forceCompatibility && await threeModule;
   if (current !== revision) return;
   resetCanvas();
@@ -276,7 +303,7 @@ function interact() {
   else showVenue(candidate.id);
 }
 
-function phone() {
+function phone(initialTab = 'Today') {
   venue = null;
   open('Your phone', body => {
     const player = data.player;
@@ -285,6 +312,9 @@ function phone() {
     const pages = {
       Today: () => {
         chronicle(detail);
+        detail.append(node('p', (player.progression.done ? 'Completed: ' : 'Today’s goal: ') + player.progression.objective),
+          node('p', 'Active in the past week: ' + player.progression.daysInLastWeek + ' days.'));
+        if (player.progression.badges.length) detail.append(node('p', 'Achievements: ' + player.progression.badges.join(', ')));
         detail.append(node('p', player.job?.kind === 'delivery'
           ? 'Active parcel: ' + city.find(site => site.id === player.job.target).name
           : player.completed.length ? 'Shifts finished today: ' + player.completed.join(', ') : 'Take a shift at the depot or Sunbeam Café.'));
@@ -292,11 +322,11 @@ function phone() {
       Journal: () => {
         player.journal.forEach(entry => detail.append(node('p', entry)));
         if (player.xp > 0 || player.story) detail.append(button('Preview a shareable story', () => {
-          open('Share your Switchyard story', preview => {
+          open('Share your ' + brand.name + ' story', preview => {
             const summary = player.story === 'resolved'
-              ? 'I returned a rented jacket and told a friend the truth in Switchyard Stories.'
+              ? 'I returned a rented jacket and told a friend the truth in ' + brand.name + '.'
               : 'I completed ' + (player.skills.cafe + player.skills.delivery + player.skills.sorting) +
-                ' shifts in Switchyard Stories and started making a life in Juniper Square.';
+                ' shifts in ' + brand.name + ' and started making a life in Juniper Square.';
             const text = node('textarea');
             text.className = 'share-preview';
             text.readOnly = true;
@@ -323,7 +353,40 @@ function phone() {
         : detail.append(node('p', 'Your ledger is empty.')),
       Settings: () => {
         detail.append(node('p', 'Your Reddit account ID connects you to this fictional save. Your private balance, journal, and needs are visible only to you in game. LifeCoins have no monetary value.'));
-        detail.append(node('p', 'Use WASD, arrow keys or the on-screen controls. Drag to rotate the 3D camera.'));
+        detail.append(node('p', 'Use WASD, the arrow keys or the joystick to walk. Tap reachable ground to walk there, drag to turn, and scroll or pinch to zoom. Press E to interact, I for inventory, or P for the phone.'));
+        if (presence) {
+          const neighbors = node('label', 'Show live neighbors and share my fictional avatar');
+          const toggle = node('input');
+          toggle.type = 'checkbox';
+          toggle.checked = liveNeighbors;
+          toggle.addEventListener('change', () => {
+            liveNeighbors = toggle.checked;
+            try { localStorage.setItem('plotfolk.neighbors', liveNeighbors ? 'on' : 'off'); } catch {}
+            refreshPresence();
+          });
+          neighbors.append(toggle);
+          detail.append(neighbors);
+        }
+        const graphics = node('label', 'Graphics quality');
+        const options = node('select');
+        for (const [value, title] of Object.entries({ auto: 'Automatic', low: 'Low', medium: 'Medium', high: 'High' })) {
+          const option = node('option', title);
+          option.value = value;
+          options.append(option);
+        }
+        options.value = quality.mode;
+        options.addEventListener('change', () => {
+          quality.setMode(options.value);
+          try { localStorage.setItem('plotfolk.graphics', quality.mode); } catch {}
+        });
+        graphics.append(options);
+        detail.append(graphics);
+        const performance = render?.stats?.();
+        if (performance) detail.append(node('p', `${quality.level} quality · ${performance.drawCalls} draw calls · ${performance.triangles} triangles`));
+        if (canvas.dataset.renderer === 'compatibility') detail.append(button('Retry 3D graphics', () => {
+          close();
+          refreshScene();
+        }));
         const state = node('p', motion.reducedMotion ? 'Reduced motion enabled' : 'Reduced motion disabled');
         detail.append(button('Toggle reduced motion', () => {
           motion.reducedMotion = !motion.reducedMotion;
@@ -331,7 +394,7 @@ function phone() {
         }), state);
         detail.append(button('Delete save…', () => open('Delete your save?', confirmation => {
           confirmation.append(node('p', 'This removes your character and personal history.'), button('Permanently delete', async () => {
-            try { await api('/api/player', { method: 'DELETE' }); location.reload(); }
+            try { presence?.stop(); await api('/api/player', { method: 'DELETE' }); location.reload(); }
             catch (error) { confirmation.append(node('p', error.message)); }
           }));
         })));
@@ -339,13 +402,14 @@ function phone() {
     };
     for (const [label, show] of Object.entries(pages)) tabs.append(button(label, () => { detail.replaceChildren(); show(); }));
     body.append(tabs, detail);
-    pages.Today();
+    pages[initialTab]();
   });
 }
 
 function onboarding() {
   const start = $('#start');
-  start.replaceChildren(node('h1', 'Make yourself at home'), node('p', 'Choose who you’ll be in Switchyard.'));
+  start.replaceChildren(node('h1', 'Make yourself at home'), node('p', 'Choose who you’ll be in ' + brand.name + '.'));
+  if (presence) start.append(node('p', 'Other players in public places can see your fictional avatar. You can turn this off in Phone → Settings.'));
   const form = node('form');
   function select(label, key, options) {
     const wrap = node('label', label);
@@ -386,52 +450,30 @@ function onboarding() {
 function begin() {
   $('#start').hidden = true;
   $('.hud').hidden = false;
-  $('.movement').hidden = false;
+  $('#joystick').hidden = false;
   $('#needs').hidden = false;
   updateHud();
   if (!render) refreshScene();
-  message('Walk to a door. Press E or tap the interaction prompt.');
+  refreshPresence();
+  message(touchControls.matches ? 'Use the joystick or tap the ground. Walk up to a door to enter.'
+    : 'Walk up to a door. Press E or select the interaction prompt.');
 }
 
-function bindCamera() {
-  let pointer;
-  canvas.addEventListener('pointerdown', event => {
-    pointer = { id: event.pointerId, x: event.clientX };
-    canvas.setPointerCapture(event.pointerId);
-  });
-  canvas.addEventListener('pointermove', event => {
-    if (pointer?.id !== event.pointerId) return;
-    motion.orbit -= (event.clientX - pointer.x) * .009;
-    pointer.x = event.clientX;
-  });
-  for (const type of ['pointerup', 'pointercancel']) canvas.addEventListener(type, () => pointer = null);
-  canvas.addEventListener('wheel', event => {
-    event.preventDefault();
-    motion.zoom = Math.max(.72, Math.min(1.65, motion.zoom + Math.sign(event.deltaY) * .08));
-  }, { passive: false });
-}
-
-const keys = { arrowup: 'w', arrowleft: 'a', arrowdown: 's', arrowright: 'd' };
-window.addEventListener('keydown', event => {
-  if (!data?.player || dialog.open || event.target.matches?.('input,select')) return;
-  const key = keys[event.key.toLowerCase()] ?? event.key.toLowerCase();
-  if ('wasd'.includes(key) && key.length === 1) {
-    event.preventDefault();
-    input.add(key);
-  }
-  if (key === 'e') interact();
+const controls = createControls({
+  stick: $('#joystick'),
+  motion,
+  active: () => Boolean(data?.player && render && !dialog.open),
+  onInteract: interact,
+  onPhone: phone,
+  onInventory: () => phone('Inventory'),
+  onTap(x, y) {
+    const ground = render.pickGround?.(x, y);
+    if (!ground) return;
+    controls.walkTo(walkingRoute(motion, ground, Boolean(data.player.inside), scene.colliders));
+  },
 });
-window.addEventListener('keyup', event => input.delete(keys[event.key.toLowerCase()] ?? event.key.toLowerCase()));
-window.addEventListener('blur', () => input.clear());
-for (const control of document.querySelectorAll('[data-move]')) {
-  const key = control.dataset.move;
-  control.addEventListener('pointerdown', event => {
-    control.setPointerCapture(event.pointerId);
-    input.add(key);
-  });
-  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) control.addEventListener(type, () => input.delete(key));
-}
-$('#phone').addEventListener('click', phone);
+$('#phone').addEventListener('click', () => phone());
+$('#inventory').addEventListener('click', () => phone('Inventory'));
 $('#close').addEventListener('click', close);
 dialog.addEventListener('close', () => venue = null);
 $('#interact').addEventListener('click', interact);
@@ -449,38 +491,46 @@ const started = last;
 function frame(now) {
   const dt = Math.min((now - last) / 1000, .05);
   last = now;
-  if (render && data?.player) {
+  if (!document.hidden && render && data?.player) {
+    quality.record(now);
+    motion.quality = quality.preset;
+    motion.players = presence?.sample() ?? [];
     const player = data.player;
     const inside = Boolean(player.inside);
-    const dx = Number(input.has('d')) - Number(input.has('a'));
-    const dz = Number(input.has('s')) - Number(input.has('w'));
-    const speed = (player.bike && !inside ? 8.4 : 5) * dt / (dx && dz ? Math.SQRT2 : 1);
-    const cos = Math.cos(motion.orbit);
-    const sin = Math.sin(motion.orbit);
-    const x = (dx * cos + dz * sin) * speed;
-    const z = (dz * cos - dx * sin) * speed;
-    const permitted = (px, pz) => Math.abs(px) < (inside ? 6.32 : 25) && Math.abs(pz) < (inside ? 6.08 : 27) &&
-      !scene.colliders.some(box => Math.abs(px - box.x) < box.w / 2 + .29 && Math.abs(pz - box.z) < box.d / 2 + .29);
-    motion.moving = Boolean(x || z) && !dialog.open;
-    if (motion.moving) {
-      if (permitted(motion.x + x, motion.z)) motion.x += x;
-      if (permitted(motion.x, motion.z + z)) motion.z += z;
-      motion.angle = Math.atan2(x, z);
+    const speed = (player.bike && !inside ? 8.4 : 5) * dt;
+    const { x, z } = controls.movement(speed);
+    motion.moving = false;
+    if ((x || z) && !dialog.open && !busy) {
+      if (canWalk(motion.x + x, motion.z, inside, scene.colliders)) {
+        motion.x += x;
+        motion.moving ||= Boolean(x);
+      }
+      if (canWalk(motion.x, motion.z + z, inside, scene.colliders)) {
+        motion.z += z;
+        motion.moving ||= Boolean(z);
+      }
+      if (motion.moving) motion.angle = Math.atan2(x, z);
     }
     const labels = render.draw(motion, (now - started) / 1000);
     labels.forEach((label, index) => {
-      const item = sceneLabels.children[index];
-      if (!item) return;
+      let item = sceneLabels.children[index];
+      if (!item) {
+        item = node('span');
+        sceneLabels.append(item);
+      }
+      if (item.textContent !== label.label) item.textContent = label.label;
+      item.classList.toggle('player-label', Boolean(label.remote));
       item.hidden = Boolean(label.hidden);
       item.style.transform = 'translate(' + label.x + 'px,' + label.y + 'px) translate(-50%,-50%)';
     });
+    while (sceneLabels.children.length > labels.length) sceneLabels.lastElementChild.remove();
     mapDot.style.left = (motion.x + 25) * 2 + '%';
     mapDot.style.top = (motion.z + 27) / 54 * 100 + '%';
     const closest = context();
     const prompt = $('#interact');
     prompt.hidden = !closest;
     if (closest) {
-      const text = (closest.id === 'exit' ? 'Exit to ' : player.inside ? 'Use ' : 'Enter ') + closest.name + ' [E]';
+      const text = (closest.id === 'exit' ? 'Exit to ' : player.inside ? 'Use ' : 'Enter ') + closest.name + (touchControls.matches ? '' : ' [E]');
       if (prompt.textContent !== text) prompt.textContent = text;
     }
   }
@@ -524,4 +574,11 @@ async function refreshPublicCity() {
   }
 }
 setInterval(refreshPublicCity, 20000);
-document.addEventListener('visibilitychange', refreshPublicCity);
+document.addEventListener('visibilitychange', () => {
+  quality.resetSample();
+  refreshPresence();
+  refreshPublicCity();
+});
+
+window.addEventListener('pagehide', () => presence?.stop());
+window.addEventListener('pageshow', refreshPresence);
