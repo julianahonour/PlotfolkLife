@@ -189,3 +189,35 @@ test('daily goals rotate and badges reflect completed activities only', () => {
   assert.equal(absent.daysInLastWeek, 0);
   assert.deepEqual(absent.badges, played.badges);
 });
+
+test('a paid delivery opens a physical evidence route and a public correction appears in the next issue', () => {
+  const game = play();
+  game.create('ari');
+  game.enter('ari', 'press');
+  assert.throws(() => game.act('ari', 'route-story', { option: 'publish' }), /records/);
+  game.leave('ari');
+  game.enter('ari', 'depot');
+  const job = game.act('ari', 'job', { kind: 'delivery' }).player.job;
+  game.leave('ari');
+  game.enter('ari', job.target);
+  const afterDelivery = game.act('ari', 'work').player;
+  assert.equal(afterDelivery.routeStory.stage, 'investigating');
+  game.leave('ari');
+  game.enter('ari', 'depot');
+  game.act('ari', 'route-story', { option: 'read' });
+  assert.throws(() => game.act('ari', 'route-story', { option: 'read' }), /records/);
+  game.leave('ari');
+  game.enter('ari', 'hall');
+  game.act('ari', 'route-story', { option: 'read' });
+  game.leave('ari');
+  game.enter('ari', 'press');
+  const published = game.act('ari', 'route-story', { option: 'publish' });
+  assert.equal(published.player.routeStory.resolution, 'publish');
+  assert.equal(published.player.credibility, afterDelivery.credibility + 6);
+  assert.equal(published.city.routeCorrection, false);
+  assert.throws(() => game.act('ari', 'route-story', { option: 'internal' }), /records/);
+  game.advance(day);
+  const neighbor = game.create('bex');
+  assert.equal(neighbor.city.routeCorrection, true);
+  assert.equal(neighbor.player.routeStory, undefined);
+});

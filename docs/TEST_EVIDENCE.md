@@ -19,3 +19,5 @@
 - Module syntax checks passed. Hallmark static lint reported no failures, reflex findings or warnings for either entry. Rendered Hallmark and Impeccable checks remain pending.
 - Automated browser coverage now includes eight viewport projects and WebGL context loss and retry. `npm run test:browser` stopped because Playwright was unavailable. `npm run build` stopped because Vite was unavailable. CI is configured to run browser tests against the built Three.js client.
 - No live Devvit movement, actual message rates, latency, screenshots, frame rates or physical mobile results were measured. The local transport test uses an injected fixture.
+
+The subsequent story checkpoint raised the passing suite to 23 tests. It verifies the delivery trigger, separate physical evidence locations, rejection of replay and premature resolution, and the public correction appearing in a different player's next-day Chronicle. The Plotfolk Life wordmark and social graphic were inspected directly. FFprobe reported 1200 × 630 for the social graphic and 1024 × 1024 for the Devvit icon.

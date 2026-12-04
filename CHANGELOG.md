@@ -15,3 +15,4 @@
 - Added bounded public-zone presence using Devvit Realtime and short-lived Redis state.
 - Added rotating daily goals and verified-action achievements.
 - Expanded browser coverage to eight desktop, mobile and tablet layouts and documented native verification.
+- Added The Duplicated Route, a paid-delivery investigation with a private resolution or a next-day public Chronicle correction.

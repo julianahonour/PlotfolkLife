@@ -1,4 +1,5 @@
 import { city, backgrounds, names, skins, outfits, aspirations, recipes, dayIndex } from './map.mjs';
+import { routeStoryActions, routeStoryHint } from './stories.mjs';
 import { buildScene } from './scene.mjs';
 import { createNativeRenderer } from './native.mjs';
 import { createCompatibilityRenderer } from './compat.mjs';
@@ -282,9 +283,10 @@ function showVenue(id) {
         });
       }));
     }
-    if (id === 'depot' && job) add('Cancel active shift', 'cancel', {}, 'Shift canceled.');
-
-    if (job && id === 'depot') add('End shift early', 'cancel');
+    if (id === 'depot' && job) add('End shift early', 'cancel', {}, 'Shift ended.');
+    for (const action of routeStoryActions(player)) {
+      if (player.inside === id) add(action.label, 'route-story', { option: action.option }, 'Journal updated.');
+    }
     if (!body.children.length) paragraph('The counter has closed for today. Try the other workplaces.');
   });
 }
@@ -293,6 +295,8 @@ function chronicle(body) {
   body.append(node('p', data.city.day), node('h3', data.city.headline),
     node('p', data.city.shifts + ' completed shifts have been recorded today.'),
     node('p', 'The current ballot funds tomorrow’s market meals or parcel wages.'));
+  if (data.city.routeCorrection) body.append(node('p', 'Corrections: Dispatch has updated route 12 to reflect the new street name.'));
+
 }
 
 function interact() {
@@ -320,6 +324,8 @@ function phone(initialTab = 'Today') {
           : player.completed.length ? 'Shifts finished today: ' + player.completed.join(', ') : 'Take a shift at the depot or Sunbeam Café.'));
       },
       Journal: () => {
+        const hint = routeStoryHint(player.routeStory);
+        if (hint) detail.append(node('p', hint));
         player.journal.forEach(entry => detail.append(node('p', entry)));
         if (player.xp > 0 || player.story) detail.append(button('Preview a shareable story', () => {
           open('Share your ' + brand.name + ' story', preview => {

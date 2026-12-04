@@ -1,3 +1,4 @@
+import { applyRouteStory, openRouteStory } from './stories.mjs';
 import { progressionView, recordProgress } from './progression.mjs';
 import { city, backgrounds, names, skins, outfits, aspirations, recipes, dailyKey, dayIndex, target } from './map.mjs';
 
@@ -21,7 +22,7 @@ export function cityState(world, now) {
   const policy = before && before.meals !== before.transit ? (before.meals > before.transit ? 'meals' : 'transit') : null;
   const current = world.days[day];
   return {
-    day, policy, votes: current?.votes ?? { meals: 0, transit: 0 }, shifts: current?.shifts ?? 0,
+    day, policy, routeCorrection: !!world.days[yesterday]?.routeCorrection, votes: current?.votes ?? { meals: 0, transit: 0 }, shifts: current?.shifts ?? 0,
     foodPrice: policy === 'meals' ? 3 : 7,
     parcelPay: policy === 'transit' ? 24 : 18,
     headline: policy === 'meals' ? 'City vote brings cheaper meals to the market' :
@@ -92,6 +93,7 @@ function finish(player, community, amount) {
   player.job = null;
   community.shifts++;
   recordProgress(player, 'work');
+  if (kind === 'delivery') openRouteStory(player);
 }
 
 export function apply(world, id, action, now) {
@@ -228,6 +230,13 @@ export function apply(world, id, action, now) {
           player.journal.unshift('You kept up appearances. Nia stopped bringing up the invoice.');
         }
         break;
+      case 'route-story': {
+        const result = applyRouteStory(player, action.option);
+        requireThat(result, 'Visit the relevant desk and check both records first.');
+        if (result.publicCorrection) getDay(world, state.day).routeCorrection = true;
+        if (action.option !== 'read') recordProgress(player, 'story');
+        break;
+      }
       case 'vote': {
         at(player, 'hall');
         requireThat(['meals', 'transit'].includes(action.choice), 'Choose a city proposal.');
