@@ -5,8 +5,8 @@ Updated 2026-12-08, after the first pushed recovery checkpoint. Read this with `
 | Field | Current fact |
 | --- | --- |
 | Phase | P0 Redis recovery locally verified; P1 naming/preview and P2 structured Fake Stories partially integrated |
-| Active branch | `checkpoint/plotfolk-development`; first pushed checkpoint `2312ac31e03b3089c65a9fd08cf4c56debe95592` |
-| Latest verified remote | `origin/main` `3e183a2e00acdecb6097403d7fc015346e2e3c70` after fresh fetch; no newer remote work |
+| Active branch | `checkpoint/plotfolk-development`; latest verified remote checkpoint `863c0f3f60f8f3b71dc593c5038718a54d2126eb` |
+| Latest verified remote | `origin/checkpoint/plotfolk-development` `863c0f3f60f8f3b71dc593c5038718a54d2126eb`; `origin/main` remains `3e183a2` |
 | Last successful fast tests | `npm test`: 41 passed, 0 failed, 0 skipped including isolated Fake Life and story-manifest tests |
 | Last build | `npm run build` passed after Story Workshop and in-game feed UI integration; final browser inspection pending |
 | Browser evidence | `.last-run.json` says passed for the prior eight-layout run; its bundle predated the final source edits and its command output was interrupted by shutdown, so final-code browser confirmation remains pending |
@@ -21,6 +21,7 @@ The checkout had no staged changes or stashes. Git reflog ended at the fast-forw
 
 - Fake Stories domain has 16 categories and safe curated parts. `src/game.mjs` now has server actions and public snapshots, and `src/play.mjs` has a Chronicle workshop plus in-game phone feed. Domain and integration Node tests pass; focused browser journey, visual audit and native deployment are still pending.
 - The local unbundled preview intentionally falls back to text; bundled Devvit 3D preview needs browser inspection after final build.
+- `browser/reddit-first.spec.mjs` is a new focused test for the identity preview, physical Chronicle entry, workshop, response, rename and reload. It is authored but not yet run; push its source as an incomplete checkpoint before the long browser run.
 - The naming catalogue, rename and story state are backward compatible with old version-1 saves in source, but migration must be tested on an old save and live upgrade must not be inferred from local tests.
 - Genuine two-account Realtime, independent saves, votes, same-account cross-device persistence, public judging access and complete physical mobile acceptance are still unverified.
 - `src/story-manifest.mjs` now authors exactly 40 definitions and 12 linked three-stage arcs with a validator. Only the two existing jacket and route stories have live engines; the other 38 definitions remain manifest-only, so the playable Living Story Engine target is incomplete.
