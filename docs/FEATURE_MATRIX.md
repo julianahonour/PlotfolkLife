@@ -16,7 +16,7 @@ Statuses refer to evidence, not intent. **Implemented** means source exists with
 | Existing paid role loops | `src/game.mjs`; café, sorting, delivery | tested locally | Native journey on phone and desktop |
 | Reddit-inspired role loops | `src/role-activities.mjs`, `src/game.mjs`, `src/play.mjs`: 10 structured role activities with persistent skills and daily limits | tested locally | Browser/native completion of each; expand beyond the ten current roles |
 | Six-location 3D neighborhood | `src/map.mjs`, `src/three.mjs`, browser screenshots | tested locally | Native door and activity coverage |
-| Eight Reddit-inspired districts | No district expansion | manual check pending | Real geometry, interiors, NPCs, interactions, navigation |
+| Eight Reddit-inspired districts | `src/map.mjs` and `src/scene.mjs`: eight named venue districts, with new Meme Arcade and Community Commons interiors and role/community interactions; original six retained | tested locally | Browser navigation for both new venues; broader district environments and NPC routines remain |
 | Experience Archive | `src/archive.mjs`, `src/game.mjs`, `src/play.mjs`; completed own outcomes plus clearly authored related paths | tested locally | Browser/native journey, consent-based sharing and broader outcomes |
 | Chronicle and civic consequences | `src/game.mjs`, `src/play.mjs`; source-labelled headline, actual story/shift counts and ballot result | tested locally | Two-account live vote and next-day change |
 | Fictional community feed | Story feed in `src/play.mjs`, public projection in `src/game.mjs` | tested locally | Browser/native check, more actual game-state entries and privacy controls |

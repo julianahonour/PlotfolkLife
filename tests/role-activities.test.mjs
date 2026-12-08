@@ -79,7 +79,7 @@ test('role actions validate evidence, supported components and independent share
   performRoleActivity(person, world, { role: 'investigator', response: { conclusion: 'map-update' }, key: key() }, now);
   person.inside = 'hall';
   selectRole(person, { role: 'memelord', key: key() }, now);
-  person.inside = 'market';
+  person.inside = 'arcade';
   assert.throws(() => performRoleActivity(person, world, { role: 'memelord', response: { template: '<script>', caption: 'gentle' }, key: key() }, now), RoleActivityError);
   performRoleActivity(person, world, { role: 'memelord', response: { template: 'parcel', caption: 'gentle' }, key: key() }, now);
 
@@ -87,6 +87,7 @@ test('role actions validate evidence, supported components and independent share
   for (const [member, contribution] of [[person, 'prepare'], [other, 'invite']]) {
     member.inside = 'hall';
     selectRole(member, { role: 'organizer', key: key() }, now);
+    member.inside = 'commons';
     performRoleActivity(member, world, { role: 'organizer', response: { contribution }, key: key() }, now);
   }
   assert.equal(roleView(person, world, now).sharedGarden.contributions, 2);

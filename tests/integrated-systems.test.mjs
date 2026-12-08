@@ -3,6 +3,8 @@ import { test } from 'node:test';
 import { apply, createWorld, snapshot, rollCity, erase } from '../src/game.mjs';
 import { roleChallenge } from '../src/role-activities.mjs';
 import { canVisitHome } from '../src/communities.mjs';
+import { city } from '../src/map.mjs';
+import { buildScene } from '../src/scene.mjs';
 
 const now = Date.parse('2026-12-08T12:00:00Z');
 const action = (world, id, type, details = {}, at = now) => apply(world, id,
@@ -112,4 +114,19 @@ test('old saves initialize a stable virtual community profile before discovery',
   assert.equal(initialized.communitiesInitialized, true);
   assert.equal(snapshot(JSON.parse(JSON.stringify(saved)), 't2_one', now + 1100).communities.myHandle,
     initialized.communities.myHandle);
+});
+
+test('eight named district venues render distinct usable 3D interiors', () => {
+  assert.equal(city.length, 8);
+  assert.equal(new Set(city.map(site => site.district)).size, 8);
+  const world = createWorld();
+  create(world, 't2_one');
+  for (const site of city) {
+    const entered = action(world, 't2_one', 'enter', { site: site.id }, now + 1100 * (city.indexOf(site) + 1) * 2);
+    assert.equal(entered.player.inside, site.id);
+    const scene = buildScene(entered.player);
+    assert.ok(scene.objects.length > 18, `${site.name} has an actual room`);
+    assert.ok(scene.labels.some(label => label.label === (site.id === 'home' ? 'Bed' : site.object)), `${site.name} has a usable object`);
+    action(world, 't2_one', 'leave', {}, now + 1100 * (city.indexOf(site) + 1) * 2 + 1100);
+  }
 });

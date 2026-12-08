@@ -57,6 +57,19 @@ export function buildScene(player) {
         add(x + offset, .56, z + 3.12, .84, .36, .55, '#739756', 'crown');
       }
       add(x, .055, z + 3.15, 1.3, .1, .46, '#f0c567');
+      if (site.id === 'arcade') {
+        for (const side of [-1, 1]) {
+          add(x + side * 3.2, 4.75, z, .7, .7, .7, '#f5c45c', 'crown');
+          add(x + side * 2.9, .75, z + 3.55, 1.15, 1.3, .7, '#4f426e');
+          add(x + side * 2.9, 1.3, z + 3.94, .82, .55, .07, '#f5c45c');
+        }
+      }
+      if (site.id === 'commons') {
+        for (const side of [-1, 1]) {
+          add(x + side * 3, .35, z + 3.6, 1.6, .7, 1.2, '#a4714f');
+          add(x + side * 3, .78, z + 3.6, 1.4, .22, 1, '#5d9365', 'crown');
+        }
+      }
       labels.push(sign(x, z + 2.8, site.name, 3.7));
       block(x, z, 7.6, 4.8);
     }
@@ -116,6 +129,29 @@ export function buildScene(player) {
       if (site.id === 'hall' || site.id === 'press') {
         add(0, 1.45, -2.3, .82, .57, .64, '#4e7765');
         add(0, 1.75, -2.3, .84, .07, .65, '#f3d297');
+      }
+      if (site.id === 'arcade') {
+        for (const x of [-4.5, 4.5]) {
+          add(x, .78, -2.4, 1.15, 1.55, 1.1, '#4f426e');
+          add(x, 1.12, -1.82, .88, .72, .06,
+            player.roles?.daily?.gamer === player.day ? '#73c9a6' : '#f3bd65');
+          add(x, .72, -1.78, .58, .08, .36, '#d9d3b6');
+          block(x, -2.4, 1.15, 1.1);
+        }
+        add(0, 2.35, -6.1, 3.8, .5, .12, '#f3bd65');
+        labels.push(sign(-4.5, -1.8, 'Arcade cabinet', 1.95));
+      }
+      if (site.id === 'commons') {
+        for (const x of [-4.6, 4.6]) {
+          add(x, .38, -2.8, 1.55, .76, 1.55, '#9a6c49');
+          add(x, .84, -2.8, 1.38, .3, 1.38, '#6d9d64', 'crown');
+          block(x, -2.8, 1.55, 1.55);
+        }
+        add(0, 2.1, -6.1, 3.1, 2.1, .12, '#d7c38d');
+        add(0, 2.1, -6.01, 2.7, 1.65, .08, '#f0e2b7');
+        add(0, 3.25, -6.1, .28, .55, .28,
+          player.roles?.daily?.organizer === player.day ? '#f6d37b' : '#739884', 'crown');
+        labels.push(sign(0, -6, 'Community noticeboard', 3.2));
       }
     }
   }

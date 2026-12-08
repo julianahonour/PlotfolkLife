@@ -140,7 +140,7 @@ async function transact(type, details = {}, success = '') {
         Object.assign(motion, { x: outsideEntrance.x, z: outsideEntrance.z + 3.7, orbit: 0 });
       }
     }
-    if (!before || ['buy', 'rent', 'story', 'enter', 'leave'].includes(type)) refreshScene();
+    if (!before || ['buy', 'rent', 'story', 'enter', 'leave', 'role-activity', 'club-contribute'].includes(type)) refreshScene();
     updateHud();
     refreshPresence();
     if (before?.job && !data.player.job && type === 'work') success = 'Shift complete. Your wages are in your wallet.';
@@ -235,6 +235,8 @@ function showVenue(id) {
       body.append(control);
     };
     const paragraph = text => body.append(node('p', text));
+    const district = city.find(site => site.id === id)?.district;
+    if (district) paragraph(`${district} · Fictional city location`);
     if (job?.kind === 'delivery' && job.target === id) add('Hand over the parcel', 'work');
     if (id === 'cafe') {
       if (job?.kind === 'cafe') {
@@ -311,6 +313,14 @@ function showVenue(id) {
         venue = null;
         open('Experience Archive', renderArchive);
       }));
+    }
+    if (id === 'arcade') {
+      paragraph('The cabinets host a daily memory sequence; the meme desk lets creators build an original kind joke. Choose either role at Civic Hall first.');
+      body.append(button('Open arcade activities', () => { venue = null; phone('Roles'); }));
+    }
+    if (id === 'commons') {
+      paragraph('Neighbors organize the garden, contribute proven work and vote on in-world improvements here.');
+      body.append(button('Open virtual communities', () => { venue = null; phone('Communities'); }));
     }
     if (data.storyOffers?.length || Object.keys(player.storyEngine?.active ?? {}).length) {
       body.append(button('Explore local stories', () => { venue = null; phone('Stories'); }));
