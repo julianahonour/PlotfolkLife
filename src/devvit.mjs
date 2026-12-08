@@ -145,7 +145,7 @@ app.post('/internal/menu/post-create', async request => {
 });
 app.onError((error, request) => {
   if (error instanceof GameError) return request.json({ error: error.message }, 409);
-  console.error(`${brand.appDisplayName} request failed:`, error.name);
+  console.error(`${brand.appDisplayName} request failed:`, error?.stack ?? error);
   return request.json({ error: 'The city is temporarily unavailable.' }, 503);
 });
 

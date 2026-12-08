@@ -10,7 +10,7 @@ Repository: https://github.com/julianahonour/PlotfolkLife
 - Developer app: https://developers.reddit.com/apps/plotfolk-life
 - Playtest subreddit: https://www.reddit.com/r/plotfolk_life_dev
 
-Version 0.0.1 is privately uploaded and installed on the dedicated playtest subreddit. Reddit's Devvit Admin Helper is installed for administrator access to the private subreddit. Native gameplay and physical-device checks are still being recorded; local Chromium evidence below is separate from Reddit-hosted evidence.
+Version 0.0.2 is privately uploaded and installed on the dedicated playtest subreddit. Reddit's Devvit Admin Helper is installed for administrator access to the private subreddit. Character creation currently fails on the live post with a server error; the installed version adds diagnostics while the production fix is developed. Local Chromium evidence below is separate from Reddit-hosted evidence.
 
 ## Play
 
