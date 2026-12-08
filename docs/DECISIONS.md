@@ -1,5 +1,8 @@
 # Decisions
 
+- The December 8 Reddit-first consolidated directive is current product-scope authority. Preserve historical directives verbatim; conventional vehicles, schools and broad business simulation are optional. The 3D Reddit culture, fictional identities, Fake Life, Fake Stories, investigations and communities are the core.
+- Recover the live v0.0.3 Redis correction through an isolated `createRedisState()` module with the unchanged production keys and optimistic write pattern. Normal `redis.get()` follows `watch()`; transaction getters are unsuitable for reads in the installed 0.15.4 SDK. Empty or malformed persisted values are errors and cannot seed a new world.
+
 - Plotfolk Life is the restored public game identity and `julianahonour/PlotfolkLife` is the sole authorized GitHub destination. This repository continues the Threadville and Switchyard Stories history. Keep the local `.threadville*` save filename and unregistered `plotfolk-life` Devvit slug until compatibility and registration are verified.
 - Preserve the original master directive and its cross-platform amendment verbatim as historical development instructions. The December 8 migration pause was lifted after verification; the roadmap remains active.
 - Keep the existing pinned Devvit and Three.js versions while establishing a reproducible npm lockfile and first authenticated Reddit release. The browser build was validated with these declared versions before considering upgrades.

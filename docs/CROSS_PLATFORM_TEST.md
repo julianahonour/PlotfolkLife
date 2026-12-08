@@ -1,6 +1,6 @@
 # Cross-platform playtest
 
-Status: automated acceptance scenarios authored. A real browser run, Reddit post URL and physical-device results are pending.
+Status: the existing post is live. The user confirmed v0.0.3 creation, 3D entry and refresh on desktop and a physical phone. Eight-layout Chromium verification is being rerun on recovered source. Full physical-device and two-account acceptance remains pending; preserve that distinction.
 
 ## Automated viewport checks
 
@@ -16,6 +16,8 @@ From the repository root after installing dependencies and Chromium, run `npm ru
 The workflow starts at the feed entry, creates a character, walks into Sunbeam Café, completes an order, confirms wages, opens inventory, and reloads the same save. The touch suite also sends touch gestures for ground navigation, camera orbit and pinch zoom. The compatibility suite exercises WebGL refusal, reduced motion and reload. Chromium emulation does not establish Android Reddit, iOS Reddit or device performance.
 
 ## Physical Reddit journey
+
+Current post: https://www.reddit.com/r/plotfolk_life_dev/comments/1yfymw9/plotfolk_life_everyone_has_a_story_live_yours/. Keep the same post and installation. For the consolidated Reddit-first handoff also test character rename and preview; truthful/aspirational Fake Life choices and rental evidence; structured Fake Stories, reactions and verdicts; role loops; related experiences in the Archive; connected feed and Chronicle; club invitations and roles; two-account presence, consent and blocking; a shared ballot with next-day consequences; and same-account cross-device persistence. Mark each unimplemented or untested item explicitly before handoff.
 
 Once a test post exists, use its native expanded view in desktop Reddit, the Android Reddit app and the iOS Reddit app. Record date, post URL, app and OS versions, device model, browser where applicable, portrait/landscape, quality setting and any failure. Test the same authenticated Reddit identity on desktop and at least one phone for the persistence checks.
 

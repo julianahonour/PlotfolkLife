@@ -9,7 +9,7 @@ const JOIN_WAIT = 1_500;
 const MIN_UPDATE_INTERVAL = 225;
 
 export function readPresence(raw) {
-  return raw ? JSON.parse(raw) : { active: {}, sentAt: [] };
+  return raw == null ? { active: {}, sentAt: [] } : JSON.parse(raw);
 }
 
 export function isMovementRequest(message) {

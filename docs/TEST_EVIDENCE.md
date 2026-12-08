@@ -1,5 +1,13 @@
 # Test evidence
 
+## Second-PC Redis recovery, December 8, 2026
+
+- `git fetch origin` confirmed `origin/main` at `3e183a2e00acdecb6097403d7fc015346e2e3c70`; clean checkout; `694f6ea` in ancestry. No later legitimate remote work found.
+- Installed Devvit Redis 0.15.4 source: `TxClient.get()` queues `Get` and returns `this`; `RedisClient.get()` returns a stored string or missing value. This directly explains the production `"[object Object]" is not valid JSON` stack. The fix reads world, presence and player-validation values through `redis.get()` after `watch()`.
+- `tests/redis-state.test.mjs` uses a builder-returning transaction mock. It passed creation/reload, presence watched reads, conflict retry and no overwrite on corrupt/unexpected values. `npm test`: 26 passed, 0 failed, 0 skipped. `npm run build`: passed. `npm run report:bundle`: client 696,230 raw / 288,053 gzip bytes; server 3,268,668 raw / 352,714 gzip bytes. These are package sizes, not load or runtime measurements.
+- `npm ci --no-audit --no-fund` passed with 421 packages after sandbox `EPERM` on esbuild's install-time binary check required approved execution. `gh auth status` and `gh api user --jq .login` identify `julianahonour` outside the sandbox; Devvit `whoami` identifies `u/juliesop`.
+- User reported v0.0.3 succeeds on the existing post for desktop/physical-phone opening, creation, 3D entry and refresh persistence. No direct two-account, second-device save, vote, activity or Realtime claim follows from that report. Source reconstruction matches the proven fix behavior, not the unknown byte sequence of the upload.
+
 ## Executed December 4, 2026
 
 - `npm test` passed 10 tests. Coverage includes all backgrounds, the three job paths, banking and spending, home needs and possessions, branching rental consequences, UTC voter outcomes, 1/7/30-day absence, rate limit behavior, deletion and restart persistence.

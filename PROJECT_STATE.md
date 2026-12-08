@@ -1,5 +1,17 @@
 # Project state
 
+## Shutdown recovery inventory, December 8, 2026
+
+The user reported a PC shutdown. The local working tree preserved all uncommitted Redis recovery, fictional naming, 3D onboarding preview, structured Fake Stories domain and partial server integration. No staged changes or stashes existed; reflog and branch inventory showed `main` at `3e183a2`, matching `origin/main` after a fresh fetch. `docs/REDDIT_FIRST_MASTER_DIRECTIVE.md` was initially an abbreviated record; the exact 734-line user directive was recovered from local Codex session history and saved in full. `npm test` passed 31/31 on the recovered tree. The browser run's `.last-run.json` said passed but did not cover the final source edits and its process output was lost during shutdown. See `docs/DEVELOPMENT_CHECKPOINT.md` for branch, tested state, deployment safety and next commands. The permanent five-/ten-minute checkpoint cadence is now in `AGENTS.md`.
+
+## Current second-PC recovery, December 8, 2026
+
+Current product authority is `docs/REDDIT_FIRST_MASTER_DIRECTIVE.md`; the older city-expansion scope is optional supporting work. The checkout and `origin/main` both started at `3e183a2e00acdecb6097403d7fc015346e2e3c70` after fetch. Working tree was clean, no newer remote change existed, and `694f6ea` remains an ancestor. The existing Reddit app, post and `switchyard:*` save keys are unchanged.
+
+The user personally confirmed installed v0.0.3 opens on desktop and a physical phone, creates a character, shows the 3D city and persists through refresh. This is user evidence for that limited path, not independent verification of all gameplay or two-device persistence. The source for that uploaded build was absent from GitHub. Inspection of installed `@devvit/redis` 0.15.4 proved `TxClient.get()` queues a command and returns its builder. The local source now watches and reads via normal `redis.get()` before `multi()` for world, presence and conditional player-validation reads. It retains queued writes, five world/two presence retries, conflict detection, cleanup, keys and save schema. Empty malformed strings now fail rather than resetting world or presence. The reconstructed source is equivalent in the known correction's behavior; byte-for-byte equivalence to the unavailable v0.0.3 build cannot be claimed.
+
+`npm ci` passed outside the sandbox after the sandbox denied esbuild's binary check. `npm test` passed 26/26, including three faithful builder-style Redis regression tests. `npm run build` and `npm run report:bundle` passed. Browser matrix is running outside the sandbox after loopback `EPERM` inside it. GitHub CLI authentication and API login both identify `julianahonour`; Devvit CLI identifies `u/juliesop`. The latest prior GitHub Actions run `48093334599` passed on diagnostic `3e183a2`, but final-code CI remains pending. Installed v0.0.3 remains the working rollback candidate; do not overwrite it with the diagnostic source. Complete browser check, commit/push this source checkpoint and compare remote SHA. Then continue the Reddit-first implementation priorities.
+
 ## Phase and status
 
 P0 vertical slice implemented in source. Domain and local request-handler verification passed. Browser rendering, the Devvit bundle and Reddit playtest remain unverified. Phase 12 and the final acceptance journey remain open.

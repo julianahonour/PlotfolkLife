@@ -2,7 +2,7 @@
 
 Everyone has a story. Live yours.
 
-Plotfolk Life is a persistent 3D multiplayer life simulation for Reddit Interactive Posts. Players explore a neighborhood, work, manage needs, improve a home, follow branching stories and shape the next day's economy through civic voting. This repository continues the original Threadville and Switchyard Stories implementation. The recovered vertical slice is in a private Reddit playtest; the wider city, careers, relationships, businesses and story catalogue remain on the roadmap.
+Plotfolk Life is a persistent 3D fictional-life game inside a Reddit Interactive Post. Players explore a neighborhood, form a persona, follow branching stories and shape the next day's community economy through civic voting. The current playable slice includes café and delivery work, a rented jacket story and a delivery-record investigation. The Reddit-first Fake Life, Fake Stories, wider role, community and district systems are under development; this README does not describe them as shipped.
 
 Repository: https://github.com/julianahonour/PlotfolkLife
 
@@ -10,7 +10,7 @@ Repository: https://github.com/julianahonour/PlotfolkLife
 - Developer app: https://developers.reddit.com/apps/plotfolk-life
 - Playtest subreddit: https://www.reddit.com/r/plotfolk_life_dev
 
-Version 0.0.2 is privately uploaded and installed on the dedicated playtest subreddit. Reddit's Devvit Admin Helper is installed for administrator access to the private subreddit. Character creation currently fails on the live post with a server error; the installed version adds diagnostics while the production fix is developed. Local Chromium evidence below is separate from Reddit-hosted evidence.
+The existing installation was upgraded from diagnostic v0.0.2 to v0.0.3. The user confirmed that v0.0.3 opens on desktop and a physical phone, creates a character, displays the 3D city and retains that character after refresh. Broader live gameplay and independent multiplayer verification remain pending. The playtest subreddit is private, with Devvit Admin Helper installed for administrator access. Local Chromium evidence below is separate from Reddit-hosted evidence.
 
 ## Play
 

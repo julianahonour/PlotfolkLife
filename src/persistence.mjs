@@ -1,7 +1,7 @@
 import { createWorld } from './game.mjs';
 
 export function decodeWorld(raw) {
-  if (!raw) return createWorld();
+  if (raw == null) return createWorld();
   let world;
   try {
     world = JSON.parse(raw);

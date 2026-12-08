@@ -1,5 +1,7 @@
 # Hackathon compliance
 
+December 8 second-PC check: the [official rules](https://redditgameofday2026.devpost.com/rules) still show a December 8, 2026, 6 PM PST deadline. The [current Devvit rules](https://developers.reddit.com/docs/devvit_rules) require honest app descriptions, privacy and safety practices, and a descriptive README; private test uploads do not require general app-directory publication. The existing app and post are preserved. Installed v0.0.3 has a limited successful user-reported live creation/refresh check; comprehensive native and judge access remain unverified. No final submission or public app-directory review was requested.
+
 Verified December 8, 2026. The deadline is December 8 at 6 PM PST, December 9 at 02:00 UTC and 03:00 WAT. Judging ends December 16 at 6 PM PST. The entry needs an uploaded Devvit app listing, README, written submission, testing subreddit and working Interactive Post. The rules recommend a public subreddit under 200 members and provide an administrator-access helper app as an alternative. Directory publication is unnecessary. Video is optional and must not delay the playable submission. If produced, it should run under one minute and show the game on its target device. A submitted video must be public on YouTube, Vimeo, Facebook Video, or Youku.
 
 - https://redditgameofday2026.devpost.com/rules

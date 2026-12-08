@@ -1,4 +1,4 @@
-import { city, backgrounds, names, skins, outfits, aspirations, recipes, dayIndex } from './map.mjs';
+import { city, backgrounds, names, surnames, fictionalName, skins, outfits, aspirations, recipes, dayIndex } from './map.mjs';
 import { routeStoryActions, routeStoryHint } from './stories.mjs';
 import { buildScene } from './scene.mjs';
 import { createNativeRenderer } from './native.mjs';
@@ -356,9 +356,28 @@ function phone(initialTab = 'Today') {
         player.bike && 'City bike',
         player.showpiece && 'Gold jacket rental',
       ].filter(Boolean).join(' / ') || 'Your pockets are empty.')),
-      Profile: () => detail.append(node('p', 'Aspiration: ' + player.aspiration),
-        node('p', 'Clout ' + player.clout + ' / Credibility ' + player.credibility + ' / Nia’s trust ' + player.trust),
-        node('p', 'Experience ' + player.xp + ' / Savings ' + player.savings + ' LC')),
+      Profile: () => {
+        detail.append(node('p', player.name + ' · ' + player.background), node('p', 'Aspiration: ' + player.aspiration),
+          node('p', 'Clout ' + player.clout + ' / Credibility ' + player.credibility + ' / Nia’s trust ' + player.trust),
+          node('p', 'Experience ' + player.xp + ' / Savings ' + player.savings + ' LC'));
+        const first = node('select');
+        first.setAttribute('aria-label', 'New first name');
+        names.forEach(name => first.append(node('option', name)));
+        const last = node('select');
+        last.setAttribute('aria-label', 'New surname');
+        surnames.forEach(name => last.append(node('option', name || 'No surname')));
+        last.querySelectorAll('option').forEach((option, index) => { option.value = surnames[index]; });
+        const current = player.name.split(' ');
+        first.value = current[0];
+        last.value = current.slice(1).join(' ');
+        detail.append(node('p', 'Choose a new fictional display name. Your save and player identity stay the same.'), first, last,
+          button('Rename character', async () => {
+            if (await transact('rename', { name: fictionalName(first.value, last.value) })) {
+              close();
+              message('Your new fictional name is ' + data.player.name + '.');
+            }
+          }));
+      },
       Ledger: () => player.ledger.length ? player.ledger.forEach(entry => detail.append(node('p',
         entry.day + ' / ' + entry.label + ' / ' + (entry.amount > 0 ? '+' : '') + entry.amount + ' LC')))
         : detail.append(node('p', 'Your ledger is empty.')),
@@ -422,6 +441,17 @@ function onboarding() {
   start.replaceChildren(node('h1', 'Make yourself at home'), node('p', 'Choose who you’ll be in ' + brand.name + '.'));
   if (presence) start.append(node('p', 'Other players in public places can see your fictional avatar. You can turn this off in Phone → Settings.'));
   const form = node('form');
+  const preview = node('canvas');
+  preview.className = 'avatar-preview';
+  preview.setAttribute('role', 'img');
+  preview.setAttribute('aria-label', 'Live 3D preview of your fictional character');
+  start.append(preview);
+  let previewRenderer;
+  const previewAppearance = () => ({
+    skin: skins[Number(form.elements.skin.value)],
+    outfit: outfits[Number(form.elements.outfit.value)],
+    hair: Number(form.elements.hair.value),
+  });
   function select(label, key, options) {
     const wrap = node('label', label);
     const control = node('select');
@@ -435,24 +465,37 @@ function onboarding() {
     form.append(wrap);
   }
   select('Nickname', 'nickname', names);
+  select('Surname', 'surname', surnames.map(name => name || 'No surname'));
+  form.append(button('Randomize fictional name', () => {
+    form.elements.nickname.value = Math.floor(Math.random() * names.length);
+    form.elements.surname.value = Math.floor(Math.random() * surnames.length);
+  }));
   select('Background', 'background', backgrounds);
   select('Skin tone', 'skin', skins.map((_, index) => 'Tone ' + (index + 1)));
   select('Outfit', 'outfit', ['Juniper', 'Clay', 'Iris', 'Ochre']);
   select('Hair', 'hair', ['Crop', 'Quiff', 'Cloud']);
   select('Aspiration', 'aspiration', aspirations);
+  const loadPreview = !local || import.meta.env?.DEV || import.meta.env?.PROD;
+  (loadPreview ? import('./avatar-preview.mjs') : Promise.reject(new Error('Unbundled preview'))).then(({ createAvatarPreview }) => {
+    if (!preview.isConnected) return;
+    try { previewRenderer = createAvatarPreview(preview, previewAppearance()); }
+    catch { preview.replaceWith(node('p', '3D preview is unavailable on this device. Your choices will still save.')); }
+  }).catch(() => preview.replaceWith(node('p', 'Preview is unavailable. Your choices will still save.')));
+  form.addEventListener('change', () => previewRenderer?.update(previewAppearance()));
   const submit = node('button', 'Move in');
   form.append(submit);
   form.addEventListener('submit', async event => {
     event.preventDefault();
     const fields = Object.fromEntries(Array.from(new FormData(form), ([key, value]) => [key, Number(value)]));
-    fields.name = names[fields.nickname];
+    fields.name = fictionalName(names[fields.nickname], surnames[fields.surname]);
     delete fields.nickname;
+    delete fields.surname;
     fields.background = backgrounds[fields.background];
     fields.aspiration = aspirations[fields.aspiration];
     fields.skin = skins[fields.skin];
     fields.outfit = outfits[fields.outfit];
     submit.disabled = true;
-    if (await transact('create', fields)) begin();
+    if (await transact('create', fields)) { previewRenderer?.dispose(); begin(); }
     else submit.disabled = false;
   });
   start.append(form);

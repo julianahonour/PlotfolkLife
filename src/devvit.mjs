@@ -6,64 +6,16 @@ import { context, createServer, getServerPort, realtime, reddit, redis } from '@
 import { apply, erase, GameError, snapshot, rollCity } from './game.mjs';
 import { decodeWorld } from './persistence.mjs';
 import { brand } from './brand.mjs';
-import { isMovementRequest, PRESENCE_KEY_TTL_SECONDS, readPresence, updatePresence } from './presence-server.mjs';
+import { isMovementRequest, updatePresence } from './presence-server.mjs';
 import { channelFor, isPresenceId } from './presence-protocol.mjs';
+import { createRedisState } from './redis-state.mjs';
 
 const app = new Hono();
 const key = 'switchyard:world';
 const presenceKey = 'switchyard:presence:v1';
 const user = () => /^t2_[a-z0-9]+$/i.test(context.userId ?? '') ? context.userId : null;
 
-async function update(mutate) {
-  for (let attempt = 0; attempt < 5; attempt++) {
-    const txn = await redis.watch(key);
-    let queued = false;
-    let executed = false;
-    try {
-      const world = decodeWorld(await txn.get(key));
-      const response = mutate(world);
-      await txn.multi();
-      queued = true;
-      await txn.set(key, JSON.stringify(world));
-      const result = await txn.exec();
-      executed = true;
-      if (result !== null) return response;
-    } finally {
-      if (!executed) {
-        if (queued) await txn.discard();
-        else await txn.unwatch();
-      }
-    }
-  }
-  throw new GameError('The city was busy. Please try again.');
-}
-
-async function changePresence(mutate, checkPlayer = false) {
-  for (let attempt = 0; attempt < 2; attempt++) {
-    const txn = await redis.watch(...(checkPlayer ? [presenceKey, key] : [presenceKey]));
-    let queued = false;
-    let executed = false;
-    try {
-      const state = readPresence(await txn.get(presenceKey));
-      const world = checkPlayer ? decodeWorld(await txn.get(key)) : null;
-      const result = mutate(state, world);
-      if (result.status !== 200) return result;
-      await txn.multi();
-      queued = true;
-      await txn.set(presenceKey, JSON.stringify(state));
-      await txn.expire(presenceKey, PRESENCE_KEY_TTL_SECONDS);
-      const committed = await txn.exec();
-      executed = true;
-      if (committed !== null) return result;
-    } finally {
-      if (!executed) {
-        if (queued) await txn.discard();
-        else await txn.unwatch();
-      }
-    }
-  }
-  return { status: 429, next: 500 };
-}
+const { update, changePresence } = createRedisState(redis, key, presenceKey);
 
 function removePresence(id, session) {
   return changePresence(state => {

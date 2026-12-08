@@ -1,10 +1,11 @@
 import { applyRouteStory, openRouteStory } from './stories.mjs';
 import { progressionView, recordProgress } from './progression.mjs';
-import { city, backgrounds, names, skins, outfits, aspirations, recipes, dailyKey, dayIndex, target } from './map.mjs';
+import { createStoryFeed, publishStory, respondToStory, addStoryFollowup, publicStory, StoryInputError } from './fake-stories.mjs';
+import { city, backgrounds, validFictionalName, skins, outfits, aspirations, recipes, dailyKey, dayIndex, target } from './map.mjs';
 
 const startingNeeds = { hunger: 85, energy: 85, hygiene: 85, happiness: 75, social: 60 };
 const changed = (value, amount) => Math.max(0, Math.min(100, value + amount));
-export const createWorld = () => ({ version: 1, players: {}, days: {} });
+export const createWorld = () => ({ version: 1, players: {}, days: {}, storyFeed: createStoryFeed() });
 export class GameError extends Error {}
 
 function requireThat(condition, message) {
@@ -33,13 +34,14 @@ export function cityState(world, now) {
 
 export function snapshot(world, id, now) {
   const player = world.players[id];
-  if (!player) return { city: cityState(world, now), player: null, signedIn: Boolean(id) };
+  const stories = (world.storyFeed?.entries ?? []).slice(0, 20).map(publicStory);
+  if (!player) return { city: cityState(world, now), player: null, signedIn: Boolean(id), stories };
   const view = structuredClone(player);
   advance(view, now);
   delete view.requests;
   view.progression = progressionView(view);
   delete view.activity;
-  return { city: cityState(world, now), player: view, signedIn: true };
+  return { city: cityState(world, now), player: view, signedIn: true, stories };
 }
 
 function advance(player, now) {
@@ -78,6 +80,15 @@ function pay(player, amount, label) {
   player.ledger = player.ledger.slice(0, 20);
 }
 
+function fictionalEvidence(player) {
+  const evidence = [];
+  if (player.showpiece || ['attention', 'overdue', 'resolved', 'continued'].includes(player.story)) evidence.push('life:jacket-rental');
+  if (player.routeStory?.status === 'resolved') evidence.push('route:records');
+  if (player.completed.includes('cafe')) evidence.push('work:cafe-shift');
+  if (player.completed.includes('delivery')) evidence.push('work:delivery-shift');
+  return evidence;
+}
+
 function at(player, location) {
   requireThat(player.inside === location, 'Visit that building first.');
 }
@@ -105,7 +116,7 @@ export function apply(world, id, action, now) {
   if (player?.requests.some(request => request.key === action.key)) return snapshot(world, id, now);
   if (action.type === 'create') {
     requireThat(!player, 'Your character already exists.');
-    requireThat(names.includes(action.name) && backgrounds.includes(action.background) &&
+    requireThat(validFictionalName(action.name) && backgrounds.includes(action.background) &&
       aspirations.includes(action.aspiration) && skins.includes(action.skin) &&
       outfits.includes(action.outfit) && [0, 1, 2].includes(action.hair), 'Choose valid character options.');
     const bonus = backgrounds.indexOf(action.background);
@@ -124,6 +135,53 @@ export function apply(world, id, action, now) {
     const recent = player.requests.filter(request => now - request.at < 1000);
     requireThat(recent.length < 8, 'Give the city a moment and try again.');
     switch (action.type) {
+      case 'rename':
+        requireThat(validFictionalName(action.name), 'Choose a name from the fictional name catalogue.');
+        requireThat(player.name !== action.name, 'That is already your name.');
+        player.name = action.name;
+        player.journal.unshift(`You chose the name ${action.name} for your life in Juniper.`);
+        break;
+      case 'publish-story': {
+        at(player, 'press');
+        try {
+          publishStory(world.storyFeed ??= createStoryFeed(), {
+            id: action.key, key: action.key, authorId: id, authorName: player.name,
+            selection: action.selection, framing: action.framing,
+            evidence: action.framing === 'fiction' ? [] : fictionalEvidence(player),
+            anonymous: action.anonymous === true,
+          }, now);
+        } catch (error) {
+          if (error instanceof StoryInputError) throw new GameError(error.message);
+          throw error;
+        }
+        player.clout = changed(player.clout, 3);
+        player.journal.unshift('You published an original fictional story at the Chronicle workshop.');
+        break;
+      }
+      case 'respond-story': {
+        try {
+          respondToStory(world.storyFeed ??= createStoryFeed(), {
+            storyId: action.storyId, actorId: id, key: action.key, type: action.responseType, choice: action.choice,
+          }, now);
+        } catch (error) {
+          if (error instanceof StoryInputError) throw new GameError(error.message);
+          throw error;
+        }
+        player.trust = changed(player.trust, action.responseType === 'advice' ? 2 : 0);
+        break;
+      }
+      case 'story-followup': {
+        try {
+          addStoryFollowup(world.storyFeed ??= createStoryFeed(), {
+            storyId: action.storyId, authorId: id, key: action.key, twist: action.twist,
+          }, now);
+        } catch (error) {
+          if (error instanceof StoryInputError) throw new GameError(error.message);
+          throw error;
+        }
+        player.journal.unshift('You added a twist to a fictional story.');
+        break;
+      }
       case 'enter':
         requireThat(!player.inside && city.some(site => site.id === action.site), 'Use a city entrance.');
         player.inside = action.site;
@@ -272,6 +330,10 @@ export function apply(world, id, action, now) {
 export function erase(world, id, now = Date.now()) {
   requireThat(id, 'Sign in before deleting your save.');
   delete world.players[id];
+  if (world.storyFeed?.entries) {
+    world.storyFeed.entries = world.storyFeed.entries.filter(entry => entry.authorId !== id);
+    for (const entry of world.storyFeed.entries) entry.responses = entry.responses.filter(response => response.actorId !== id);
+  }
   for (const [date, day] of Object.entries(world.days)) {
     const vote = day.ballot[id];
     if (!vote) continue;

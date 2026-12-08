@@ -1,0 +1,31 @@
+# Reddit-first feature acceptance matrix
+
+Statuses refer to evidence, not intent. **Implemented** means source exists without a complete test; **tested locally** means an automated local test passed; **verified on Reddit** requires an authenticated native test; **manual check pending** needs a real account or device; **blocked** has an external dependency; **optional** is supporting scope. Each row is a separate acceptance target. Historical details remain in `PROJECT_STATE.md` and `docs/TEST_EVIDENCE.md`.
+
+| Requirement | Implementation / evidence | Status | Remaining acceptance |
+| --- | --- | --- | --- |
+| Existing app, post and save keys | `devvit.json`, `src/devvit.mjs`; user v0.0.3 report | verified on Reddit | Confirm installed version from this PC |
+| Character creation and 3D entry | `src/game.mjs`, `src/play.mjs`; user desktop/phone report | verified on Reddit | Full onboarding, rename and cross-device check |
+| Redis watched creation and reload correction | `src/redis-state.mjs`, `tests/redis-state.test.mjs`; local regression | tested locally | Push source; confirm live installed version |
+| Redis presence, retry and corrupt data guards | `src/redis-state.mjs`, `tests/redis-state.test.mjs` | tested locally | Real two-account presence and fault inspection |
+| Distinct fictional names and renaming | `src/map.mjs`, `src/game.mjs`; six preset names only | manual check pending | Implement broad generator, rename, migration and UI |
+| Appearance, backgrounds and aspirations | `src/play.mjs`, `src/game.mjs`; ten backgrounds | tested locally | Preview, accessories, role effects and mobile UX |
+| Fake Life public/private split | Jacket rental in `src/game.mjs`; private server save | manual check pending | Persona choices, claims, evidence, loans and recovery |
+| Fake Stories workshop and safe creation | No authored creator | manual check pending | Structured provenance, publish, reactions, verdicts |
+| Living Story Engine catalogue | `src/stories.mjs`; jacket and duplicated route | tested locally | 40 distinct definitions, 12 arcs and validators |
+| Existing paid role loops | `src/game.mjs`; café, sorting, delivery | tested locally | Native journey on phone and desktop |
+| Reddit-inspired role loops | Existing backgrounds are starting labels | manual check pending | Distinct moderator, investigator, storyteller, meme, debate, advice, gamer, organizer, collector and other loops |
+| Six-location 3D neighborhood | `src/map.mjs`, `src/three.mjs`, browser screenshots | tested locally | Native door and activity coverage |
+| Eight Reddit-inspired districts | No district expansion | manual check pending | Real geometry, interiors, NPCs, interactions, navigation |
+| Experience Archive | Short authored archive in `src/play.mjs` | implemented | Actual completed outcomes, related discoveries, consent |
+| Chronicle and civic consequences | `src/game.mjs`, `src/play.mjs`; Node test | tested locally | Two-account live vote and next-day change |
+| Fictional community feed | No connected stateful feed | manual check pending | Phone and physical venue, reactions and safe labels |
+| Virtual communities and permissions | No club state | manual check pending | Membership, roles, invitations, goals, authorization tests |
+| Public live avatars | `src/presence-client.mjs`, `src/presence-server.mjs`; local mock | tested locally | Two authenticated users, relay/latency/reconnection measurements |
+| Private home isolation | Protocol excludes homes; local tests | tested locally | Real two-account isolated verification and visits |
+| NPC relationships and routines | Nia trust and jacket response in `src/game.mjs` | tested locally | Multiple NPC memories, routines, consent and branching dialogue |
+| Economy and daily goals | `src/game.mjs`, `src/progression.mjs`; Node tests | tested locally | Native persistence, stress/aspirations, weekly content |
+| Desktop and touch controls | `src/controls.mjs`, `src/play.mjs`; browser suite | tested locally | Physical phone, same save and performance |
+| Reporting, blocking and deletion | Save deletion exists; report/block absent | implemented | Server-enforced reports, blocks, privacy, authorization tests |
+| README, demo, submission | `README.md`, `docs/SUBMISSION_DRAFT.md`, storyboard | implemented | Update verified claims; authentic MP4 and manual approval |
+| Conventional vehicles, schooling, business | Historical directive only | optional | Add only when they strengthen Reddit-first loops |

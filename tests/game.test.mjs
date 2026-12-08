@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { randomUUID } from 'node:crypto';
 import { apply, cityState, createWorld, erase, rollCity, snapshot } from '../src/game.mjs';
-import { backgrounds, skins, outfits, aspirations, dailyKey, dayIndex, recipes } from '../src/map.mjs';
+import { backgrounds, skins, outfits, aspirations, dailyKey, dayIndex, recipes, names, surnames, fictionalName } from '../src/map.mjs';
 import { decodeWorld } from '../src/persistence.mjs';
 
 const opening = Date.parse('2026-12-04T12:00:00Z');
@@ -28,6 +28,21 @@ test('sign-in and version checks protect saves', () => {
   assert.equal(decodeWorld(JSON.stringify(game.world)).players.ari.name, 'Ari');
   assert.equal(decodeWorld('{"players":{},"days":{}}').version, 1);
   assert.throws(() => decodeWorld('{"version":999,"players":{},"days":{}}'));
+});
+
+test('fictional catalogue supports varied identities and rename preserves the save', () => {
+  const game = play();
+  const created = game.create('ari');
+  const originalCash = created.player.cash;
+  const newName = fictionalName(names.at(-1), surnames.at(-1));
+  assert.ok(names.length * surnames.length > 1000);
+  assert.throws(() => game.act('ari', 'rename', { name: 'A real-world impersonation' }), /catalogue/);
+  const renamed = game.act('ari', 'rename', { name: newName });
+  assert.equal(renamed.player.name, newName);
+  assert.equal(renamed.player.cash, originalCash);
+  assert.equal(game.world.players.ari.name, newName);
+  assert.equal(decodeWorld(JSON.stringify(game.world)).players.ari.name, newName);
+  assert.throws(() => game.act('ari', 'rename', { name: newName }), /already/);
 });
 
 test('all backgrounds create and can complete a café shift', () => {
