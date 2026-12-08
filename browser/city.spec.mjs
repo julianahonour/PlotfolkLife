@@ -53,12 +53,13 @@ test('open the post, create a character, enter the café, work and reload', asyn
   await page.getByRole('button', { name: /Use Service counter/ }).click();
   await page.getByRole('button', { name: /Take café shift/ }).click();
   const order = (await page.getByText('Today’s order:', { exact: false }).textContent()).split(': ')[1].split(' → ');
-  for (const ingredient of order) {
+  for (const [index, ingredient] of order.entries()) {
     const control = page.getByRole('button', { name: ingredient, exact: true });
     await expect(control).toBeEnabled();
     await control.click();
+    if (index < order.length - 1) await expect(page.getByText(`Ingredients added: ${order.slice(0, index + 1).join(', ')}`)).toBeVisible({ timeout: 20000 });
   }
-  await expect(page.locator('#balance')).toHaveText('48 LC');
+  await expect(page.locator('#balance')).toHaveText('48 LC', { timeout: 20000 });
   await page.getByRole('button', { name: 'Close panel' }).click();
   if (touch) await page.getByRole('button', { name: 'Inventory' }).tap();
   else await page.keyboard.press('i');

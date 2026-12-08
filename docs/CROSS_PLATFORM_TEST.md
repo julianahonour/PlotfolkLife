@@ -11,7 +11,7 @@ From the repository root after installing dependencies and Chromium, run `npm ru
 | Desktop Chromium | 1280 × 720, 1440 × 900, 1920 × 1080 |
 | Touch portrait | 360 × 800, 390 × 844, 412 × 915 |
 | Touch landscape | 844 × 390 |
-| Touch tablet | 820 × 1180 |
+| Touch tablet | 768 × 1024 and 820 × 1180 |
 
 The workflow starts at the feed entry, creates a character, walks into Sunbeam Café, completes an order, confirms wages, opens inventory, and reloads the same save. The touch suite also sends touch gestures for ground navigation, camera orbit and pinch zoom. The compatibility suite exercises WebGL refusal, reduced motion and reload. Chromium emulation does not establish Android Reddit, iOS Reddit or device performance.
 

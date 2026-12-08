@@ -1,18 +1,9 @@
+import { randomUUID } from 'node:crypto';
+import { CLUB_TOPICS, IMPROVEMENTS, REPORT_REASONS } from './community-catalog.mjs';
+export { CLUB_TOPICS, IMPROVEMENTS, REPORT_REASONS } from './community-catalog.mjs';
+
 // These are virtual Plotfolk clubs. None of these functions calls Reddit APIs,
 // creates a subreddit, or grants real moderation permissions.
-export const CLUB_TOPICS = Object.freeze({
-  mystery: 'Mystery Circle', stories: 'Story Society', memes: 'Meme Studio',
-  gaming: 'Arcade League', kindness: 'Kindness Circle', research: 'Research Guild',
-  gardening: 'Juniper Garden Club', advice: 'Advice Exchange',
-});
-export const IMPROVEMENTS = Object.freeze({
-  research: 'Open a community research desk',
-  studio: 'Open a community creative studio',
-});
-export const REPORT_REASONS = Object.freeze({
-  unsafe: 'Unsafe fictional club activity', privacy: 'Private game information was shared',
-  misleading: 'A fictional claim needs review',
-});
 const GOAL_KINDS = ['cafe', 'delivery', 'story', 'investigation'];
 const MAX_CLUBS = 12;
 const MAX_MEMBERS = 12;
@@ -57,7 +48,7 @@ function settings(state, id) {
   };
 }
 
-function handle(state, id) { return state.handles[id] ??= globalThis.crypto.randomUUID(); }
+function handle(state, id) { return state.handles[id] ??= randomUUID(); }
 export function registerCommunityHandle(world, id) {
   requirePlayer(world, id);
   return handle(ensureCommunities(world), id);

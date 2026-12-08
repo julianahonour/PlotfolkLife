@@ -8,7 +8,7 @@ import { decodeWorld } from './persistence.mjs';
 const files = new Map([
   ['/', 'index.html'], ['/index.html', 'index.html'], ['/game.html', 'game.html'],
   ...['icon.svg', 'cover.svg', 'icon.png'].map(name => ['/' + name, 'public/' + name]),
-  ...['style.css', 'splash.mjs', 'brand.mjs', 'controls.mjs', 'quality.mjs', 'presence-client.mjs', 'presence-protocol.mjs', 'play.mjs', 'map.mjs', 'stories.mjs', 'scene.mjs', 'compat.mjs', 'native.mjs'].map(name => ['/src/' + name, 'src/' + name]),
+  ...['style.css', 'splash.mjs', 'brand.mjs', 'controls.mjs', 'quality.mjs', 'presence-client.mjs', 'presence-protocol.mjs', 'play.mjs', 'map.mjs', 'stories.mjs', 'scene.mjs', 'compat.mjs', 'native.mjs', 'fake-stories.mjs', 'fake-life.mjs', 'story-manifest.mjs', 'role-activities.mjs', 'community-catalog.mjs'].map(name => ['/src/' + name, 'src/' + name]),
 ]);
 const mime = { html: 'text/html', mjs: 'text/javascript', js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml', png: 'image/png' };
 

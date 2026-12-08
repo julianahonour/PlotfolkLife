@@ -11,7 +11,7 @@ import { STORY_PARTS, STORY_FRAMINGS, STORY_RESPONSES, composeStory } from './fa
 import { PERSONA_CLAIMS, PERSONA_FRAMINGS } from './fake-life.mjs';
 import { STORY_DEFINITIONS } from './story-manifest.mjs';
 import { ROLE_DEFINITIONS } from './role-activities.mjs';
-import { CLUB_TOPICS, IMPROVEMENTS, REPORT_REASONS } from './communities.mjs';
+import { CLUB_TOPICS, IMPROVEMENTS, REPORT_REASONS } from './community-catalog.mjs';
 
 applyBrand(document);
 
@@ -145,6 +145,9 @@ async function transact(type, details = {}, success = '') {
     refreshPresence();
     if (before?.job && !data.player.job && type === 'work') success = 'Shift complete. Your wages are in your wallet.';
     message(success);
+    // The server action has committed. Clear the guard before rebuilding the
+    // venue so freshly rendered buttons cannot be clicked while still busy.
+    busy = false;
     if (venue) showVenue(venue);
     return true;
   } catch (error) {

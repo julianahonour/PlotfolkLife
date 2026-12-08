@@ -1,5 +1,7 @@
 # Resume Plotfolk Life from the recovered implementation
 
+**Immediate next step:** The café race fix passed four focused full 3D journeys (desktop-1280 and mobile-390, two each); Node 61/61 and build passed. Push this worktree to `checkpoint/plotfolk-development`, verify remote SHA, then run the full nine-layout browser matrix without rebuilding assets mid-run. Installed Reddit v0.0.3 remains untouched.
+
 **Newest main-PC continuation:** Work on `checkpoint/plotfolk-development`, fetched from remote `9e7b034`. Pre-existing main-PC edits are preserved in stash `main-PC uncommitted work before checkpoint recovery`; do not drop it until reconciled. Current uncommitted work adds CI/café corrections and integrates story, role and virtual club modules into server/game/client. Focused integration tests passed 6/6, production build passed, and desktop-1440 café passed. Finish the running focused browser matrix, run full Node/browser checks, inspect screenshots, then commit/push and verify remote SHA. Keep existing Reddit v0.0.3 installed until a verified candidate is ready.
 
 Remote checkpoint `6586d01a70557fe347d772c4527107bcea84e3d3` is verified. Additional local social privacy and integration-browser work passed 58 Node tests and a build; the new 1280/390 story/community browser test is running. After it, update this checkpoint, commit/push, and run the final full browser matrix. Native v0.0.3 remains installed.
@@ -17,6 +19,10 @@ The CI trace showed the avatar unmoved at the starting square after an arcade ma
 The current suite passes 61/61, including all 38 recovered story opportunity triggers. Two of three repeated arcade browser journeys passed; finish the third, commit and push the pending README/submission/race-fix checkpoint, then run the full frozen-build matrix. No Reddit upgrade has occurred.
 
 All three arcade repeats passed. Commit/push this worktree now, verify remote SHA, run the full frozen-build matrix and inspect the new CI run. The installed v0.0.3 is still the rollback version.
+
+After checkpoint `9dbf5b9`, a full browser run exposed a café input race: tomato committed, bread was dropped by the client busy guard during panel rebuild, and cheese was rejected out of order. Source and browser assertions now wait for each saved ingredient state. The community module again uses server-side `node:crypto` through a browser-safe catalog. `npm test` 61/61 and build passed. Run focused desktop-1280/mobile-390 café repeats, commit/push, then rerun full matrix on a frozen build. Keep v0.0.3 installed.
+
+CI run 48155542098 succeeded on the older `9dbf5b9` checkpoint. The first corrected café repeat passed, and the browser config now includes 768px touch coverage. Wait for the remaining focused repeats before pushing and running final CI.
 
 **Latest interruption:** local and remote checkpoint branch matched at `b513f030b82c92f2b1da16cb7cc9e2221ca1a1ed`; main remained `3e183a2`. Recovered five untracked agent files: `src/story-engine.mjs`, `tests/story-engine.test.mjs`, `src/role-activities.mjs`, `tests/role-activities.test.mjs`, `src/communities.mjs`. Node tests passed 53/53; community source has no recovered test. Commit/push them on the checkpoint branch, then inspect [Actions run 48143568245](https://github.com/julianahonour/PlotfolkLife/actions/runs/48143568245) browser artifact and fix the 30-second/two-worker café failure without weakening gameplay assertions. Preserve v0.0.3 and do not integrate these modules as if already playable.
 

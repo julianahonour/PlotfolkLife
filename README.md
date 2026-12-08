@@ -9,7 +9,7 @@ Plotfolk Life turns fictional Reddit-style identities, stories and communities i
 - [Test subreddit](https://www.reddit.com/r/plotfolk_life_dev/)
 - [Source repository](https://github.com/julianahonour/PlotfolkLife)
 
-**Release status:** The Reddit installation remains v0.0.3. The user verified character creation, 3D entry and refresh on desktop and a physical phone. The newer story, role, community and district integration is on `checkpoint/plotfolk-development` and is not installed until release checks pass. The test subreddit is private with Devvit Admin Helper installed for judging access; independent judge access has not been tested.
+**Release status:** See [PROJECT_STATE.md](PROJECT_STATE.md) for the exact installed version, source commit and current native test results. The user verified character creation, 3D entry and refresh on desktop and a physical phone in the existing post. The test subreddit is private with Devvit Admin Helper installed for judging access; independent judge access has not been tested.
 
 ## How to play
 

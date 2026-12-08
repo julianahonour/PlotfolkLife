@@ -1,5 +1,7 @@
 # Project state
 
+**Current verification, December 8:** The corrected café journey passed 4/4 repeated Chromium runs at 1280 and 390 CSS pixels; all checked ingredient state, wages and reload. Node suite 61/61 and build passed. Full nine-layout matrix and final-code CI are next. Native Reddit still runs v0.0.3.
+
 ## Main-PC continuation, December 8, 2026
 
 Remote recovery branch verified at `9e7b034`; main remains `3e183a2`. Seven local main-PC edits were stashed safely; CI/café corrections were carried onto the recovery branch. Story, role and community modules now have server actions and client controls on the checkpoint worktree, with outcome-based Archive entries. Focused integration tests passed 6/6 and the production build passed. A desktop-1440 3D café journey passed; other focused browser projects are running. This is an incomplete candidate and is not installed on Reddit. The existing native v0.0.3 remains the user's working version.
@@ -19,6 +21,10 @@ CI trace inspection found the arcade marker was pressed before renderer readines
 Node suite increased to 61/61 with manifest-to-runtime reachability coverage for all 38 recovered stories. Two of three repeated arcade browser journeys have passed; third is pending. README and submission draft are prepared locally, not submitted.
 
 The third arcade repeat passed; the corrected journey is 3/3. Full matrix and CI remain the release gates.
+
+The next full matrix found a real café rapid-click race: bread was dropped while a rebuilt panel exposed enabled controls but the client still held its busy guard; cheese then returned 409. The guard is now cleared before panel rebuild, and the browser checks each saved ingredient step. The community UUID dependency was also moved back to server-side `node:crypto` through a shared public catalog. `npm test` 61/61, build and diff check passed. Focused desktop/mobile browser rerun is next; no Reddit upgrade.
+
+CI run 48155542098 passed for prior checkpoint `9dbf5b9`; it does not include the newest café race fix. The first corrected desktop-1280 café repeat passed. A 768px touch project was added to the final browser matrix.
 
 ## Second interruption recovery, December 8, 2026
 
