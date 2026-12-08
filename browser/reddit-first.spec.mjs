@@ -26,8 +26,9 @@ test('fictional identity, Story Workshop and community response stay in the 3D g
   await expect(page.getByText('Fictional gameplay · Open fiction')).toBeVisible();
   await page.screenshot({ path: info.outputPath('story-workshop.png') });
   await page.getByRole('button', { name: 'Publish fictional story' }).click();
-  await expect(page.getByRole('heading', { name: /A new friendship became a quiet romance/ })).toBeVisible();
-  await page.getByRole('button', { name: 'Send in-world response' }).click();
+  const newestStory = page.locator('#panel-body article').first();
+  await expect(newestStory.getByRole('heading', { name: /A new friendship became a quiet romance/ })).toBeVisible();
+  await newestStory.getByRole('button', { name: 'Send in-world response' }).click();
   await expect(page.getByText('Your response was recorded.')).toBeVisible();
   await page.getByRole('button', { name: 'Profile' }).click();
   await page.getByLabel('New first name').selectOption('Quinn');

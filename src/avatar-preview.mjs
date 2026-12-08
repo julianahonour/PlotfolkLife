@@ -8,7 +8,7 @@ export function createAvatarPreview(canvas, appearance) {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color('#e9d8b4');
   const camera = new THREE.PerspectiveCamera(42, 1, .1, 20);
-  camera.position.set(3.1, 2.9, 4.7);
+  camera.position.set(2.15, 2.3, 3.2);
   camera.lookAt(0, 1.1, 0);
   scene.add(new THREE.HemisphereLight('#fff3dd', '#84947d', 2.5));
   const light = new THREE.DirectionalLight('#fff2ca', 2.2);

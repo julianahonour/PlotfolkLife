@@ -8,6 +8,7 @@ import { createPresenceClient } from './presence-client.mjs';
 import { createQualityController } from './quality.mjs';
 import { canWalk, createControls, walkingRoute } from './controls.mjs';
 import { STORY_PARTS, STORY_FRAMINGS, STORY_RESPONSES, composeStory } from './fake-stories.mjs';
+import { PERSONA_CLAIMS, PERSONA_FRAMINGS } from './fake-life.mjs';
 
 applyBrand(document);
 
@@ -241,6 +242,11 @@ function showVenue(id) {
         add('Return the jacket and tell Nia', 'story', { choice: 'return' }, 'Nia appreciated your honesty.');
         add('Keep up appearances', 'story', { choice: 'keep' }, 'Nia changed the subject.');
       }
+      if (player.persona?.current?.status === 'contradicted') {
+        paragraph('Nia can help you respond to the fictional claim that the Chronicle checked.');
+        add('Admit the contradiction to Nia', 'persona-reconcile', { choice: 'admit' }, 'Nia appreciated your honesty.');
+        add('Show genuine progress to Nia', 'persona-reconcile', { choice: 'improve' }, 'Nia saw how your life has changed.');
+      }
     }
     if (id === 'depot') {
       if (job?.kind === 'sorting') {
@@ -258,6 +264,7 @@ function showVenue(id) {
       if (!player.chair) add('Buy reading chair · 16 LC', 'buy', { item: 'chair' }, 'Delivered to your room.');
       if (!player.bike) add('Buy city bike · 35 LC', 'buy', { item: 'bike' }, 'You now travel faster outside.');
       if (!player.showpiece) add('Rent a gold jacket · 22 LC', 'buy', { item: 'showpiece' }, 'Your jacket is on. Renewal costs 28 LC.');
+      body.append(button('Visit the Persona Booth', () => { venue = null; personaBooth(); }));
     }
     if (id === 'lease') {
       paragraph(player.rented ? 'Your apartment costs 8 LC on the next active day.' : 'Your starter room is free. A brighter apartment costs 24 LC up front.');
@@ -279,6 +286,9 @@ function showVenue(id) {
     }
     if (id === 'press') {
       chronicle(body);
+      if (player.persona?.current?.status === 'unverified') {
+        add('Compare my public claim with city records', 'persona-check', {}, 'The fictional records have been checked.');
+      }
       body.append(button('Enter the Story Workshop', () => {
         venue = null;
         storyWorkshop();
@@ -319,6 +329,18 @@ function catalogSelect(label, options) {
   }
   wrap.append(select);
   return { wrap, select };
+}
+
+function personaBooth() {
+  open('Persona Booth', body => {
+    body.append(node('p', 'Choose what your character presents to this fictional community. Hopes are marked as aspirations. Claims about game events can be checked against game records at the Chronicle.'));
+    const claim = catalogSelect('Public claim', PERSONA_CLAIMS);
+    const framing = catalogSelect('Framing', PERSONA_FRAMINGS);
+    body.append(claim.wrap, framing.wrap, button('Update public persona', async () => {
+      if (await transact('persona-present', { claim: claim.select.value, framing: framing.select.value },
+        'Your fictional public persona was updated.')) phone('Persona');
+    }));
+  });
 }
 
 function storyWorkshop() {
@@ -392,6 +414,24 @@ function storyFeed(body) {
   }
 }
 
+function personaPage(body) {
+  const own = data.privateReality;
+  const current = data.player.persona?.current;
+  body.append(node('h3', 'Public persona'), node('p', current
+    ? `${PERSONA_CLAIMS[current.claim]} · ${current.framing === 'aspirational' ? 'Aspirational' : current.status}`
+    : 'You have not chosen a public claim. Visit the Persona Booth at the market.'));
+  body.append(node('h3', 'Private fictional reality'),
+    node('p', `Cash ${own.cash} LC, savings ${own.savings} LC. Happiness ${own.happiness}.`),
+    node('p', own.possessions.jacketRental ? 'The gold jacket is rented, with a 28 LC renewal when due.' : 'No active gold jacket rental.'),
+    node('p', own.possessions.upgradedApartmentLease ? 'Your upgraded apartment is leased, with 8 LC rent when due.' : 'Your starter room has no rent.'));
+  if (current?.status === 'unverified') body.append(node('p', 'Visit the Chronicle office to compare your claim with fictional records.'));
+  if (current?.status === 'contradicted') body.append(node('p', 'Talk with Nia at Sunbeam Café to admit the gap or show real progress.'));
+  if (data.personas?.length) {
+    body.append(node('h3', 'Public updates around town'));
+    data.personas.forEach(persona => body.append(node('p', `${persona.name}: ${persona.claim} (${persona.status})`)));
+  }
+}
+
 function interact() {
   const candidate = context();
   if (!candidate || dialog.open) return;
@@ -408,6 +448,7 @@ function phone(initialTab = 'Today') {
     const detail = node('section');
     const pages = {
       Feed: () => storyFeed(detail),
+      Persona: () => personaPage(detail),
       Today: () => {
         chronicle(detail);
         detail.append(node('p', (player.progression.done ? 'Completed: ' : 'Today’s goal: ') + player.progression.objective),

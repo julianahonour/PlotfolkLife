@@ -1,6 +1,7 @@
 import { applyRouteStory, openRouteStory } from './stories.mjs';
 import { progressionView, recordProgress } from './progression.mjs';
 import { createStoryFeed, publishStory, respondToStory, addStoryFollowup, publicStory, StoryInputError } from './fake-stories.mjs';
+import { presentPersona, checkPersonaClaim, reconcilePersona, publicPersona, privateReality, PersonaError } from './fake-life.mjs';
 import { city, backgrounds, validFictionalName, skins, outfits, aspirations, recipes, dailyKey, dayIndex, target } from './map.mjs';
 
 const startingNeeds = { hunger: 85, energy: 85, hygiene: 85, happiness: 75, social: 60 };
@@ -37,13 +38,16 @@ export function snapshot(world, id, now) {
   const stories = (world.storyFeed?.entries ?? []).slice(0, 20).map(entry => ({
     ...publicStory(entry), mine: entry.authorId === id,
   }));
-  if (!player) return { city: cityState(world, now), player: null, signedIn: Boolean(id), stories };
+  const personas = Object.values(world.players).filter(character => character.persona?.current)
+    .slice(0, 20).map(publicPersona);
+  if (!player) return { city: cityState(world, now), player: null, signedIn: Boolean(id), stories, personas };
   const view = structuredClone(player);
   advance(view, now);
   delete view.requests;
   view.progression = progressionView(view);
   delete view.activity;
-  return { city: cityState(world, now), player: view, signedIn: true, stories };
+  return { city: cityState(world, now), player: view, signedIn: true, stories, personas,
+    privateReality: privateReality(view) };
 }
 
 function advance(player, now) {
@@ -143,6 +147,31 @@ export function apply(world, id, action, now) {
         player.name = action.name;
         player.journal.unshift(`You chose the name ${action.name} for your life in Juniper.`);
         break;
+      case 'persona-present': {
+        at(player, 'market');
+        try { presentPersona(player, { claim: action.claim, framing: action.framing, key: action.key }, now); }
+        catch (error) { if (error instanceof PersonaError) throw new GameError(error.message); throw error; }
+        player.journal.unshift('You chose how to present your fictional life in public.');
+        break;
+      }
+      case 'persona-check': {
+        at(player, 'press');
+        try { checkPersonaClaim(player, { key: action.key }, now); }
+        catch (error) { if (error instanceof PersonaError) throw new GameError(error.message); throw error; }
+        player.journal.unshift(player.persona.current.status === 'contradicted'
+          ? 'The Chronicle found a contradiction in your fictional claim.'
+          : 'The Chronicle found game evidence supporting your claim.');
+        break;
+      }
+      case 'persona-reconcile': {
+        at(player, 'cafe');
+        try { reconcilePersona(player, { key: action.key, choice: action.choice }, now); }
+        catch (error) { if (error instanceof PersonaError) throw new GameError(error.message); throw error; }
+        player.journal.unshift(action.choice === 'admit'
+          ? 'You admitted the gap between your public image and private reality to Nia.'
+          : 'You showed Nia genuine progress and began rebuilding credibility.');
+        break;
+      }
       case 'publish-story': {
         at(player, 'press');
         try {

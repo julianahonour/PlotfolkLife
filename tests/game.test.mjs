@@ -71,6 +71,32 @@ test('the Chronicle workshop publishes safe fiction, keeps player IDs private an
   assert.equal(game.world.storyFeed.entries.length, 0);
 });
 
+test('Fake Life checks a public jacket claim against private game evidence and permits admission', () => {
+  const game = play();
+  game.create('t2_ari');
+  game.create('t2_neighbor');
+  game.enter('t2_ari', 'market');
+  const publicClaim = game.act('t2_ari', 'persona-present', { claim: 'jacket_owner', framing: 'factual', evidence: ['forged'] });
+  assert.equal(publicClaim.player.persona.current.status, 'unverified');
+  assert.equal(publicClaim.personas[0].claim, 'I own the gold jacket I wear around town');
+  assert.equal(JSON.stringify(publicClaim.personas).includes('t2_ari'), false);
+  assert.equal(JSON.stringify(publicClaim.personas).includes('cash'), false);
+  const neighbor = snapshot(game.world, 't2_neighbor', game.time());
+  assert.equal(neighbor.personas[0].status, 'unverified');
+  assert.equal(neighbor.privateReality.cash, game.world.players.t2_neighbor.cash);
+  assert.notEqual(neighbor.privateReality.cash, game.world.players.t2_ari.cash + 1000);
+  game.leave('t2_ari');
+  game.enter('t2_ari', 'press');
+  const checked = game.act('t2_ari', 'persona-check');
+  assert.equal(checked.player.persona.current.status, 'contradicted');
+  assert.ok(checked.player.credibility < publicClaim.player.credibility);
+  game.leave('t2_ari');
+  game.enter('t2_ari', 'cafe');
+  const admitted = game.act('t2_ari', 'persona-reconcile', { choice: 'admit' });
+  assert.equal(admitted.player.persona.current.status, 'admitted');
+  assert.ok(admitted.player.credibility > checked.player.credibility);
+});
+
 test('all backgrounds create and can complete a café shift', () => {
   for (const [background] of backgrounds.entries()) {
     const game = play();

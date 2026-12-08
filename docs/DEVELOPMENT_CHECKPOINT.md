@@ -7,8 +7,8 @@ Updated 2026-12-08, after the first pushed recovery checkpoint. Read this with `
 | Phase | P0 Redis recovery locally verified; P1 naming/preview and P2 structured Fake Stories partially integrated |
 | Active branch | `checkpoint/plotfolk-development`; latest verified remote checkpoint `863c0f3f60f8f3b71dc593c5038718a54d2126eb` |
 | Latest verified remote | `origin/checkpoint/plotfolk-development` `863c0f3f60f8f3b71dc593c5038718a54d2126eb`; `origin/main` remains `3e183a2` |
-| Last successful fast tests | `npm test`: 41 passed, 0 failed, 0 skipped including isolated Fake Life and story-manifest tests |
-| Last build | `npm run build` passed after Story Workshop and in-game feed UI integration; final browser inspection pending |
+| Last successful fast tests | `npm test`: 42 passed, 0 failed, 0 skipped after Fake Life server integration |
+| Last build | `npm run build` passed after onboarding visual adjustment, before the subsequent Fake Life wiring |
 | Browser evidence | `.last-run.json` says passed for the prior eight-layout run; its bundle predated the final source edits and its command output was interrupted by shutdown, so final-code browser confirmation remains pending |
 | Installed Reddit version | CLI confirmed `plotfolk-life v0.0.3` on `plotfolk_life_dev`, with Devvit Admin Helper v0.0.6. User confirmed creation, 3D entry and refresh on desktop and physical phone. Do not replace or reset it until improved build passes preflight. |
 | Deployment safety | Current uncommitted integration is **not safe for deployment**; it has no final browser or native smoke result. |
@@ -21,11 +21,11 @@ The checkout had no staged changes or stashes. Git reflog ended at the fast-forw
 
 - Fake Stories domain has 16 categories and safe curated parts. `src/game.mjs` now has server actions and public snapshots, and `src/play.mjs` has a Chronicle workshop plus in-game phone feed. Domain and integration Node tests pass; focused browser journey, visual audit and native deployment are still pending.
 - The local unbundled preview intentionally falls back to text; bundled Devvit 3D preview needs browser inspection after final build.
-- `browser/reddit-first.spec.mjs` is a new focused test for the identity preview, physical Chronicle entry, workshop, response, rename and reload. It is authored but not yet run; push its source as an incomplete checkpoint before the long browser run.
+- `browser/reddit-first.spec.mjs` first passed the identity/Chronicle/workshop/response/rename/reload journey. After the visual adjustment, a rerun reached the feed and failed only because a repeated local story title matched two headings; the assertion is now scoped to the newest article, and confirmation is pending. The improved desktop preview screenshot was inspected and shows a readable avatar plus visible Move in action.
 - The naming catalogue, rename and story state are backward compatible with old version-1 saves in source, but migration must be tested on an old save and live upgrade must not be inferred from local tests.
 - Genuine two-account Realtime, independent saves, votes, same-account cross-device persistence, public judging access and complete physical mobile acceptance are still unverified.
 - `src/story-manifest.mjs` now authors exactly 40 definitions and 12 linked three-stage arcs with a validator. Only the two existing jacket and route stories have live engines; the other 38 definitions remain manifest-only, so the playable Living Story Engine target is incomplete.
-- `src/fake-life.mjs` now contains a tested persona domain, but server actions and UI are not yet connected. Role loops, wider feed/Archive, communities, eight districts, security/privacy features and video remain incomplete.
+- `src/fake-life.mjs` is now connected to market persona presentation, Chronicle game-record checking and café reconciliation; public and private projections are separated. Node integration test passed, while browser/native checks are pending. Role loops, wider feed/Archive, communities, eight districts, security/privacy features and video remain incomplete.
 
 ## Next exact steps
 

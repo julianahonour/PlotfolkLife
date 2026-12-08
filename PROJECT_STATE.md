@@ -8,6 +8,8 @@ The first recovery branch checkpoint `2312ac31e03b3089c65a9fd08cf4c56debe95592` 
 
 The Story Workshop milestone `e994dfe9f17015e89a4b0efa980a86e32cc1d308` was pushed to the checkpoint branch and independently matched remotely. Isolated Fake Life domain and 40-definition/12-arc content manifest were then added in new files; 41 Node tests pass. Their presence is not live gameplay integration: Fake Life still needs server/UI wiring, and 38 manifest-only stories still need a persistent runtime.
 
+The next remote checkpoint `276942c2282739201c1c33e86b224c4bc315080e` preserved the focused browser journey before running it. The first production Chromium run passed identity preview, physical Chronicle entry, workshop publication, response, rename and reload. A visual pass enlarged the avatar and arranged onboarding so Move in is visible at 1280×720. A second run reached the feed, then hit a duplicate-heading test selector because the local save retained a prior story; the assertion was scoped to the newest entry. Fake Life market/Chronicle/café actions were integrated after that build. `npm test` now passes 42/42; final build/browser confirmation and native Reddit smoke remain pending.
+
 ## Current second-PC recovery, December 8, 2026
 
 Current product authority is `docs/REDDIT_FIRST_MASTER_DIRECTIVE.md`; the older city-expansion scope is optional supporting work. The checkout and `origin/main` both started at `3e183a2e00acdecb6097403d7fc015346e2e3c70` after fetch. Working tree was clean, no newer remote change existed, and `694f6ea` remains an ancestor. The existing Reddit app, post and `switchyard:*` save keys are unchanged.
