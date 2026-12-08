@@ -2,9 +2,15 @@
 
 Everyone has a story. Live yours.
 
-Plotfolk Life is a persistent 3D multiplayer life simulation for Reddit Interactive Posts. Players explore a neighborhood, work, manage needs, improve a home, follow branching stories and shape the next day's economy through civic voting. This repository continues the original Threadville and Switchyard Stories implementation. The recovered vertical slice awaits a Reddit playtest; the wider city, careers, relationships, businesses and story catalogue remain on the roadmap.
+Plotfolk Life is a persistent 3D multiplayer life simulation for Reddit Interactive Posts. Players explore a neighborhood, work, manage needs, improve a home, follow branching stories and shape the next day's economy through civic voting. This repository continues the original Threadville and Switchyard Stories implementation. The recovered vertical slice is in a private Reddit playtest; the wider city, careers, relationships, businesses and story catalogue remain on the roadmap.
 
 Repository: https://github.com/julianahonour/PlotfolkLife
+
+- Native Reddit playtest: https://www.reddit.com/r/plotfolk_life_dev/comments/1yfymw9/plotfolk_life_everyone_has_a_story_live_yours/
+- Developer app: https://developers.reddit.com/apps/plotfolk-life
+- Playtest subreddit: https://www.reddit.com/r/plotfolk_life_dev
+
+Version 0.0.1 is privately uploaded and installed on the dedicated playtest subreddit. Reddit's Devvit Admin Helper is installed for administrator access to the private subreddit. Native gameplay and physical-device checks are still being recorded; local Chromium evidence below is separate from Reddit-hosted evidence.
 
 ## Play
 
