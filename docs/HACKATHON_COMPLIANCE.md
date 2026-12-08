@@ -1,6 +1,6 @@
 # Hackathon compliance
 
-Verified December 4, 2026. The deadline is December 8 at 6 PM PST, December 9 at 02:00 UTC and 03:00 WAT. Judging ends December 16 at 6 PM PST. The entry needs an uploaded Devvit app listing, README, written submission, testing subreddit and working Interactive Post. The rules recommend a public subreddit under 200 members and provide an administrator-access helper app as an alternative. Directory publication is unnecessary. Video is optional under the rules and required by this project. It should run under one minute and show the game on its target device. A submitted video must be public on YouTube, Vimeo, Facebook Video, or Youku.
+Verified December 8, 2026. The deadline is December 8 at 6 PM PST, December 9 at 02:00 UTC and 03:00 WAT. Judging ends December 16 at 6 PM PST. The entry needs an uploaded Devvit app listing, README, written submission, testing subreddit and working Interactive Post. The rules recommend a public subreddit under 200 members and provide an administrator-access helper app as an alternative. Directory publication is unnecessary. Video is optional and must not delay the playable submission. If produced, it should run under one minute and show the game on its target device. A submitted video must be public on YouTube, Vimeo, Facebook Video, or Youku.
 
 - https://redditgameofday2026.devpost.com/rules
 - https://redditgameofday2026.devpost.com/
@@ -10,6 +10,8 @@ Verified December 4, 2026. The deadline is December 8 at 6 PM PST, December 9 at
 Plotfolk Life is the restored public name and the GitHub repository is https://github.com/julianahonour/PlotfolkLife. The preferred Devvit handle is unregistered from this workspace and needs an authenticated availability check. See [the name search record](BRAND_AVAILABILITY.md). The naming and repository migration does not establish Reddit app registration or hackathon eligibility.
 
 Desktop and mobile play are project release criteria. The general launch and featuring guides cover a later public release. The competition allows a private app upload with an accessible judging installation. Equal-weight criteria are Delightful UX, Polish, Reddity and Daily Content.
+
+The official rules and current Devvit CLI/playtest documentation were rechecked December 8. The submission deadline remains 6 PM PST on December 8. A working Interactive Post, an app listing URL, a README, a test subreddit and a playable post URL are required for the entry. A video is optional; if included, it must be publicly hosted on a supported video platform. The CLI documentation distinguishes private `devvit upload` from general publication and says the first upload automatically creates a private playtest subreddit. Native installation and judge access still need live verification.
 
 - https://developers.reddit.com/docs/guides/launch/launch-guide
 - https://developers.reddit.com/docs/guides/launch/feature-guide

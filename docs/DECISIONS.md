@@ -1,7 +1,8 @@
 # Decisions
 
 - Plotfolk Life is the restored public game identity and `julianahonour/PlotfolkLife` is the sole authorized GitHub destination. This repository continues the Threadville and Switchyard Stories history. Keep the local `.threadville*` save filename and unregistered `plotfolk-life` Devvit slug until compatibility and registration are verified.
-- Preserve the original master directive and its cross-platform amendment verbatim as historical development instructions. The December 8 migration pauses feature work without removing their roadmap.
+- Preserve the original master directive and its cross-platform amendment verbatim as historical development instructions. The December 8 migration pause was lifted after verification; the roadmap remains active.
+- Keep the existing pinned Devvit and Three.js versions while establishing a reproducible npm lockfile and first authenticated Reddit release. The browser build was validated with these declared versions before considering upgrades.
 - Merge the destination's unrelated initial history with the recovered game history, retaining its MIT license and useful ignore rules, without force-pushing or squashing checkpoint `694f6ea`.
 - Keep local development dependency-free at runtime. npm registry DNS was unavailable during inspection.
 - Limit the initial city to a connected neighborhood with full interiors. Use reusable geometry and an overhead camera.

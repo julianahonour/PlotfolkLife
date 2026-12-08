@@ -19,11 +19,11 @@ LifeCoins are fictional and have no monetary value. Player saves use a Reddit us
 
 ## Run and verify
 
-Use Node 24 or newer. For the local preview, run `npm run dev` and visit http://127.0.0.1:4173. Each browser session gets a local test identity. The preview uses native WebGL and saves to a gitignored file. It also offers the gameplay-preserving Canvas 2D compatibility renderer on devices without WebGL.
+Use Node 24 or newer. For the local preview, run `npm run dev` and visit http://127.0.0.1:4173. Each browser session gets a local test identity. The preview uses native WebGL and saves to a gitignored file. It also offers the gameplay-preserving Canvas 2D compatibility renderer on devices without WebGL. The local preview is separate from Reddit authentication and persistence.
 
 ```sh
+npm ci
 npm test
-npm install
 npm run build
 npm run report:bundle
 npx playwright install chromium
@@ -31,5 +31,7 @@ npm run test:browser
 ```
 
 The Devvit build uses Three.js, Hono, Devvit Redis, Scheduler and Realtime. No external fetch domains are configured. Platform testing is tracked in [NEXT_SESSION.md](NEXT_SESSION.md), and actual test results are in [docs/TEST_EVIDENCE.md](docs/TEST_EVIDENCE.md).
+
+Genuine Chromium captures of the [desktop city](docs/evidence/desktop-1280-city.png) and [mobile city](docs/evidence/mobile-390-city.png) show the current Three.js build. Native Reddit and physical-device checks are still pending.
 
 For testing the built Three.js client with the local server, run `PLOTFOLK_BROWSER_BUILD=1 npm run test:browser` after a successful build. This mode uses local test identities. See the [native Reddit acceptance checklist](docs/CROSS_PLATFORM_TEST.md) for device verification.

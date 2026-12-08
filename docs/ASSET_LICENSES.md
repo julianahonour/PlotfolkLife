@@ -6,3 +6,5 @@
 - No third-party game art, logos, voices, music or video footage are included.
 
 The Plotfolk Life open-book and rowhouse icon, dark and light wordmarks, and all PNG exports are original project artwork. Regenerate using `node scripts/brand-assets.mjs` with Inkscape installed. The 1024 px directory icon is kept outside the deployed client. No external model library was added.
+
+The screenshots in `docs/evidence/` are direct Chromium captures of this project's original 3D geometry and interface. They were captured from local browser tests on December 8, 2026; no third-party artwork was added to them.

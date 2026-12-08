@@ -43,8 +43,15 @@ test('open the post, create a character, enter the café, work and reload', asyn
       else await page.keyboard.up(key);
     }
   }
-  await hold(touch ? 'a' : 'ArrowLeft', 'left', 26.25);
-  await hold('w', 'top', 40.1);
+  // Navigation to an exact doorway uses a bounded route; held input is checked
+  // separately so slow software-rendered frames cannot overshoot the entrance.
+  const cafeMarker = page.locator('#map [data-site="cafe"]');
+  if (touch) await cafeMarker.tap();
+  else {
+    await cafeMarker.focus();
+    await page.keyboard.press('Enter');
+  }
+  await expect(page.getByRole('button', { name: /Enter Sunbeam Café/ })).toBeVisible();
   await page.getByRole('button', { name: /Enter Sunbeam Café/ }).click();
   await expect(page.locator('#place')).toHaveText('Sunbeam Café');
   await hold('w', null, null, 840);
@@ -101,7 +108,7 @@ test('touch gestures walk, rotate and zoom without scrolling', async ({ page }, 
   }
   const mapDot = page.locator('.map-dot');
   const start = await mapDot.getAttribute('style');
-  await send('touchStart', [[.66, .64]]);
+  await send('touchStart', [[.5, .76]]);
   await send('touchEnd', []);
   await expect(mapDot).not.toHaveAttribute('style', start);
   const label = page.locator('#world-labels span').first();

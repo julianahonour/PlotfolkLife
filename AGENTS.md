@@ -4,4 +4,4 @@ This repository is the continuation of the Threadville, Switchyard Stories and P
 
 Before editing, read docs/MASTER_BUILD_DIRECTIVE.md, docs/MASTER_DIRECTIVE_AMENDMENT.md, PROJECT_STATE.md, GAME_DESIGN.md and NEXT_SESSION.md. Preserve the original 13-phase directive and the cross-platform amendment as historical source documents. Record verified changes, test results and blockers in the project documents. Keep this app independent of Faultline, LastDrop and other projects.
 
-Feature development is paused for the repository migration. Resume it only on the user's instruction after transfer verification. Preserve existing save and Devvit identifiers until their compatibility and registration status are established.
+The user lifted the migration pause on December 8, 2026. Prioritize a verified native Reddit release and preserve frequent GitHub checkpoints. Preserve existing save and Devvit identifiers until their compatibility and registration status are established.

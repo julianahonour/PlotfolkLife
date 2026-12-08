@@ -116,6 +116,9 @@ function context() {
 async function transact(type, details = {}, success = '') {
   if (busy) return false;
   busy = true;
+  const pendingButtons = [...$('#panel-body').querySelectorAll('button')];
+  for (const button of pendingButtons) button.disabled = true;
+  if (dialog.open) dialog.setAttribute('aria-busy', 'true');
   const before = data?.player;
   try {
     data = await api('/api/action', {
@@ -151,6 +154,8 @@ async function transact(type, details = {}, success = '') {
     return false;
   } finally {
     busy = false;
+    for (const button of pendingButtons) if (button.isConnected) button.disabled = false;
+    dialog.removeAttribute('aria-busy');
   }
 }
 
@@ -483,9 +488,30 @@ $('#inventory').addEventListener('click', () => phone('Inventory'));
 $('#close').addEventListener('click', close);
 dialog.addEventListener('close', () => venue = null);
 $('#interact').addEventListener('click', interact);
+board.addEventListener('click', event => {
+  if (!data?.player || data.player.inside || !render || dialog.open) return;
+  const site = city.find(item => item.id === event.target.dataset.site);
+  const bounds = board.getBoundingClientRect();
+  const destination = site
+    ? { x: site.x, z: site.z + 3.25 }
+    : { x: (event.clientX - bounds.left) / bounds.width * 50 - 25,
+        z: (event.clientY - bounds.top) / bounds.height * 54 - 27 };
+  const route = walkingRoute(motion, destination, false, scene.colliders);
+  if (route.length) controls.walkTo(route);
+  else message('Choose a reachable place on the map.');
+});
 
 for (const site of city) {
   const mark = node('span', site.name.split(' ')[0]);
+  mark.dataset.site = site.id;
+  mark.tabIndex = 0;
+  mark.setAttribute('role', 'button');
+  mark.setAttribute('aria-label', 'Walk to ' + site.name);
+  mark.addEventListener('keydown', event => {
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    event.preventDefault();
+    mark.click();
+  });
   mark.style.left = (site.x + 25) * 2 + '%';
   mark.style.top = (site.z + 27) / 54 * 100 + '%';
   board.append(mark);
@@ -495,7 +521,9 @@ board.append(mapDot);
 let last = performance.now();
 const started = last;
 function frame(now) {
-  const dt = Math.min((now - last) / 1000, .05);
+  // Software rendering and busy mobile devices can miss several frames. Catch up in
+  // small collision-safe steps so walking does not slow down with the frame rate.
+  const elapsed = Math.min((now - last) / 1000, .25);
   last = now;
   if (!document.hidden && render && data?.player) {
     quality.record(now);
@@ -503,19 +531,25 @@ function frame(now) {
     motion.players = presence?.sample() ?? [];
     const player = data.player;
     const inside = Boolean(player.inside);
-    const speed = (player.bike && !inside ? 8.4 : 5) * dt;
-    const { x, z } = controls.movement(speed);
     motion.moving = false;
-    if ((x || z) && !dialog.open && !busy) {
+    let remaining = elapsed;
+    while (remaining > 0 && !dialog.open && !busy) {
+      const step = Math.min(remaining, .05);
+      remaining -= step;
+      const speed = (player.bike && !inside ? 8.4 : 5) * step;
+      const { x, z } = controls.movement(speed);
+      if (!x && !z) break;
+      let moved = false;
       if (canWalk(motion.x + x, motion.z, inside, scene.colliders)) {
         motion.x += x;
-        motion.moving ||= Boolean(x);
+        moved ||= Boolean(x);
       }
       if (canWalk(motion.x, motion.z + z, inside, scene.colliders)) {
         motion.z += z;
-        motion.moving ||= Boolean(z);
+        moved ||= Boolean(z);
       }
-      if (motion.moving) motion.angle = Math.atan2(x, z);
+      motion.moving ||= moved;
+      if (moved) motion.angle = Math.atan2(x, z);
     }
     const labels = render.draw(motion, (now - started) / 1000);
     labels.forEach((label, index) => {

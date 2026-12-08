@@ -22,3 +22,11 @@
 - Recovered the complete local Plotfolk Life implementation through `694f6ea` and integrated the authorized repository's independent setup history.
 - Restored the public Plotfolk Life identity in migration and continuation documentation, retained existing app and save identifiers, and recorded the KarmaLife naming conflict.
 - Preserved the original master directive and cross-platform amendment. Feature development is paused during transfer.
+
+## Release validation — 2026-12-08
+
+- Restored npm access through approved commands, generated a lockfile and confirmed a clean `npm ci` install.
+- Built the production Three.js client and Devvit server, then ran the existing Node and real Chromium browser journeys.
+- Kept movement responsive during slow frames with collision-safe catch-up steps; added map routing to entrances and keyboard activation for map markers.
+- Kept stationary touch taps responsive when rendering delays event handling and prevented quick work taps from being silently dropped during server requests.
+- Captured real desktop and mobile city and café screenshots for the release evidence record.

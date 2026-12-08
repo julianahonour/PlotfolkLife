@@ -172,7 +172,7 @@ export function createControls({ stick, motion, active, onInteract, onInventory,
       };
       canvas.addEventListener('pointerdown', event => {
         if (!active() || event.button !== 0 || pointers.size >= 2) return;
-        if (pointers.size === 0) gesture = { x: event.clientX, y: event.clientY, at: performance.now(), changed: false };
+        if (pointers.size === 0) gesture = { x: event.clientX, y: event.clientY, at: event.timeStamp, changed: false };
         pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
         canvas.setPointerCapture(event.pointerId);
         if (pointers.size === 2) gesture.changed = true;
@@ -194,7 +194,7 @@ export function createControls({ stick, motion, active, onInteract, onInventory,
       function finish(event) {
         if (!pointers.delete(event.pointerId)) return;
         if (event.type === 'pointerup' && active() && pointers.size === 0 && !gesture.changed &&
-            performance.now() - gesture.at < 450) {
+            (event.pointerType === 'touch' || event.timeStamp - gesture.at < 650)) {
           const bounds = canvas.getBoundingClientRect();
           onTap(event.clientX - bounds.left, event.clientY - bounds.top);
         }
