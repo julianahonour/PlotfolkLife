@@ -7,7 +7,7 @@ Verified December 4, 2026. The deadline is December 8 at 6 PM PST, December 9 at
 - https://developers.reddit.com/docs/devvit_rules
 - https://developers.reddit.com/docs/capabilities/devvit-web/devvit_web_overview
 
-Plotfolk Life is the amended public name. The preferred handle is unregistered from this workspace and needs a Devvit availability check. See [the name search record](BRAND_AVAILABILITY.md).
+Plotfolk Life is the restored public name and the GitHub repository is https://github.com/julianahonour/PlotfolkLife. The preferred Devvit handle is unregistered from this workspace and needs an authenticated availability check. See [the name search record](BRAND_AVAILABILITY.md). The naming and repository migration does not establish Reddit app registration or hackathon eligibility.
 
 Desktop and mobile play are project release criteria. The general launch and featuring guides cover a later public release. The competition allows a private app upload with an accessible judging installation. Equal-weight criteria are Delightful UX, Polish, Reddity and Daily Content.
 

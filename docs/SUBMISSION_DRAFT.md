@@ -4,6 +4,8 @@
 
 Everyone has a story. Live yours.
 
+Source repository: https://github.com/julianahonour/PlotfolkLife
+
 ## Inspiration
 
 A city is full of ordinary choices that become stories worth retelling. We wanted to make those choices playable and give neighbors a way to change what happens tomorrow.
@@ -27,7 +29,7 @@ Maintain the same persistent economy across phone and desktop, roll the shared w
 - Developer app listing
 - Dedicated test subreddit
 - Working Interactive Post
-- Optional GitHub repository
+- Verification of the public GitHub repository and complete game source
 - Demo video link
 
 Render and verify the demo MP4, upload it to YouTube, Vimeo, Facebook Video, or Youku, make the video public, and add its URL. Final submission requires explicit user authorization.

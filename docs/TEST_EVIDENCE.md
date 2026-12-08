@@ -21,3 +21,10 @@
 - No live Devvit movement, actual message rates, latency, screenshots, frame rates or physical mobile results were measured. The local transport test uses an injected fixture.
 
 The subsequent story checkpoint raised the passing suite to 23 tests. It verifies the delivery trigger, separate physical evidence locations, rejection of replay and premature resolution, and the public correction appearing in a different player's next-day Chronicle. The Plotfolk Life wordmark and social graphic were inspected directly. FFprobe reported 1200 × 630 for the social graphic and 1024 × 1024 for the Devvit icon.
+
+## Recovery and migration verification, December 8, 2026
+
+- Recovered `/home/angela/threadville` at clean `694f6ea`; inspected status, branches, remotes, reflog, source inventory and all five local commits. No legitimate uncommitted or later local work was found.
+- `npm test` passed all 23 tests (0 failed) without dependency installation. Production build, browser suite and devices were not rerun.
+- `gh auth status` and `gh api user --jq .login` outside the network sandbox reported the authenticated account `julianahonour`. The renamed `PlotfolkLife` remote was fetched; before integration it ended at `8ecbead` with three setup commits and a README, `.gitignore` and MIT license.
+- Scanned working-tree text and Git patch history for common GitHub tokens, Reddit secrets, keys, passwords, bearer tokens and cookies. Matches were only policy text and local environment variable names. No tracked or working-tree file exceeded 10 MB. A final staged-tree and integrated-history check remains due before push.

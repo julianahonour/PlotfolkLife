@@ -1,5 +1,7 @@
 # Package access and Reddit authentication
 
+This document records the original second-PC environment failure. On the main PC, clone `https://github.com/julianahonour/PlotfolkLife.git` and rerun the checks there. The `cd /home/angela/threadville` path below applies only to the recovered second-PC checkout. No Reddit registration or deployment was completed during the GitHub migration.
+
 ## Verified in the Codex workspace
 
 - WSL2 kernel, Node 26.14.0, npm 11.21.3 and the official npm registry.

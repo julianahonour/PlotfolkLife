@@ -1,6 +1,8 @@
 # Decisions
 
-- Keep Threadville as the internal repository and Plotfolk Life as the public brand. The previous slug only existed in local source. Preserve the storage key for compatible saves.
+- Plotfolk Life is the restored public game identity and `julianahonour/PlotfolkLife` is the sole authorized GitHub destination. This repository continues the Threadville and Switchyard Stories history. Keep the local `.threadville*` save filename and unregistered `plotfolk-life` Devvit slug until compatibility and registration are verified.
+- Preserve the original master directive and its cross-platform amendment verbatim as historical development instructions. The December 8 migration pauses feature work without removing their roadmap.
+- Merge the destination's unrelated initial history with the recovered game history, retaining its MIT license and useful ignore rules, without force-pushing or squashing checkpoint `694f6ea`.
 - Keep local development dependency-free at runtime. npm registry DNS was unavailable during inspection.
 - Limit the initial city to a connected neighborhood with full interiors. Use reusable geometry and an overhead camera.
 - Use an optimistic installation-scoped Redis transaction to keep civic and economy effects consistent. Revisit contention before broad release.

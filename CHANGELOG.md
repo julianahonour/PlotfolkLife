@@ -16,3 +16,9 @@
 - Added rotating daily goals and verified-action achievements.
 - Expanded browser coverage to eight desktop, mobile and tablet layouts and documented native verification.
 - Added The Duplicated Route, a paid-delivery investigation with a private resolution or a next-day public Chronicle correction.
+
+## Repository recovery and migration — 2026-12-08
+
+- Recovered the complete local Plotfolk Life implementation through `694f6ea` and integrated the authorized repository's independent setup history.
+- Restored the public Plotfolk Life identity in migration and continuation documentation, retained existing app and save identifiers, and recorded the KarmaLife naming conflict.
+- Preserved the original master directive and cross-platform amendment. Feature development is paused during transfer.

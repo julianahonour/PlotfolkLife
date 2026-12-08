@@ -33,11 +33,11 @@ P0 vertical slice implemented in source. Domain and local request-handler verifi
 
 Reddit requests use Devvit context, Redis compare-and-swap and UTC lazy rollover. Compatibility uses the same simulation. The local file adapter is single-process and is excluded from the production build. The Redis snapshot uses a whole-installation key and needs partitioning for scale. Movement is client-side. The server verifies building transitions, location gating, timed shifts and progression, but does not verify the walked path. The background bonuses currently affect starting resources only. A single stable post shows the current day and the scheduler does not create posts.
 
-Npm failed with EAI_AGAIN and loopback listening returned EPERM in this environment. No Devvit CLI or auth directory was found. The developer portal redirected to Reddit login. No Git remote is configured.
+During the original development session, npm failed with EAI_AGAIN and loopback listening returned EPERM. No Devvit CLI or auth directory was found, and the developer portal redirected to Reddit login. These platform steps remain unverified. The authorized Git remote for the migration is https://github.com/julianahonour/PlotfolkLife.git.
 
 ## Last working checkpoint
 
-`baab151` is the first verified source checkpoint. Later commit notes and docs/TEST_EVIDENCE.md record subsequent checks. No deployable commit has been verified. See the Git log and docs/TEST_EVIDENCE.md.
+`694f6ea` is the latest recovered game implementation checkpoint; `ccdc690` and the initial `baab151` also remain in its ancestry. Later migration commits preserve that ancestry. No deployable build has been verified. See the Git log and docs/TEST_EVIDENCE.md.
 
 ## Next concrete tasks
 
@@ -50,3 +50,11 @@ Plotfolk Life is the public title in the existing Threadville repository. Implem
 Asynchronous civic voting remains the independently tested multiplayer loop. Friendships, home visits, shared investigations, reporting and blocking, the fuller narrative catalogue, advanced vehicles, businesses and other expansion features remain open. No Devvit installation, judge-accessible post, remote push or verified gameplay video exists at this checkpoint.
 
 The latest story checkpoint adds a second arc, The Duplicated Route. It starts after a paid delivery, requires two records from different locations, and can produce a verified cross-player Chronicle correction on the next UTC day. The current suite passes 23 tests. The larger story catalogue remains open.
+
+## Repository recovery and migration, December 8, 2026
+
+Feature development is paused. The existing repository was recovered at `/home/angela/threadville` with a clean `main` at `694f6ea`, five local development commits and no uncommitted work. Its reflog shows no later local work. The previously named public game remains Plotfolk Life, a continuation of Threadville and Switchyard Stories. The source, procedural assets, browser tests, Devvit manifest and original directives were present. No package lockfile exists in the recovered history; dependency installation is still pending.
+
+The destination `julianahonour/PlotfolkLife` had three independent setup commits, ending at `8ecbead`, with a README, `.gitignore` and MIT license. The histories are being merged without force or squash. GitHub CLI authentication was verified as `julianahonour` through both `gh auth status` and `gh api user --jq .login`. The project-local ignore file retains `.threadville*` because the local save filename is a compatibility detail. `devvit.json` keeps the unregistered `plotfolk-life` app slug pending authenticated Devvit setup.
+
+The migration source scan and patch-history scan found no credential values matching common token, key, password or cookie patterns; references to these words in the directives and documentation are instructional text. No tracked file or working-tree file exceeds 10 MB. The Node suite passed 23 of 23 tests on December 8. Production build, browser rendering, physical devices and Devvit remain unverified. The public repository transfer still requires a verified push and remote comparison.

@@ -2,7 +2,9 @@
 
 Everyone has a story. Live yours.
 
-Plotfolk Life is the public title of Threadville, a 3D neighborhood life sim built for Reddit Interactive Posts. The current checkout is a vertical slice awaiting Reddit playtest.
+Plotfolk Life is a persistent 3D multiplayer life simulation for Reddit Interactive Posts. Players explore a neighborhood, work, manage needs, improve a home, follow branching stories and shape the next day's economy through civic voting. This repository continues the original Threadville and Switchyard Stories implementation. The recovered vertical slice awaits a Reddit playtest; the wider city, careers, relationships, businesses and story catalogue remain on the roadmap.
+
+Repository: https://github.com/julianahonour/PlotfolkLife
 
 ## Play
 
