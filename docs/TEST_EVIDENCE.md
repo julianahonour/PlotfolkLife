@@ -1,5 +1,14 @@
 # Test evidence
 
+## Main-PC integrated candidate, December 8, 2026
+
+- Fetched and reconciled recovery branch `9e7b034`; preserved main-PC uncommitted work in a Git stash. The latest pushed integration checkpoints are `6586d01`, `aff9e48` and `b01f212`. The original `switchyard:world` and `switchyard:presence:v1` keys and installed v0.0.3 remain unchanged.
+- `npm test` passed 61/61 after the new eight-venue scene and a 38-story trigger reachability check. `npm run build` passed. A focused desktop-1280/mobile-390 browser run on `b01f212` passed four applicable tests, with two venue journeys intentionally skipped on mobile. It covered story clue and opt-in privacy persistence, plus physical entry and use of Meme Arcade and Community Commons.
+- GitHub Actions on `aff9e48` succeeded: [run 48152132118](https://github.com/julianahonour/PlotfolkLife/actions/runs/48152132118). The newer `b01f212` run [48153453489](https://github.com/julianahonour/PlotfolkLife/actions/runs/48153453489) had 33 passing, 30 intentional skips and one failing arcade navigation test. Its trace showed the avatar still in the starting square after the map marker was pressed immediately following character creation. A renderer-readiness check was added to the test and a loading message to the game. Focused repeat and final full matrix are pending; the failed run is not a release pass.
+- Bundle report on the new eight-venue build: 746,832 raw / 305,664 gzip bytes client; 3,379,342 raw / 381,073 gzip bytes server. The separately loaded Three.js library is 480,283 raw / 120,510 gzip bytes. These are static bundle sizes, not measured FPS, latency or mobile load time.
+- `npm audit --omit=dev --json` reported 20 moderate, zero high and zero critical advisories, all in the installed dependency tree (predominantly Devvit transitive packages). npm's suggested fix would downgrade `@devvit/web` from 0.15.4 to 0.13.5; no SDK downgrade was made before compatibility and release checks. This audit does not prove runtime exploitability or absence of other vulnerabilities.
+- Devvit CLI `whoami` confirmed `u/juliesop`; `list installs plotfolk_life_dev` confirmed `plotfolk-life v0.0.3` plus Devvit Admin Helper v0.0.6. `view --json` confirmed the original app ID. No candidate upload, two-account Realtime proof or physical-device performance measurement has occurred in this continuation.
+
 ## Second-PC Redis recovery, December 8, 2026
 
 - Shutdown recovery located the intact uncommitted working tree and the exact 734-line consolidated directive in local Codex session history. `2312ac31e03b3089c65a9fd08cf4c56debe95592` was pushed to `origin/checkpoint/plotfolk-development`; `git ls-remote` matched it. No application upload followed.

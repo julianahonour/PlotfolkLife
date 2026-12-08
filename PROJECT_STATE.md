@@ -12,6 +12,14 @@ Final fast verification of that worktree: `npm test` 59/59 and `npm run build` p
 
 The next worktree adds Meme Arcade and Community Commons, bringing distinct named district venues to eight while preserving the original six. Source tests passed 60/60, build passed and the new eight-venue focused Node check passed 6/6. A full browser attempt was invalidated by a build changing its assets while it ran; rerun after a frozen build. The new venue browser checks are authored but unverified. Reddit still runs v0.0.3.
 
+Checkpoint `b01f212` is pushed. Focused 1280/390 browser verification passed four applicable tests, including both new 3D venues. CLI confirmed the existing app remains installed as v0.0.3 under `u/juliesop`. CI run 48153453489 failed one intermittent arcade-map navigation test (33 passed, 30 skipped, one failed); a trace is being inspected. The frozen-build full local matrix is running. README and submission draft have been updated but are not yet committed. No release promotion or native upload has occurred.
+
+CI trace inspection found the arcade marker was pressed before renderer readiness, leaving the avatar at the starting square. The test now waits for Three.js readiness and early map taps receive a loading message. A focused repeat is running; the full matrix must be rerun. Dependency audit found 20 moderate, zero high/critical transitive advisories; no SDK downgrade was made.
+
+Node suite increased to 61/61 with manifest-to-runtime reachability coverage for all 38 recovered stories. Two of three repeated arcade browser journeys have passed; third is pending. README and submission draft are prepared locally, not submitted.
+
+The third arcade repeat passed; the corrected journey is 3/3. Full matrix and CI remain the release gates.
+
 ## Second interruption recovery, December 8, 2026
 
 The checkpoint branch was recovered at `b513f030b82c92f2b1da16cb7cc9e2221ca1a1ed`, matching `origin/checkpoint/plotfolk-development` after fetch. Main remains `3e183a2`. Five untracked subagent files survived: an isolated story runtime and tests, isolated role activities and tests, and a communities source module without a recovered test. Syntax checks passed and the combined Node suite passed 53/53. These are not yet integrated gameplay. The latest Actions run `48143568245` passed install, Node tests, build, bundle and Chromium installation but failed the desktop-1920 café journey at the default 30-second test timeout; 29 passed, 1 failed, 10 skipped. Browser trace analysis and CI correction are next. See `docs/DEVELOPMENT_CHECKPOINT.md`.

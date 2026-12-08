@@ -880,7 +880,8 @@ $('#close').addEventListener('click', close);
 dialog.addEventListener('close', () => venue = null);
 $('#interact').addEventListener('click', interact);
 board.addEventListener('click', event => {
-  if (!data?.player || data.player.inside || !render || dialog.open) return;
+  if (!data?.player || data.player.inside || dialog.open) return;
+  if (!render) { message('The city is still drawing. Try the map again in a moment.'); return; }
   const site = city.find(item => item.id === event.target.dataset.site);
   const bounds = board.getBoundingClientRect();
   const destination = site

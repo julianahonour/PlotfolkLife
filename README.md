@@ -1,31 +1,34 @@
 # Plotfolk Life
 
-Everyone has a story. Live yours.
+**Everyone has a story. Live yours.**
 
-Plotfolk Life is a persistent 3D fictional-life game inside a Reddit Interactive Post. Players explore a neighborhood, form a persona, follow branching stories and shape the next day's community economy through civic voting. The current playable slice includes café and delivery work, a rented jacket story and a delivery-record investigation. The Reddit-first Fake Life, Fake Stories, wider role, community and district systems are under development; this README does not describe them as shipped.
+Plotfolk Life turns fictional Reddit-style identities, stories and communities into a persistent 3D game inside a Reddit Interactive Post. Walk through a neighborhood, live a public persona alongside private circumstances, investigate clues, play daily roles, publish original fictional stories and help decide what changes tomorrow.
 
-Repository: https://github.com/julianahonour/PlotfolkLife
+- [Existing playable Reddit post](https://www.reddit.com/r/plotfolk_life_dev/comments/1yfymw9/plotfolk_life_everyone_has_a_story_live_yours/)
+- [Devvit app listing](https://developers.reddit.com/apps/plotfolk-life)
+- [Test subreddit](https://www.reddit.com/r/plotfolk_life_dev/)
+- [Source repository](https://github.com/julianahonour/PlotfolkLife)
 
-- Native Reddit playtest: https://www.reddit.com/r/plotfolk_life_dev/comments/1yfymw9/plotfolk_life_everyone_has_a_story_live_yours/
-- Developer app: https://developers.reddit.com/apps/plotfolk-life
-- Playtest subreddit: https://www.reddit.com/r/plotfolk_life_dev
+**Release status:** The Reddit installation remains v0.0.3. The user verified character creation, 3D entry and refresh on desktop and a physical phone. The newer story, role, community and district integration is on `checkpoint/plotfolk-development` and is not installed until release checks pass. The test subreddit is private with Devvit Admin Helper installed for judging access; independent judge access has not been tested.
 
-The existing installation was upgraded from diagnostic v0.0.2 to v0.0.3. The user confirmed that v0.0.3 opens on desktop and a physical phone, creates a character, displays the 3D city and retains that character after refresh. Broader live gameplay and independent multiplayer verification remain pending. The playtest subreddit is private, with Devvit Admin Helper installed for administrator access. Local Chromium evidence below is separate from Reddit-hosted evidence.
+## How to play
 
-## Play
+1. Open the post, choose **Enter the city**, then create a fictional character. Mix one of 48 first names with 32 surname choices, a background, an aspiration and appearance options. You can rename the character later from **Phone → Profile** without changing the save identity.
+2. Walk with **WASD** or the arrow keys on desktop, or the joystick or a tap on reachable ground on touch devices. Drag to rotate the camera; scroll or pinch to zoom. Use **E** or the on-screen prompt near doors and objects. **P** opens the phone and **I** opens inventory.
+3. Approach a building and use its door. Inside, walk to its counter or object before choosing an action. Sunbeam Café has an ingredient-order shift; Parcel Depot has sorting and delivery. Work pays fictional LifeCoins once per completed daily activity. The market sells food and possessions; the apartment has a usable bed and wash station.
+4. Shape a **Fake Life** at the market’s Persona Booth. An aspiration is labelled as such; claims about actual game events can be checked against fictional records at the Chronicle. Talk with Nia at the café when a claim is contradicted. Cash, savings, obligations and personal journal entries stay private.
+5. Create an original fictional tale at the **Story Workshop** in the Chronicle. Other players can respond inside the game. The phone’s **Stories** tab shows physical clues and branching choices in the Living Story Engine. Travel to the named location to investigate; completed outcomes appear in your Experience Archive. Fiction made here is labelled as game fiction and is never posted to unrelated Reddit communities.
+6. Choose a role at Civic Hall, then visit its actual venue. Ten structured activities include fictional moderation, fact-checking, investigation, advice, debate, meme creation, gaming, organizing, collecting and observation. They grow persistent role skills and have daily limits. The Meme Arcade hosts the gaming and meme roles; Community Commons hosts organizing and virtual clubs.
+7. Join a virtual community through **Phone → Communities**. Membership, proven shared goals, proposals, votes, invitations, reports and opt-in discovery are saved by the game. Friendship and home visits require consent; blocking removes their links. These are in-game clubs, not real Reddit communities or moderation powers.
+8. Vote at Civic Hall. The shared ballot changes the following UTC day’s actual meal price or delivery wage. Read the source-labelled result in the City Chronicle. Daily goals and role challenges give returning players a new action without punishing missed days.
 
-1. Choose a nickname, background, skin, outfit, hair and aspiration.
-2. Walk with WASD, arrow keys, the joystick or a tap on reachable ground. Drag to rotate the camera. Scroll or pinch to zoom. Use I for inventory and P for the phone.
-3. Approach a door and press E or use the interaction button. Walk to the counter, bed, wash station or other marker to use it.
-4. At Sunbeam Café, build the order in sequence. At Parcel Depot, sort colored packages or deliver a parcel to another physical location. Shifts pay LifeCoins.
-5. Restore needs, buy items or upgrade your apartment. Nia at the café remembers your visits and how you handle an overdue jacket rental.
-6. Vote at Civic Hall. The winning proposal changes tomorrow’s actual meal price or delivery wage. The City Chronicle reports the outcome.
+The eight current venue districts are Thread Square (Sunbeam Café), Persona Hills (Corner Market), Mystery District (Parcel Depot), Story Quarter (City Chronicle), Drama Court (Civic Hall), Meme and Gaming District (Meme Arcade), Lurker Village (Juniper Apartments), and Community District (Community Commons). Each venue has a walkable 3D interior and a gameplay purpose. The larger district environments and NPC routines remain in development.
 
-LifeCoins are fictional and have no monetary value. Player saves use a Reddit user ID on the platform. Phone → Settings includes save deletion.
+LifeCoins are fictional, cannot be purchased or redeemed, and have no monetary value. Public game activity uses curated fictional names. The private save is keyed to an authenticated Reddit user on the Devvit server. **Phone → Settings** includes graphics controls, a presence choice and save deletion.
 
-## Run and verify
+## Local development and verification
 
-Use Node 24 or newer. For the local preview, run `npm run dev` and visit http://127.0.0.1:4173. Each browser session gets a local test identity. The preview uses native WebGL and saves to a gitignored file. It also offers the gameplay-preserving Canvas 2D compatibility renderer on devices without WebGL. The local preview is separate from Reddit authentication and persistence.
+Use Node.js 24 or newer. `npm run dev` serves the local preview at `http://127.0.0.1:4173`; local browser sessions get test identities and a gitignored save file. This preview is separate from Reddit authentication, Redis and Realtime.
 
 ```sh
 npm ci
@@ -33,11 +36,9 @@ npm test
 npm run build
 npm run report:bundle
 npx playwright install chromium
-npm run test:browser
+PLOTFOLK_BROWSER_BUILD=1 npm run test:browser -- --workers=1 --timeout=60000
 ```
 
-The Devvit build uses Three.js, Hono, Devvit Redis, Scheduler and Realtime. No external fetch domains are configured. Platform testing is tracked in [NEXT_SESSION.md](NEXT_SESSION.md), and actual test results are in [docs/TEST_EVIDENCE.md](docs/TEST_EVIDENCE.md).
+The built client lazy-loads Three.js and offers a gameplay-preserving Canvas compatibility renderer when WebGL fails. The server uses Hono, Devvit Redis watched transactions, Scheduler and Realtime. Redis retains the original `switchyard:world` and `switchyard:presence:v1` keys. There are no external data services or real-money systems.
 
-Genuine Chromium captures of the [desktop city](docs/evidence/desktop-1280-city.png) and [mobile city](docs/evidence/mobile-390-city.png) show the current Three.js build. Native Reddit and physical-device checks are still pending.
-
-For testing the built Three.js client with the local server, run `PLOTFOLK_BROWSER_BUILD=1 npm run test:browser` after a successful build. This mode uses local test identities. See the [native Reddit acceptance checklist](docs/CROSS_PLATFORM_TEST.md) for device verification.
+See [project state](PROJECT_STATE.md), [test evidence](docs/TEST_EVIDENCE.md) and the [cross-platform checklist](docs/CROSS_PLATFORM_TEST.md) for exact results and remaining live verification. [Desktop](docs/evidence/desktop-1280-city.png) and [mobile](docs/evidence/mobile-390-city.png) screenshots are real local Chromium captures; they are not evidence of native Reddit performance.

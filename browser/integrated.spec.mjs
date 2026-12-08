@@ -35,6 +35,7 @@ for (const venue of [
   test.setTimeout(120000);
   await page.goto('/game.html');
   await page.getByRole('button', { name: 'Move in' }).click();
+  await expect(page.locator('#world')).toHaveAttribute('data-renderer', 'three');
   const marker = page.locator(`#map [data-site="${venue.id}"]`);
   await marker.focus();
   await page.keyboard.press('Enter');

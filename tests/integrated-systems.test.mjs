@@ -5,6 +5,8 @@ import { roleChallenge } from '../src/role-activities.mjs';
 import { canVisitHome } from '../src/communities.mjs';
 import { city } from '../src/map.mjs';
 import { buildScene } from '../src/scene.mjs';
+import { STORY_DEFINITIONS } from '../src/story-manifest.mjs';
+import { storyOpportunities } from '../src/story-engine.mjs';
 
 const now = Date.parse('2026-12-08T12:00:00Z');
 const action = (world, id, type, details = {}, at = now) => apply(world, id,
@@ -128,5 +130,19 @@ test('eight named district venues render distinct usable 3D interiors', () => {
     assert.ok(scene.objects.length > 18, `${site.name} has an actual room`);
     assert.ok(scene.labels.some(label => label.label === (site.id === 'home' ? 'Bed' : site.object)), `${site.name} has a usable object`);
     action(world, 't2_one', 'leave', {}, now + 1100 * (city.indexOf(site) + 1) * 2 + 1100);
+  }
+});
+
+test('each recovered story definition can become a real location-based opportunity', () => {
+  const world = { days: { '2026-12-07': {} }, players: {} };
+  const player = { inside: null, story: 'overdue', routeStory: { stage: 'investigating' },
+    showpiece: true, completed: ['cafe', 'delivery'], voted: '2026-12-08', journal: ['Moved in'],
+    clout: 20, trust: 30, credibility: 60, storyEngine: { active: {}, history: [], requests: [] } };
+  const recovered = STORY_DEFINITIONS.filter(story => story.implementation === 'manifest-only');
+  assert.equal(recovered.length, 38);
+  for (const definition of recovered) {
+    player.inside = definition.trigger.location === 'street' ? null : definition.trigger.location;
+    const offered = storyOpportunities(player, world, now, definition.trigger.event, Infinity);
+    assert.ok(offered.some(story => story.id === definition.id), `${definition.id} is reachable at its venue`);
   }
 });

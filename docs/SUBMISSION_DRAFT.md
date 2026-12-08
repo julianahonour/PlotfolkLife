@@ -1,35 +1,34 @@
-# Devpost draft
+# Devpost submission draft — Plotfolk Life
 
-**Plotfolk Life**
+**Tagline:** Everyone has a story. Live yours.
 
-Everyone has a story. Live yours.
-
-Source repository: https://github.com/julianahonour/PlotfolkLife
+- **App listing:** https://developers.reddit.com/apps/plotfolk-life
+- **Test subreddit:** https://www.reddit.com/r/plotfolk_life_dev/
+- **Playable Interactive Post:** https://www.reddit.com/r/plotfolk_life_dev/comments/1yfymw9/plotfolk_life_everyone_has_a_story_live_yours/
+**Source:** https://github.com/julianahonour/PlotfolkLife
 
 ## Inspiration
 
-A city is full of ordinary choices that become stories worth retelling. We wanted to make those choices playable and give neighbors a way to change what happens tomorrow.
+Reddit is full of distinct voices, imagined possibilities, careful investigations and communities that return each day. We asked what those social dynamics would feel like as a walkable fictional life. Plotfolk Life treats a story as the result of actions, clues, relationships and shared decisions inside a 3D world.
 
-## What the game does
+## What it does
 
-Players build a fictional life in a compact 3D neighborhood. They assemble café orders, sort and deliver parcels, furnish apartments and get to know the people who live nearby. A gold jacket earns attention until the rental bill comes due. Players can keep up appearances or explain what happened, with consequences for trust and credibility.
+Players make a fictional identity and enter an original low-poly neighborhood inside a Reddit Interactive Post. They walk into functional venues, work short café and delivery activities, manage personal needs and finances, and return to new daily goals. A public persona can express aspirations or make checkable in-world claims; private cash and obligations remain private. A rented gold jacket can become a branching story when its bill comes due.
 
-A short daily vote turns individual sessions into a shared decision. The city can pay for affordable meals or raise delivery stipends. The game applies the winning decision to the next UTC day’s economy and reports it in the City Chronicle.
+The Story Workshop composes original labelled fiction for an in-game feed. Players can react, give advice and add follow-ups. The Living Story Engine connects location-specific clues to choices and saved outcomes. Ten daily roles span fictional moderation, investigation, fact-checking, debate, advice, memes, gaming, organizing, collecting and observation. Virtual clubs pursue proven shared goals and vote on in-game improvements. Civic Hall's daily ballot changes the next day's actual market price or delivery wage, which the source-labelled City Chronicle reports.
 
-## Technology and status
+The eight current venue districts are Thread Square, Persona Hills, Mystery District, Story Quarter, Drama Court, Meme and Gaming District, Lurker Village and Community District. All eight have walkable 3D interiors and in-game interactions. Gameplay includes desktop controls, touch controls, adaptive graphics and a Canvas compatibility mode.
 
-The source includes a Devvit Interactive Post, Three.js, Vite, Redis transactions and a scheduled rollover. Local domain and request-handler tests pass. Reddit installation and rendered playtest must be verified before submission.
+## How we built it
 
-## Challenges and next work
+The client uses Three.js and Vite. Devvit Web hosts the Interactive Post and Hono API. Reddit Redis stores the versioned world, private players and shared civic state through watched transactions. Devvit Scheduler rolls daily content, and Devvit Realtime relays public-zone avatars. Curated names and structured fictional content avoid publishing unreviewed free text. Node and Playwright tests cover core actions and responsive journeys. The original save keys and installed app identity are preserved.
 
-Maintain the same persistent economy across phone and desktop, roll the shared world forward without duplicating rewards, and make the personal story a consequence of player actions. More careers, housing, cooperative activities and story arcs are on the roadmap.
+## Challenges and lessons
 
-## Submission fields awaiting verification
+The first native release exposed a Devvit Redis transaction getter behavior that the local adapter did not model: `TxClient.get()` returned the transaction builder. Reading with `redis.get()` after `watch()` preserved optimistic conflict protection and fixed character creation in v0.0.3. Slow software-rendered 3D tests also revealed that ingredient buttons could become ready before the server's work timer; the UI now waits on server-backed state while the browser tests wait for enabled controls.
 
-- Developer app listing
-- Dedicated test subreddit
-- Working Interactive Post
-- Verification of the public GitHub repository and complete game source
-- Demo video link
+## Current verification before submission
 
-Render and verify the demo MP4, upload it to YouTube, Vimeo, Facebook Video, or Youku, make the video public, and add its URL. Final submission requires explicit user authorization.
+The user verified v0.0.3 character creation, 3D entry and refresh on desktop and a physical phone. The larger integrated candidate is on `checkpoint/plotfolk-development` and awaits final browser, CI and native release checks. The private test subreddit has Devvit Admin Helper installed, but independent judge access is unverified. Do not submit this draft as if the integrated candidate were already installed. Update the exact commit, installed version, CI run, screenshots and honest feature counts after release verification.
+
+**Video:** Optional under the official rules. If ready, use actual game footage and one natural professional male narrator, opening with the product premise in the first five seconds. Keep it under one minute and host it publicly on a permitted platform. Do not delay the playable submission for the video.
