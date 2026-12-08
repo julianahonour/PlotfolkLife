@@ -6,6 +6,8 @@ The user reported a PC shutdown. The local working tree preserved all uncommitte
 
 The first recovery branch checkpoint `2312ac31e03b3089c65a9fd08cf4c56debe95592` was pushed to `origin/checkpoint/plotfolk-development` and independently matched with `git ls-remote`. `main` was left unchanged. The Story Workshop server and phone feed UI were then connected: original structured stories are composed at the physical Chronicle, published to the in-game feed, answered through structured responses, followed up by the author, and removed on save deletion. Server-side author identity and evidence come only from the authenticated save. Node suite passed 32/32; production build passed. This is not yet native Reddit or final browser verification.
 
+The Story Workshop milestone `e994dfe9f17015e89a4b0efa980a86e32cc1d308` was pushed to the checkpoint branch and independently matched remotely. Isolated Fake Life domain and 40-definition/12-arc content manifest were then added in new files; 41 Node tests pass. Their presence is not live gameplay integration: Fake Life still needs server/UI wiring, and 38 manifest-only stories still need a persistent runtime.
+
 ## Current second-PC recovery, December 8, 2026
 
 Current product authority is `docs/REDDIT_FIRST_MASTER_DIRECTIVE.md`; the older city-expansion scope is optional supporting work. The checkout and `origin/main` both started at `3e183a2e00acdecb6097403d7fc015346e2e3c70` after fetch. Working tree was clean, no newer remote change existed, and `694f6ea` remains an ancestor. The existing Reddit app, post and `switchyard:*` save keys are unchanged.

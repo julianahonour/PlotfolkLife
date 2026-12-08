@@ -10,9 +10,9 @@ Statuses refer to evidence, not intent. **Implemented** means source exists with
 | Redis presence, retry and corrupt data guards | `src/redis-state.mjs`, `tests/redis-state.test.mjs` | tested locally | Real two-account presence and fault inspection |
 | Distinct fictional names and renaming | `src/map.mjs`, `src/game.mjs`, `src/play.mjs`; 48 first names × 32 surname choices, randomization and rename | tested locally | Browser inspect preview/rename, old-save migration and native check |
 | Appearance, backgrounds and aspirations | `src/play.mjs`, `src/game.mjs`; ten backgrounds | tested locally | Preview, accessories, role effects and mobile UX |
-| Fake Life public/private split | Jacket rental in `src/game.mjs`; private server save | manual check pending | Persona choices, claims, evidence, loans and recovery |
+| Fake Life public/private split | `src/fake-life.mjs` domain and tests; jacket rental in `src/game.mjs` | tested locally | Connect server actions/UI; evidence-bound live journey, loans and recovery |
 | Fake Stories workshop and safe creation | `src/fake-stories.mjs`, `src/game.mjs`, `src/play.mjs`; 16 curated categories, nine slots, four framings, six response types | tested locally | Focused browser and native validation; richer evidence-driven verdict consequences |
-| Living Story Engine catalogue | `src/stories.mjs`; jacket and duplicated route | tested locally | 40 distinct definitions, 12 arcs and validators |
+| Living Story Engine catalogue | `src/story-manifest.mjs`: 40 definitions, 12 validated linked arcs; jacket and duplicated route playable in `src/stories.mjs` | tested locally | Integrate 38 manifest-only definitions into persistent gameplay; browser/native outcomes |
 | Existing paid role loops | `src/game.mjs`; café, sorting, delivery | tested locally | Native journey on phone and desktop |
 | Reddit-inspired role loops | Existing backgrounds are starting labels | manual check pending | Distinct moderator, investigator, storyteller, meme, debate, advice, gamer, organizer, collector and other loops |
 | Six-location 3D neighborhood | `src/map.mjs`, `src/three.mjs`, browser screenshots | tested locally | Native door and activity coverage |
