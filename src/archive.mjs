@@ -37,6 +37,16 @@ export function experienceArchive(player) {
     lesson: 'A direct admission can begin restoring credibility.',
     related: relatedAuthored('fake-life'),
   });
+  for (const story of player.storyEngine?.history?.slice(0, 8) ?? []) entries.push({
+    id: `own:story:${story.storyId}:${story.at}`, category: story.theme, title: story.title,
+    outcome: story.outcome, lesson: 'Your choice and the clues you found shaped this fictional outcome.',
+    related: relatedAuthored(story.theme, story.storyId),
+  });
+  for (const role of player.roles?.history?.filter(item => item.type === 'activity').slice(0, 4) ?? []) entries.push({
+    id: `own:role:${role.key}`, category: 'Community role', title: role.role,
+    outcome: `You completed the ${role.role} activity with outcome ${role.result}.`,
+    lesson: 'A completed role action grows your skill and can support shared goals.', related: [],
+  });
   for (const entry of (player.ledger ?? []).filter(item => item.amount > 0).slice(0, 5)) {
     entries.push({ id: `own:work:${entry.day}:${entry.label}`, category: 'Workplace',
       title: entry.label, outcome: `You earned ${entry.amount} fictional LifeCoins through a completed activity.`,

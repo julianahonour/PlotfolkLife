@@ -23,12 +23,12 @@ function redisFixture() {
         async get() { calls.builderGets++; return this; },
         async multi() {},
         async set(key, value) { pending.push(() => put(key, value)); return this; },
-        async expire() { return this; },
+        async expire() { pending.push(() => {}); return this; },
         async exec() {
           if (forceConflict) { forceConflict = false; calls.conflicts++; return null; }
           if (keys.some(key => rev(key) !== observed.get(key))) { calls.conflicts++; return null; }
           pending.forEach(write => write());
-          return [1];
+          return pending.map(() => 1);
         },
         async discard() { pending.length = 0; },
         async unwatch() { calls.unwatches++; },

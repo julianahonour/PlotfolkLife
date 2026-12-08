@@ -1,5 +1,9 @@
 # Project state
 
+## Main-PC continuation, December 8, 2026
+
+Remote recovery branch verified at `9e7b034`; main remains `3e183a2`. Seven local main-PC edits were stashed safely; CI/café corrections were carried onto the recovery branch. Story, role and community modules now have server actions and client controls on the checkpoint worktree, with outcome-based Archive entries. Focused integration tests passed 6/6 and the production build passed. A desktop-1440 3D café journey passed; other focused browser projects are running. This is an incomplete candidate and is not installed on Reddit. The existing native v0.0.3 remains the user's working version.
+
 ## Second interruption recovery, December 8, 2026
 
 The checkpoint branch was recovered at `b513f030b82c92f2b1da16cb7cc9e2221ca1a1ed`, matching `origin/checkpoint/plotfolk-development` after fetch. Main remains `3e183a2`. Five untracked subagent files survived: an isolated story runtime and tests, isolated role activities and tests, and a communities source module without a recovered test. Syntax checks passed and the combined Node suite passed 53/53. These are not yet integrated gameplay. The latest Actions run `48143568245` passed install, Node tests, build, bundle and Chromium installation but failed the desktop-1920 café journey at the default 30-second test timeout; 29 passed, 1 failed, 10 skipped. Browser trace analysis and CI correction are next. See `docs/DEVELOPMENT_CHECKPOINT.md`.

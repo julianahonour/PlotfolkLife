@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 const primaryRenderer = process.env.PLOTFOLK_BROWSER_BUILD === '1' ? 'three' : 'native';
 
 test('open the post, create a character, enter the café, work and reload', async ({ page }, info) => {
+  test.setTimeout(120000);
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.goto('/');
@@ -18,29 +19,23 @@ test('open the post, create a character, enter the café, work and reload', asyn
 
   const touch = !info.project.name.startsWith('desktop');
   const cdp = touch ? await page.context().newCDPSession(page) : null;
-  const mapDot = page.locator('.map-dot');
-  const position = axis => mapDot.evaluate((dot, key) => parseFloat(dot.style[key]), axis);
-
-  async function hold(key, axis, intended, duration) {
+  async function walkToCounter() {
     if (touch) {
       const stick = await page.locator('#joystick').boundingBox();
-      const horizontal = key === 'a' ? -.38 : 0;
-      const vertical = key === 'w' ? -.38 : 0;
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{
         x: stick.x + stick.width / 2, y: stick.y + stick.height / 2,
       }] });
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{
-        x: stick.x + stick.width * (.5 + horizontal), y: stick.y + stick.height * (.5 + vertical),
+        x: stick.x + stick.width * .5, y: stick.y + stick.height * .12,
       }] });
     } else {
-      await page.keyboard.down(key);
+      await page.keyboard.down('w');
     }
     try {
-      if (axis) await expect.poll(() => position(axis)).toBeLessThanOrEqual(intended);
-      else await page.waitForTimeout(duration);
+      await expect(page.getByRole('button', { name: /Use Service counter/ })).toBeVisible({ timeout: 20000 });
     } finally {
       if (touch) await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-      else await page.keyboard.up(key);
+      else await page.keyboard.up('w');
     }
   }
   // Navigation to an exact doorway uses a bounded route; held input is checked
@@ -51,15 +46,18 @@ test('open the post, create a character, enter the café, work and reload', asyn
     await cafeMarker.focus();
     await page.keyboard.press('Enter');
   }
-  await expect(page.getByRole('button', { name: /Enter Sunbeam Café/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Enter Sunbeam Café/ })).toBeVisible({ timeout: 20000 });
   await page.getByRole('button', { name: /Enter Sunbeam Café/ }).click();
   await expect(page.locator('#place')).toHaveText('Sunbeam Café');
-  await hold('w', null, null, 840);
+  await walkToCounter();
   await page.getByRole('button', { name: /Use Service counter/ }).click();
   await page.getByRole('button', { name: /Take café shift/ }).click();
   const order = (await page.getByText('Today’s order:', { exact: false }).textContent()).split(': ')[1].split(' → ');
-  await page.waitForTimeout(700);
-  for (const ingredient of order) await page.getByRole('button', { name: ingredient, exact: true }).click();
+  for (const ingredient of order) {
+    const control = page.getByRole('button', { name: ingredient, exact: true });
+    await expect(control).toBeEnabled();
+    await control.click();
+  }
   await expect(page.locator('#balance')).toHaveText('48 LC');
   await page.getByRole('button', { name: 'Close panel' }).click();
   if (touch) await page.getByRole('button', { name: 'Inventory' }).tap();

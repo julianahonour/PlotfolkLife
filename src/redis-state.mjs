@@ -18,7 +18,7 @@ export function createRedisState(redis, key, presenceKey) {
         await txn.set(key, JSON.stringify(world));
         const result = await txn.exec();
         executed = true;
-        if (result !== null) return response;
+        if (Array.isArray(result) && result.length === 1) return response;
       } finally {
         if (!executed) {
           if (queued) await txn.discard();
@@ -45,7 +45,7 @@ export function createRedisState(redis, key, presenceKey) {
         await txn.expire(presenceKey, PRESENCE_KEY_TTL_SECONDS);
         const committed = await txn.exec();
         executed = true;
-        if (committed !== null) return result;
+        if (Array.isArray(committed) && committed.length === 2) return result;
       } finally {
         if (!executed) {
           if (queued) await txn.discard();

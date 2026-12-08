@@ -1,5 +1,13 @@
 # Development checkpoint and shutdown recovery
 
+## Main-PC integration checkpoint, December 8, 2026
+
+Fetched `origin/checkpoint/plotfolk-development` at `9e7b034b9fbe962196e10772c36ff0964b77e665`; `origin/main` remains `3e183a2`. The seven pre-existing main-PC edits were preserved in Git stash `main-PC uncommitted work before checkpoint recovery`. Restored its CI and café browser corrections on the checkpoint branch; the Redis correction already existed there. The stash remains available for review and was not dropped.
+
+The current worktree connects `src/story-engine.mjs`, `src/role-activities.mjs`, and `src/communities.mjs` to `src/game.mjs` actions and snapshots. The client now offers local story scenes and evidence, ten role activities, and virtual club membership/goals/proposals/reporting. Completed story and role outcomes enter the Experience Archive. The existing Redis world key persists the state; the native v0.0.3 installation has **not** been changed. New integration tests pass 6/6, and the production build passed after replacing the community module's Node-only UUID import with `globalThis.crypto.randomUUID()`. Full Node suite and browser matrix are not yet final for this worktree. A focused desktop-1440 café journey passed in 1.4 minutes under software Chromium; the desktop-1920 and tablet checks are running. Do not promote or deploy this checkpoint until the remaining checks and native preflight pass.
+
+Outstanding: finish browser coverage, test community privacy/authorization through the game API, review story triggers and save migration, verify genuine two-account multiplayer, expand the six-location map toward eight functional districts, and prepare submission evidence. The current story runtime can start the 38 previously manifest-only definitions from valid in-world locations; actual end-to-end browser counts remain unverified.
+
 Updated 2026-12-08, after the first pushed recovery checkpoint. Read this with `PROJECT_STATE.md`, `NEXT_SESSION.md` and the complete `REDDIT_FIRST_MASTER_DIRECTIVE.md` before new edits.
 
 ## Interruption recovery update

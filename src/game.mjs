@@ -3,6 +3,9 @@ import { progressionView, recordProgress } from './progression.mjs';
 import { createStoryFeed, publishStory, respondToStory, addStoryFollowup, publicStory, StoryInputError } from './fake-stories.mjs';
 import { presentPersona, checkPersonaClaim, reconcilePersona, publicPersona, privateReality, PersonaError } from './fake-life.mjs';
 import { experienceArchive } from './archive.mjs';
+import { storyOpportunities, startStory, inspectStoryEvidence, chooseStory, processStoryEffects, StoryEngineError } from './story-engine.mjs';
+import { ROLE_DEFINITIONS, roleChallenge, roleView, selectRole, performRoleActivity, RoleActivityError } from './role-activities.mjs';
+import { CLUB_TOPICS, communityView, createClub, joinClub, leaveClub, contributeClubGoal, proposeImprovement, voteImprovement, setCommunityPrivacy, reportVirtualClub, eraseCommunityPlayer, CommunityError } from './communities.mjs';
 import { city, backgrounds, validFictionalName, skins, outfits, aspirations, recipes, dailyKey, dayIndex, target } from './map.mjs';
 
 const startingNeeds = { hunger: 85, energy: 85, hygiene: 85, happiness: 75, social: 60 };
@@ -27,7 +30,8 @@ export function cityState(world, now) {
   const storiesToday = (world.storyFeed?.entries ?? []).filter(entry => entry.day === day).length;
   return {
     day, policy, routeCorrection: !!world.days[yesterday]?.routeCorrection, votes: current?.votes ?? { meals: 0, transit: 0 }, shifts: current?.shifts ?? 0,
-    storiesToday, headlineSource: policy ? 'Shared fictional ballot outcome' : 'Authored fictional city setting',
+    storiesToday, communityStories: current?.communityStories ?? [], storyCorrections: current?.storyCorrections ?? [],
+    headlineSource: policy ? 'Shared fictional ballot outcome' : 'Authored fictional city setting',
     foodPrice: policy === 'meals' ? 3 : 7,
     parcelPay: policy === 'transit' ? 24 : 18,
     headline: policy === 'meals' ? 'City vote brings cheaper meals to the market' :
@@ -49,8 +53,16 @@ export function snapshot(world, id, now) {
   delete view.requests;
   view.progression = progressionView(view);
   delete view.activity;
+  const location = view.inside ?? 'street';
+  const events = ['daily', 'investigate', 'visit', 'read', 'help', 'publish', 'buy', 'rent', 'vote', 'work', 'delivery'];
+  const storyOffers = events.flatMap(event => storyOpportunities(view, world, now, event, Infinity))
+    .filter(story => story.trigger.location === location)
+    .slice(0, 8).map(story => ({ id: story.id, title: story.title, event: story.trigger.event, theme: story.theme }));
+  const roles = roleView(view, world, now);
+  const roleTask = roles.active ? roleChallenge(roles.active, now) : null;
   return { city: cityState(world, now), player: view, signedIn: true, stories, personas,
-    privateReality: privateReality(view), archive: experienceArchive(view) };
+    privateReality: privateReality(view), archive: experienceArchive(view), storyOffers, roles, roleTask,
+    communities: communityView(world, id, now) };
 }
 
 function advance(player, now) {
@@ -216,6 +228,51 @@ export function apply(world, id, action, now) {
         player.journal.unshift('You added a twist to a fictional story.');
         break;
       }
+      case 'story-start':
+      case 'story-evidence':
+      case 'story-choice': {
+        try {
+          if (action.type === 'story-start') startStory(player, world, { storyId: action.storyId, event: action.event, key: action.key }, now);
+          if (action.type === 'story-evidence') inspectStoryEvidence(player, { storyId: action.storyId, evidenceId: action.evidenceId, key: action.key }, now);
+          if (action.type === 'story-choice') chooseStory(player, world, { storyId: action.storyId, choiceId: action.choiceId, key: action.key }, now);
+        } catch (error) { if (error instanceof StoryEngineError) throw new GameError(error.message); throw error; }
+        break;
+      }
+      case 'role-select':
+      case 'role-activity': {
+        try {
+          if (action.type === 'role-select') selectRole(player, { role: action.role, key: action.key }, now);
+          else {
+            const result = performRoleActivity(player, world, { role: action.role, response: action.response, key: action.key }, now);
+            player.xp += 5;
+            player.journal.unshift(`Completed a ${ROLE_DEFINITIONS[action.role].title} activity: ${result.result}.`);
+          }
+        } catch (error) { if (error instanceof RoleActivityError) throw new GameError(error.message); throw error; }
+        break;
+      }
+      case 'club-create':
+      case 'club-join':
+      case 'club-leave':
+      case 'club-contribute':
+      case 'club-propose':
+      case 'club-vote':
+      case 'club-privacy':
+      case 'club-report': {
+        try {
+          if (action.type === 'club-create') {
+            at(player, 'hall');
+            createClub(world, id, { topic: action.topic, access: 'open', key: action.key }, now);
+          }
+          if (action.type === 'club-join') joinClub(world, id, { clubId: action.clubId, key: action.key }, now);
+          if (action.type === 'club-leave') leaveClub(world, id, { clubId: action.clubId, key: action.key });
+          if (action.type === 'club-contribute') contributeClubGoal(world, id, { clubId: action.clubId, key: action.key }, now);
+          if (action.type === 'club-propose') proposeImprovement(world, id, { clubId: action.clubId, choice: action.choice, key: action.key }, now);
+          if (action.type === 'club-vote') voteImprovement(world, id, { clubId: action.clubId, vote: action.vote, key: action.key }, now);
+          if (action.type === 'club-privacy') setCommunityPrivacy(world, id, { field: action.field, enabled: action.enabled, key: action.key });
+          if (action.type === 'club-report') reportVirtualClub(world, id, { clubId: action.clubId, reason: action.reason, key: action.key }, now);
+        } catch (error) { if (error instanceof CommunityError) throw new GameError(error.message); throw error; }
+        break;
+      }
       case 'enter':
         requireThat(!player.inside && city.some(site => site.id === action.site), 'Use a city entrance.');
         player.inside = action.site;
@@ -364,6 +421,7 @@ export function apply(world, id, action, now) {
 export function erase(world, id, now = Date.now()) {
   requireThat(id, 'Sign in before deleting your save.');
   delete world.players[id];
+  eraseCommunityPlayer(world, id);
   if (world.storyFeed?.entries) {
     world.storyFeed.entries = world.storyFeed.entries.filter(entry => entry.authorId !== id);
     for (const entry of world.storyFeed.entries) entry.responses = entry.responses.filter(response => response.actorId !== id);
@@ -378,6 +436,7 @@ export function erase(world, id, now = Date.now()) {
 
 export function rollCity(world, now) {
   const today = dailyKey(now);
+  processStoryEffects(world, now);
   getDay(world, today);
   for (const [day, data] of Object.entries(world.days)) {
     if (day < today) data.ballot = {};

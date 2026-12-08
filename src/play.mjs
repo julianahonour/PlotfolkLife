@@ -9,6 +9,9 @@ import { createQualityController } from './quality.mjs';
 import { canWalk, createControls, walkingRoute } from './controls.mjs';
 import { STORY_PARTS, STORY_FRAMINGS, STORY_RESPONSES, composeStory } from './fake-stories.mjs';
 import { PERSONA_CLAIMS, PERSONA_FRAMINGS } from './fake-life.mjs';
+import { STORY_DEFINITIONS } from './story-manifest.mjs';
+import { ROLE_DEFINITIONS } from './role-activities.mjs';
+import { CLUB_TOPICS, IMPROVEMENTS, REPORT_REASONS } from './communities.mjs';
 
 applyBrand(document);
 
@@ -226,7 +229,11 @@ function showVenue(id) {
   const title = ({ bed: 'Bed', wash: 'Wash station', chair: 'Reading chair', lease: 'Juniper Apartments' })[id]
     ?? city.find(site => site.id === id).name;
   open(title, body => {
-    const add = (label, type, args, success) => body.append(button(label, () => transact(type, args, success)));
+    const add = (label, type, args, success, ready = true) => {
+      const control = button(label, () => transact(type, args, success));
+      control.disabled = !ready;
+      body.append(control);
+    };
     const paragraph = text => body.append(node('p', text));
     if (job?.kind === 'delivery' && job.target === id) add('Hand over the parcel', 'work');
     if (id === 'cafe') {
@@ -234,7 +241,12 @@ function showVenue(id) {
         const recipe = recipes[dayIndex(today.day) % recipes.length];
         paragraph('Today’s order: ' + recipe.join(' → '));
         paragraph('Ingredients added: ' + (job.steps.join(', ') || 'none'));
-        for (const item of ['bread', 'cheese', 'tomato']) add(item, 'work', { item });
+        const ready = Date.now() - job.began >= 600;
+        if (!ready) paragraph('The counter is getting ready. Add ingredients when the order is ready.');
+        for (const item of ['bread', 'cheese', 'tomato']) add(item, 'work', { item }, undefined, ready);
+        if (!ready) setTimeout(() => {
+          if (venue === 'cafe' && dialog.open && data.player.job?.began === job.began) showVenue('cafe');
+        }, Math.max(100, 610 - (Date.now() - job.began)));
       } else if (!job && !player.completed.includes('cafe')) add('Take café shift · 16 LC', 'job', { kind: 'cafe' });
       if (player.spoke !== today.day) add('Talk to Nia', 'visit', {}, 'Spent time with Nia.');
       if (player.story === 'overdue') {
@@ -283,6 +295,8 @@ function showVenue(id) {
       paragraph('Savings: ' + player.savings + ' LC');
       add('Save 5 LC', 'bank', { amount: 5, direction: 'save' });
       add('Withdraw 5 LC', 'bank', { amount: 5, direction: 'withdraw' });
+      body.append(button('Choose a community role', () => { venue = null; phone('Roles'); }));
+      body.append(button('Visit virtual communities', () => { venue = null; phone('Communities'); }));
     }
     if (id === 'press') {
       chronicle(body);
@@ -297,6 +311,12 @@ function showVenue(id) {
         venue = null;
         open('Experience Archive', renderArchive);
       }));
+    }
+    if (data.storyOffers?.length || Object.keys(player.storyEngine?.active ?? {}).length) {
+      body.append(button('Explore local stories', () => { venue = null; phone('Stories'); }));
+    }
+    if (data.roleTask?.venue === id && !data.roles.completedToday.includes(data.roles.active)) {
+      body.append(button('Try today’s role activity', () => { venue = null; phone('Roles'); }));
     }
     if (id === 'depot' && job) add('End shift early', 'cancel', {}, 'Shift ended.');
     for (const action of routeStoryActions(player)) {
@@ -449,6 +469,119 @@ function personaPage(body) {
   }
 }
 
+function storyPage(body) {
+  const location = data.player.inside ?? 'street';
+  body.append(node('p', 'Fictional incidents unfold in the 3D world. Travel to each clue before choosing an outcome.'));
+  for (const [storyId, active] of Object.entries(data.player.storyEngine?.active ?? {})) {
+    const definition = STORY_DEFINITIONS.find(item => item.id === storyId);
+    if (!definition) continue;
+    const section = node('section');
+    section.className = 'feed-story';
+    section.append(node('h3', definition.title));
+    const stage = definition.stages.find(item => item.id === active.stage);
+    if (stage) section.append(node('p', stage.text), node('p', `Next scene: ${stage.location === 'street' ? 'Juniper Square' : city.find(site => site.id === stage.location)?.name ?? stage.location}.`));
+    for (const clue of definition.evidence) {
+      if (active.evidence.includes(clue.id)) section.append(node('p', `Clue found: ${clue.description}`));
+      else if (clue.location === location) section.append(button(`Inspect ${clue.description}`, async () => {
+        if (await transact('story-evidence', { storyId, evidenceId: clue.id })) phone('Stories');
+      }));
+      else section.append(node('p', `Find a clue at ${clue.location === 'street' ? 'Juniper Square' : city.find(site => site.id === clue.location)?.name ?? clue.location}.`));
+    }
+    if (stage?.location === location) for (const choice of stage.choices) section.append(button(choice.label, async () => {
+      if (await transact('story-choice', { storyId, choiceId: choice.id })) phone('Stories');
+    }));
+    body.append(section);
+  }
+  for (const offer of data.storyOffers ?? []) {
+    body.append(button(`Begin ${offer.title}`, async () => {
+      if (await transact('story-start', { storyId: offer.id, event: offer.event })) phone('Stories');
+    }));
+  }
+  if (!data.storyOffers?.length && !Object.keys(data.player.storyEngine?.active ?? {}).length) body.append(node('p', 'No new story is ready here today. Visit another location or return tomorrow.'));
+  for (const entry of data.player.storyEngine?.history?.slice(0, 4) ?? []) body.append(node('p', `${entry.title}: ${entry.outcome}`));
+}
+
+function rolePage(body) {
+  const { roles, roleTask } = data;
+  body.append(node('p', `Current role: ${roles.active ? ROLE_DEFINITIONS[roles.active].title : 'Choose a role at Civic Hall'}. Role progress persists with your character.`));
+  if (data.player.inside === 'hall') for (const [role, definition] of Object.entries(ROLE_DEFINITIONS)) {
+    body.append(button(`Choose ${definition.title}`, async () => {
+      if (await transact('role-select', { role })) phone('Roles');
+    }));
+  }
+  if (!roleTask) return;
+  body.append(node('p', roleTask.prompt), node('p', `Activity location: ${roleTask.venue === 'street' ? 'Juniper Square' : city.find(site => site.id === roleTask.venue)?.name ?? roleTask.venue}.`));
+  if (roles.completedToday.includes(roles.active)) { body.append(node('p', 'Completed today. Return tomorrow for another challenge.')); return; }
+  if ((data.player.inside ?? 'street') !== roleTask.venue) return;
+  const fields = {};
+  const addField = (label, key, values) => {
+    const field = catalogSelect(label, Object.fromEntries(values.map(value => [value, value.replaceAll('-', ' ')])));
+    fields[key] = field.select;
+    body.append(field.wrap);
+  };
+  switch (roles.active) {
+    case 'moderator': addField('Rule', 'rule', roleTask.rules); addField('Evidence', 'evidence', [roleTask.evidence]); addField('Decision', 'decision', roleTask.decisions); break;
+    case 'investigator': addField('Conclusion after visiting both records', 'conclusion', roleTask.conclusions); break;
+    case 'memelord': addField('Original template', 'template', Object.keys(roleTask.templates)); addField('Caption', 'caption', Object.keys(roleTask.captions)); break;
+    case 'debater': addField('Source', 'source', roleTask.sources); addField('Tone', 'tone', roleTask.tones); addField('Position', 'position', ['compromise', 'insist']); break;
+    case 'advisor': addField('Advice', 'choice', roleTask.choices); break;
+    case 'gamer': for (const [index, color] of roleTask.sequence.entries()) addField(`Color ${index + 1} (remember the sequence: ${roleTask.sequence.join(', ')})`, `color${index}`, ['amber', 'blue', 'green']); break;
+    case 'organizer': addField('Contribution', 'contribution', roleTask.contributions); break;
+    case 'collector': addField('Item earned', 'item', roleTask.items); break;
+    case 'lurker': addField('What did you notice?', 'observation', roleTask.choices); break;
+    case 'factchecker': addField('Record', 'record', roleTask.records); addField('Verdict', 'verdict', roleTask.verdicts); break;
+  }
+  body.append(button('Complete role activity', async () => {
+    const response = Object.fromEntries(Object.entries(fields).map(([key, select]) => [key, select.value]));
+    if (roles.active === 'gamer') response.sequence = [response.color0, response.color1, response.color2];
+    if (await transact('role-activity', { role: roles.active, response })) phone('Roles');
+  }));
+  body.append(node('p', `Shared garden contributions today: ${roles.sharedGarden.contributions} of ${roles.sharedGarden.target}.`));
+}
+
+function communityPage(body) {
+  const state = data.communities;
+  body.append(node('p', 'Virtual Plotfolk communities share in-game goals. They do not create or moderate real Reddit communities.'));
+  if (data.player.inside === 'hall') for (const [topic, title] of Object.entries(CLUB_TOPICS)) {
+    if (!state.clubs.some(club => club.topic === topic)) body.append(button(`Start ${title}`, async () => {
+      if (await transact('club-create', { topic })) phone('Communities');
+    }));
+  }
+  for (const club of state.clubs) {
+    const section = node('section');
+    section.className = 'feed-story';
+    section.append(node('h3', club.title), node('p', `${club.memberCount} members. Today’s shared goal: ${club.goal.goal}, ${club.goal.progress} of ${club.goal.target}.`));
+    if (!club.myRole && club.access === 'open') section.append(button('Join community', async () => {
+      if (await transact('club-join', { clubId: club.id })) phone('Communities');
+    }));
+    if (club.myRole) {
+      section.append(button('Contribute completed activity', async () => {
+        if (await transact('club-contribute', { clubId: club.id })) phone('Communities');
+      }));
+      if (club.goal.proposal) for (const vote of ['support', 'oppose']) section.append(button(`${vote} proposal`, async () => {
+        if (await transact('club-vote', { clubId: club.id, vote })) phone('Communities');
+      }));
+      if (['organizer', 'steward'].includes(club.myRole) && !club.goal.proposal) for (const [choice, title] of Object.entries(IMPROVEMENTS)) section.append(button(`Propose: ${title}`, async () => {
+        if (await transact('club-propose', { clubId: club.id, choice })) phone('Communities');
+      }));
+      section.append(button('Leave community', async () => {
+        if (await transact('club-leave', { clubId: club.id })) phone('Communities');
+      }));
+    }
+    for (const [reason, title] of Object.entries(REPORT_REASONS)) section.append(button(`Report: ${title}`, async () => {
+      if (await transact('club-report', { clubId: club.id, reason })) phone('Communities');
+    }));
+    body.append(section);
+  }
+  if (!state.clubs.length) body.append(node('p', 'No virtual community has formed yet. Visit Civic Hall to start one.'));
+  const privacy = node('section');
+  privacy.append(node('h3', 'Privacy choices'));
+  for (const [field, enabled] of Object.entries(state.privacy)) privacy.append(button(`${enabled ? 'Disable' : 'Enable'} ${field.replaceAll(/([A-Z])/g, ' $1').toLowerCase()}`, async () => {
+    if (await transact('club-privacy', { field, enabled: !enabled })) phone('Communities');
+  }));
+  body.append(privacy);
+}
+
 function interact() {
   const candidate = context();
   if (!candidate || dialog.open) return;
@@ -464,6 +597,9 @@ function phone(initialTab = 'Today') {
     const tabs = node('nav');
     const detail = node('section');
     const pages = {
+      Stories: () => storyPage(detail),
+      Roles: () => rolePage(detail),
+      Communities: () => communityPage(detail),
       Feed: () => storyFeed(detail),
       Archive: () => renderArchive(detail),
       Persona: () => personaPage(detail),

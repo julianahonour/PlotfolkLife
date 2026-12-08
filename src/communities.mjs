@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 // These are virtual Plotfolk clubs. None of these functions calls Reddit APIs,
 // creates a subreddit, or grants real moderation permissions.
 export const CLUB_TOPICS = Object.freeze({
@@ -59,7 +57,7 @@ function settings(state, id) {
   };
 }
 
-function handle(state, id) { return state.handles[id] ??= randomUUID(); }
+function handle(state, id) { return state.handles[id] ??= globalThis.crypto.randomUUID(); }
 export function resolvePublicHandle(world, opaqueHandle) {
   const state = ensureCommunities(world);
   return Object.entries(state.handles).find(([, value]) => value === opaqueHandle)?.[0] ?? null;
