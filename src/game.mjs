@@ -5,7 +5,7 @@ import { presentPersona, checkPersonaClaim, reconcilePersona, publicPersona, pri
 import { experienceArchive } from './archive.mjs';
 import { storyOpportunities, startStory, inspectStoryEvidence, chooseStory, processStoryEffects, StoryEngineError } from './story-engine.mjs';
 import { ROLE_DEFINITIONS, roleChallenge, roleView, selectRole, performRoleActivity, RoleActivityError } from './role-activities.mjs';
-import { CLUB_TOPICS, communityView, createClub, joinClub, leaveClub, contributeClubGoal, proposeImprovement, voteImprovement, setCommunityPrivacy, reportVirtualClub, eraseCommunityPlayer, CommunityError } from './communities.mjs';
+import { ensureCommunities, registerCommunityHandle, communityView, resolvePublicHandle, createClub, joinClub, leaveClub, contributeClubGoal, proposeImprovement, voteImprovement, setCommunityPrivacy, reportVirtualClub, requestFriendship, answerFriendship, blockCharacter, unblockCharacter, inviteHomeVisit, answerHomeVisit, inviteClub, setClubRole, clubReviewQueue, resolveVirtualReport, eraseCommunityPlayer, CommunityError } from './communities.mjs';
 import { city, backgrounds, validFictionalName, skins, outfits, aspirations, recipes, dailyKey, dayIndex, target } from './map.mjs';
 
 const startingNeeds = { hunger: 85, energy: 85, hygiene: 85, happiness: 75, social: 60 };
@@ -60,9 +60,11 @@ export function snapshot(world, id, now) {
     .slice(0, 8).map(story => ({ id: story.id, title: story.title, event: story.trigger.event, theme: story.theme }));
   const roles = roleView(view, world, now);
   const roleTask = roles.active ? roleChallenge(roles.active, now) : null;
+  const communitiesInitialized = Boolean(world.communities);
   return { city: cityState(world, now), player: view, signedIn: true, stories, personas,
     privateReality: privateReality(view), archive: experienceArchive(view), storyOffers, roles, roleTask,
-    communities: communityView(world, id, now) };
+    communities: communityView({ players: world.players,
+      communities: world.communities ? structuredClone(world.communities) : undefined }, id, now), communitiesInitialized };
 }
 
 function advance(player, now) {
@@ -132,6 +134,7 @@ export function apply(world, id, action, now) {
   requireThat(id && typeof id === 'string', 'Sign in to Reddit to save your life.');
   requireThat(action && typeof action === 'object' && typeof action.type === 'string' &&
     typeof action.key === 'string' && /^[a-zA-Z0-9-]{8,64}$/.test(action.key), 'Invalid action.');
+  processStoryEffects(world, now);
   const state = cityState(world, now);
   let player = world.players[id];
   if (player?.requests.some(request => request.key === action.key)) return snapshot(world, id, now);
@@ -251,14 +254,27 @@ export function apply(world, id, action, now) {
         break;
       }
       case 'club-create':
+      case 'community-init':
       case 'club-join':
       case 'club-leave':
       case 'club-contribute':
       case 'club-propose':
       case 'club-vote':
       case 'club-privacy':
-      case 'club-report': {
+      case 'club-report':
+      case 'friend-request':
+      case 'friend-answer':
+      case 'character-block':
+      case 'character-unblock':
+      case 'club-invite':
+      case 'club-role':
+      case 'club-review':
+      case 'club-resolve-report':
+      case 'visit-invite':
+      case 'visit-answer': {
         try {
+          const targetId = action.targetHandle ? resolvePublicHandle(world, action.targetHandle) : null;
+          if (action.type === 'community-init') ensureCommunities(world);
           if (action.type === 'club-create') {
             at(player, 'hall');
             createClub(world, id, { topic: action.topic, access: 'open', key: action.key }, now);
@@ -270,6 +286,16 @@ export function apply(world, id, action, now) {
           if (action.type === 'club-vote') voteImprovement(world, id, { clubId: action.clubId, vote: action.vote, key: action.key }, now);
           if (action.type === 'club-privacy') setCommunityPrivacy(world, id, { field: action.field, enabled: action.enabled, key: action.key });
           if (action.type === 'club-report') reportVirtualClub(world, id, { clubId: action.clubId, reason: action.reason, key: action.key }, now);
+          if (action.type === 'friend-request') requestFriendship(world, id, { targetId, key: action.key }, now);
+          if (action.type === 'friend-answer') answerFriendship(world, id, { invitationId: action.invitationId, accept: action.accept, key: action.key }, now);
+          if (action.type === 'character-block') blockCharacter(world, id, { targetId, key: action.key });
+          if (action.type === 'character-unblock') unblockCharacter(world, id, { targetId, key: action.key });
+          if (action.type === 'club-invite') inviteClub(world, id, { clubId: action.clubId, targetId, key: action.key }, now);
+          if (action.type === 'club-role') setClubRole(world, id, { clubId: action.clubId, targetId, role: action.role, key: action.key });
+          if (action.type === 'club-review') clubReviewQueue(world, id, action.clubId);
+          if (action.type === 'club-resolve-report') resolveVirtualReport(world, id, { reportId: action.reportId, resolution: action.resolution, key: action.key });
+          if (action.type === 'visit-invite') inviteHomeVisit(world, id, { guestId: targetId, key: action.key }, now);
+          if (action.type === 'visit-answer') answerHomeVisit(world, id, { visitId: action.visitId, accept: action.accept, key: action.key }, now);
         } catch (error) { if (error instanceof CommunityError) throw new GameError(error.message); throw error; }
         break;
       }
@@ -413,6 +439,7 @@ export function apply(world, id, action, now) {
     }
   }
   if (action.type !== 'work') recordProgress(player, action.type);
+  registerCommunityHandle(world, id);
   player.journal = player.journal.slice(0, 20);
   player.requests = [...player.requests.slice(-127), { key: action.key, at: now }];
   return snapshot(world, id, now);

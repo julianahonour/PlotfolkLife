@@ -44,6 +44,14 @@ test('presence snapshots disclose only fictional appearances and the current pub
   assert.notEqual(market.position.id, first.position.id);
 });
 
+test('curated renamed characters can still join public presence', () => {
+  const state = readPresence();
+  const result = update(state, { ...avatar, name: 'Bex Ash' }, 't2_renamed', moves('street')());
+  assert.equal(result.status, 200);
+  assert.equal(result.position.appearance.name, 'Bex Ash');
+  assert.equal(update(readPresence(), { ...avatar, name: 'Real User <script>' }, 't2_unsafe', moves('street')()).status, 403);
+});
+
 test('movement guards sequence, current session, cadence and plausible displacement', () => {
   const state = readPresence();
   const move = moves('street');

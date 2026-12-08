@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { apply, createWorld, snapshot, rollCity, erase } from '../src/game.mjs';
 import { roleChallenge } from '../src/role-activities.mjs';
+import { canVisitHome } from '../src/communities.mjs';
 
 const now = Date.parse('2026-12-08T12:00:00Z');
 const action = (world, id, type, details = {}, at = now) => apply(world, id,
@@ -63,4 +64,52 @@ test('scheduled story effects are applied once by the existing city rollover', (
   rollCity(world, Date.parse('2026-12-09T12:00:00Z'));
   rollCity(world, Date.parse('2026-12-09T12:00:00Z'));
   assert.deepEqual(world.days['2026-12-09'].communityStories, ['garden-vote']);
+});
+
+test('opt-in discovery, invitations, visits, blocking and club reports stay authorized', () => {
+  const world = createWorld();
+  let clock = now;
+  const doAction = (id, type, details = {}) => action(world, id, type, details, clock += 1100);
+  create(world, 't2_one');
+  create(world, 't2_two');
+  doAction('t2_one', 'enter', { site: 'hall' });
+  const clubId = doAction('t2_one', 'club-create', { topic: 'research' }).communities.clubs[0].id;
+  doAction('t2_two', 'club-privacy', { field: 'discoverable', enabled: true });
+  const targetHandle = snapshot(world, 't2_one', clock).communities.directory[0].handle;
+  assert.ok(targetHandle);
+  assert.equal(snapshot(world, 't2_two', clock).communities.directory.length, 0);
+  doAction('t2_one', 'friend-request', { targetHandle });
+  const invite = snapshot(world, 't2_two', clock).communities.friendInvites[0];
+  assert.equal(invite.from, 'Ari');
+  doAction('t2_two', 'friend-answer', { invitationId: invite.id, accept: true });
+  doAction('t2_one', 'club-privacy', { field: 'homeInvites', enabled: true });
+  doAction('t2_one', 'visit-invite', { targetHandle });
+  const visit = snapshot(world, 't2_two', clock).communities.visitInvites[0];
+  doAction('t2_two', 'visit-answer', { visitId: visit.id, accept: true });
+  assert.equal(canVisitHome(world, 't2_two', 't2_one', clock), true);
+  doAction('t2_two', 'club-join', { clubId });
+  doAction('t2_two', 'club-report', { clubId, reason: 'misleading' });
+  const report = snapshot(world, 't2_one', clock).communities.clubs[0].reports[0];
+  assert.equal(report.reason, 'misleading');
+  assert.deepEqual(snapshot(world, 't2_two', clock).communities.clubs[0].reports, []);
+  doAction('t2_one', 'club-resolve-report', { reportId: report.id, resolution: 'reviewed' });
+  assert.deepEqual(snapshot(world, 't2_one', clock).communities.clubs[0].reports, []);
+  doAction('t2_one', 'character-block', { targetHandle });
+  assert.equal(canVisitHome(world, 't2_two', 't2_one', clock), false);
+  assert.equal(snapshot(world, 't2_one', clock).communities.friends.length, 0);
+  assert.throws(() => doAction('t2_one', 'friend-request', { targetHandle }), /unavailable/);
+});
+
+test('old saves initialize a stable virtual community profile before discovery', () => {
+  const world = createWorld();
+  create(world, 't2_one');
+  delete world.communities;
+  const oldView = snapshot(world, 't2_one', now);
+  assert.equal(oldView.communitiesInitialized, false);
+  const saved = JSON.parse(JSON.stringify(world));
+  assert.equal(saved.communities, undefined);
+  const initialized = action(saved, 't2_one', 'community-init', {}, now + 1100);
+  assert.equal(initialized.communitiesInitialized, true);
+  assert.equal(snapshot(JSON.parse(JSON.stringify(saved)), 't2_one', now + 1100).communities.myHandle,
+    initialized.communities.myHandle);
 });

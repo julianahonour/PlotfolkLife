@@ -1,4 +1,4 @@
-import { city, names, outfits, skins } from './map.mjs';
+import { city, validFictionalName, outfits, skins } from './map.mjs';
 
 export const PRESENCE_TTL = 5_000;
 export const MOVEMENT_INTERVAL = 250;
@@ -19,7 +19,7 @@ export function isValidPosition(zone, value) {
 }
 
 export function isPublicAppearance(appearance) {
-  return appearance && names.includes(appearance.name) && skins.includes(appearance.skin) &&
+  return appearance && validFictionalName(appearance.name) && skins.includes(appearance.skin) &&
     outfits.includes(appearance.outfit) && [0, 1, 2].includes(appearance.hair) &&
     typeof appearance.showpiece === 'boolean';
 }

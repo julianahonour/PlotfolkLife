@@ -75,6 +75,9 @@ dialog h2 { font-size: clamp(1.5rem, 4vw, 2.25rem); }
 #panel-body p, #panel-body section { flex-basis: 100%; }
 #panel-body section p + p { margin-top: .48rem; }
 #panel-body nav { display: flex; flex-wrap: wrap; gap: .35rem; margin-bottom: .25rem; }
+#panel-body .phone-tabs { flex-basis: 100%; gap: .3rem; padding-bottom: .55rem; border-bottom: 1px solid var(--outline); }
+.phone-tabs button { min-height: 36px; padding: .35rem .55rem; font-size: .82rem; font-weight: 700; }
+.phone-tabs button[aria-current="page"] { background: var(--ink); color: var(--cream); }
 #panel-body .error { color: var(--error); }
 @media (max-width: 500px) {
   .splash main { grid-template-columns: minmax(0, 1fr); align-content: start; }

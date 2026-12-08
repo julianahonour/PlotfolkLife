@@ -542,6 +542,12 @@ function rolePage(body) {
 function communityPage(body) {
   const state = data.communities;
   body.append(node('p', 'Virtual Plotfolk communities share in-game goals. They do not create or moderate real Reddit communities.'));
+  if (!data.communitiesInitialized) {
+    body.append(button('Open my community profile', async () => {
+      if (await transact('community-init')) phone('Communities');
+    }));
+    return;
+  }
   if (data.player.inside === 'hall') for (const [topic, title] of Object.entries(CLUB_TOPICS)) {
     if (!state.clubs.some(club => club.topic === topic)) body.append(button(`Start ${title}`, async () => {
       if (await transact('club-create', { topic })) phone('Communities');
@@ -567,6 +573,9 @@ function communityPage(body) {
       section.append(button('Leave community', async () => {
         if (await transact('club-leave', { clubId: club.id })) phone('Communities');
       }));
+      for (const report of club.reports ?? []) for (const resolution of ['reviewed', 'dismissed']) section.append(button(`${resolution} report: ${REPORT_REASONS[report.reason]}`, async () => {
+        if (await transact('club-resolve-report', { reportId: report.id, resolution })) phone('Communities');
+      }));
     }
     for (const [reason, title] of Object.entries(REPORT_REASONS)) section.append(button(`Report: ${title}`, async () => {
       if (await transact('club-report', { clubId: club.id, reason })) phone('Communities');
@@ -574,6 +583,44 @@ function communityPage(body) {
     body.append(section);
   }
   if (!state.clubs.length) body.append(node('p', 'No virtual community has formed yet. Visit Civic Hall to start one.'));
+  for (const invite of state.friendInvites) {
+    body.append(node('p', `${invite.from} invited you to become fictional friends.`));
+    for (const accept of [true, false]) body.append(button(accept ? 'Accept friendship' : 'Decline friendship', async () => {
+      if (await transact('friend-answer', { invitationId: invite.id, accept })) phone('Communities');
+    }));
+  }
+  for (const invite of state.clubInvites) body.append(button(`Join invited ${CLUB_TOPICS[invite.topic]}`, async () => {
+    if (await transact('club-join', { clubId: invite.clubId })) phone('Communities');
+  }));
+  for (const invite of state.visitInvites) {
+    body.append(node('p', `${invite.host} invited you to visit their fictional home today.`));
+    for (const accept of [true, false]) body.append(button(accept ? 'Accept home visit' : 'Decline home visit', async () => {
+      if (await transact('visit-answer', { visitId: invite.id, accept })) phone('Communities');
+    }));
+  }
+  if (state.directory.length) body.append(node('h3', 'Discoverable neighbors'));
+  for (const neighbor of state.directory) {
+    const row = node('p', neighbor.name + ' ');
+    row.append(button('Invite friendship', async () => {
+      if (await transact('friend-request', { targetHandle: neighbor.handle })) phone('Communities');
+    }), button('Block', async () => {
+      if (await transact('character-block', { targetHandle: neighbor.handle })) phone('Communities');
+    }));
+    body.append(row);
+  }
+  if (state.friends.length) body.append(node('h3', 'Fictional friends'));
+  for (const friend of state.friends) {
+    const row = node('p', friend.name + ' ');
+    row.append(button('Invite home visit', async () => {
+      if (await transact('visit-invite', { targetHandle: friend.handle })) phone('Communities');
+    }), button('Block', async () => {
+      if (await transact('character-block', { targetHandle: friend.handle })) phone('Communities');
+    }));
+    body.append(row);
+  }
+  for (const blocked of state.blocked) body.append(button(`Unblock ${blocked.name}`, async () => {
+    if (await transact('character-unblock', { targetHandle: blocked.handle })) phone('Communities');
+  }));
   const privacy = node('section');
   privacy.append(node('h3', 'Privacy choices'));
   for (const [field, enabled] of Object.entries(state.privacy)) privacy.append(button(`${enabled ? 'Disable' : 'Enable'} ${field.replaceAll(/([A-Z])/g, ' $1').toLowerCase()}`, async () => {
@@ -595,6 +642,7 @@ function phone(initialTab = 'Today') {
   open('Your phone', body => {
     const player = data.player;
     const tabs = node('nav');
+    tabs.className = 'phone-tabs';
     const detail = node('section');
     const pages = {
       Stories: () => storyPage(detail),
@@ -714,8 +762,14 @@ function phone(initialTab = 'Today') {
         })));
       },
     };
-    for (const [label, show] of Object.entries(pages)) tabs.append(button(label, () => { detail.replaceChildren(); show(); }));
+    for (const [label, show] of Object.entries(pages)) tabs.append(button(label, () => {
+      detail.replaceChildren();
+      tabs.querySelector('[aria-current]')?.removeAttribute('aria-current');
+      [...tabs.children].find(tab => tab.textContent === label)?.setAttribute('aria-current', 'page');
+      show();
+    }));
     body.append(tabs, detail);
+    [...tabs.children].find(tab => tab.textContent === initialTab)?.setAttribute('aria-current', 'page');
     pages[initialTab]();
   });
 }

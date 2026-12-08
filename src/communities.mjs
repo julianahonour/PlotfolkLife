@@ -58,6 +58,10 @@ function settings(state, id) {
 }
 
 function handle(state, id) { return state.handles[id] ??= globalThis.crypto.randomUUID(); }
+export function registerCommunityHandle(world, id) {
+  requirePlayer(world, id);
+  return handle(ensureCommunities(world), id);
+}
 export function resolvePublicHandle(world, opaqueHandle) {
   const state = ensureCommunities(world);
   return Object.entries(state.handles).find(([, value]) => value === opaqueHandle)?.[0] ?? null;
@@ -411,6 +415,9 @@ export function communityView(world, viewerId, now) {
       id: club.id, topic: club.topic, title: CLUB_TOPICS[club.topic], access: club.access,
       memberCount: club.members.length, reputation: club.reputation, myRole: member?.role ?? null,
       goal: clubDailyState(world, club.id, now),
+      reports: member && ['organizer', 'steward'].includes(member.role)
+        ? state.reports.filter(report => report.clubId === club.id && report.status === 'pending')
+          .map(report => ({ id: report.id, reason: report.reason, at: report.at })) : [],
       members: member ? club.members.filter(item => item.id === viewerId ||
         (settings(state, item.id).discoverable && !isBlocked(world, viewerId, item.id)))
         .map(item => ({ handle: handle(state, item.id), name: world.players[item.id]?.name ?? 'Fictional neighbor', role: item.role })) : [],
@@ -426,11 +433,16 @@ export function communityView(world, viewerId, now) {
     .filter(id => world.players[id] && !isBlocked(world, viewerId, id)).map(id => ({
       handle: handle(state, id), name: world.players[id].name,
     }));
+  const directory = Object.keys(world.players).filter(id => id !== viewerId &&
+    settings(state, id).discoverable && !isBlocked(world, viewerId, id)).slice(0, 24)
+    .map(id => ({ handle: handle(state, id), name: world.players[id].name }));
+  const blocked = (state.blocks[viewerId] ?? []).filter(id => world.players[id])
+    .map(id => ({ handle: handle(state, id), name: world.players[id].name }));
   const visitInvites = state.visits.filter(visit => visit.guest === viewerId && visit.day === day(now) &&
     visit.status === 'pending' && !isBlocked(world, viewerId, visit.host)).map(visit => ({
     id: visit.id, host: world.players[visit.host]?.name ?? 'Fictional neighbor',
   }));
-  return { clubs, friendInvites, clubInvites, friends, visitInvites,
+  return { clubs, friendInvites, clubInvites, friends, directory, blocked, visitInvites,
     privacy: ownSettings, myHandle: handle(state, viewerId),
     connections: bounded(viewer.connections ?? 0) };
 }
