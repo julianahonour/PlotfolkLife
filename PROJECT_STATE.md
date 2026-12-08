@@ -1,5 +1,9 @@
 # Project state
 
+## Second interruption recovery, December 8, 2026
+
+The checkpoint branch was recovered at `b513f030b82c92f2b1da16cb7cc9e2221ca1a1ed`, matching `origin/checkpoint/plotfolk-development` after fetch. Main remains `3e183a2`. Five untracked subagent files survived: an isolated story runtime and tests, isolated role activities and tests, and a communities source module without a recovered test. Syntax checks passed and the combined Node suite passed 53/53. These are not yet integrated gameplay. The latest Actions run `48143568245` passed install, Node tests, build, bundle and Chromium installation but failed the desktop-1920 café journey at the default 30-second test timeout; 29 passed, 1 failed, 10 skipped. Browser trace analysis and CI correction are next. See `docs/DEVELOPMENT_CHECKPOINT.md`.
+
 ## Shutdown recovery inventory, December 8, 2026
 
 The user reported a PC shutdown. The local working tree preserved all uncommitted Redis recovery, fictional naming, 3D onboarding preview, structured Fake Stories domain and partial server integration. No staged changes or stashes existed; reflog and branch inventory showed `main` at `3e183a2`, matching `origin/main` after a fresh fetch. `docs/REDDIT_FIRST_MASTER_DIRECTIVE.md` was initially an abbreviated record; the exact 734-line user directive was recovered from local Codex session history and saved in full. `npm test` passed 31/31 on the recovered tree. The browser run's `.last-run.json` said passed but did not cover the final source edits and its process output was lost during shutdown. See `docs/DEVELOPMENT_CHECKPOINT.md` for branch, tested state, deployment safety and next commands. The permanent five-/ten-minute checkpoint cadence is now in `AGENTS.md`.

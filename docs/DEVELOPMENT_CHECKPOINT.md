@@ -2,6 +2,12 @@
 
 Updated 2026-12-08, after the first pushed recovery checkpoint. Read this with `PROJECT_STATE.md`, `NEXT_SESSION.md` and the complete `REDDIT_FIRST_MASTER_DIRECTIVE.md` before new edits.
 
+## Interruption recovery update
+
+The latest fetched `origin/checkpoint/plotfolk-development` and local HEAD both equal `b513f030b82c92f2b1da16cb7cc9e2221ca1a1ed`; `origin/main` remains `3e183a2e00acdecb6097403d7fc015346e2e3c70`. The tree had no staged/unstaged tracked changes, no stashes, and five legitimate untracked files: `src/story-engine.mjs`, `tests/story-engine.test.mjs`, `src/role-activities.mjs`, `tests/role-activities.test.mjs`, and `src/communities.mjs`. The first four implement and test isolated domain behavior; the community source is syntactically valid but has no recovered tests yet. `npm test` passed 53/53. Preserve these files on this checkpoint branch before integration; they are not deployed or linked to the game yet.
+
+Latest CI run [48143568245](https://github.com/julianahonour/PlotfolkLife/actions/runs/48143568245) failed only in Playwright: 29 passed, 1 failed, 10 skipped. Its desktop-1920 café test exceeded the 30-second default while clicking cheese. The workflow still uses `npm install` and Playwright's two default workers. The earlier run at `15ae270` succeeded; CI correction and final-code confirmation remain open. Current native installation remains the user-tested v0.0.3 and must not be overwritten by this checkpoint.
+
 | Field | Current fact |
 | --- | --- |
 | Phase | P0 Redis recovery locally verified; P1 naming/preview and P2 structured Fake Stories partially integrated |
