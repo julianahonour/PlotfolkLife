@@ -7,6 +7,7 @@ import { applyBrand, brand } from './brand.mjs';
 import { createPresenceClient } from './presence-client.mjs';
 import { createQualityController } from './quality.mjs';
 import { canWalk, createControls, walkingRoute } from './controls.mjs';
+import { STORY_PARTS, STORY_FRAMINGS, STORY_RESPONSES, composeStory } from './fake-stories.mjs';
 
 applyBrand(document);
 
@@ -278,6 +279,10 @@ function showVenue(id) {
     }
     if (id === 'press') {
       chronicle(body);
+      body.append(button('Enter the Story Workshop', () => {
+        venue = null;
+        storyWorkshop();
+      }));
       body.append(button('Read the experience archive', () => {
         venue = null;
         open('Experience Archive', archive => {
@@ -304,6 +309,89 @@ function chronicle(body) {
 
 }
 
+function catalogSelect(label, options) {
+  const wrap = node('label', label);
+  const select = node('select');
+  for (const [value, title] of Object.entries(options)) {
+    const option = node('option', title || 'None');
+    option.value = value;
+    select.append(option);
+  }
+  wrap.append(select);
+  return { wrap, select };
+}
+
+function storyWorkshop() {
+  open('Story Workshop', body => {
+    body.append(node('p', 'Create an original story for this fictional city. It stays inside Plotfolk Life. Open fiction is always welcome; claims about game events are marked by their in-world evidence.'));
+    const form = node('form');
+    form.className = 'story-form';
+    const framing = catalogSelect('How is this story framed?', STORY_FRAMINGS);
+    form.append(framing.wrap);
+    const choices = {};
+    for (const [part, options] of Object.entries(STORY_PARTS)) {
+      const field = catalogSelect(part[0].toUpperCase() + part.slice(1), options);
+      choices[part] = field.select;
+      form.append(field.wrap);
+    }
+    const anonymous = node('input');
+    anonymous.type = 'checkbox';
+    const anonymousLabel = node('label', 'Hide my fictional name from other players');
+    anonymousLabel.append(anonymous);
+    form.append(anonymousLabel);
+    const preview = node('section');
+    preview.className = 'story-preview';
+    const draft = () => Object.fromEntries(Object.entries(choices).map(([part, select]) => [part, select.value]));
+    const updatePreview = () => {
+      const story = composeStory(draft(), framing.select.value);
+      preview.replaceChildren(node('h3', story.title), node('p', story.label), node('p', story.body));
+    };
+    form.addEventListener('change', updatePreview);
+    updatePreview();
+    form.append(button('Publish fictional story', async () => {
+      if (await transact('publish-story', {
+        selection: draft(), framing: framing.select.value, anonymous: anonymous.checked,
+      }, 'Your story is now in the fictional community feed.')) phone('Feed');
+    }));
+    body.append(form, preview);
+  });
+}
+
+function storyFeed(body) {
+  body.append(node('p', 'Original stories made inside Plotfolk Life. These are fictional gameplay, not real Reddit posts. Visit the Chronicle office to publish your own.'));
+  const stories = data.stories ?? [];
+  if (!stories.length) { body.append(node('p', 'No player stories have been published yet. The Story Workshop is open at the Chronicle office.')); return; }
+  for (const story of stories) {
+    const article = node('article');
+    article.className = 'feed-story';
+    article.append(node('h3', story.title), node('p', story.label + ' by ' + story.authorName), node('p', story.body));
+    if (story.claimStatus === 'unverified-in-world') article.append(node('p', 'This game-event claim has no attached fictional evidence.'));
+    if (story.followup) article.append(node('p', 'Follow-up: ' + story.followup.text));
+    const type = catalogSelect('Respond with', Object.fromEntries(Object.keys(STORY_RESPONSES).map(key => [key, key[0].toUpperCase() + key.slice(1)])));
+    const choice = catalogSelect('Your response', STORY_RESPONSES.reaction);
+    type.select.addEventListener('change', () => {
+      choice.select.replaceChildren();
+      for (const [value, title] of Object.entries(STORY_RESPONSES[type.select.value])) {
+        const option = node('option', title);
+        option.value = value;
+        choice.select.append(option);
+      }
+    });
+    article.append(type.wrap, choice.wrap, button('Send in-world response', async () => {
+      if (await transact('respond-story', {
+        storyId: story.id, responseType: type.select.value, choice: choice.select.value,
+      }, 'Your response was recorded.')) phone('Feed');
+    }));
+    if (story.mine && !story.followup) {
+      const twist = catalogSelect('Story follow-up twist', STORY_PARTS.twist);
+      article.append(twist.wrap, button('Add follow-up', async () => {
+        if (await transact('story-followup', { storyId: story.id, twist: twist.select.value }, 'The follow-up is live.')) phone('Feed');
+      }));
+    }
+    body.append(article);
+  }
+}
+
 function interact() {
   const candidate = context();
   if (!candidate || dialog.open) return;
@@ -319,6 +407,7 @@ function phone(initialTab = 'Today') {
     const tabs = node('nav');
     const detail = node('section');
     const pages = {
+      Feed: () => storyFeed(detail),
       Today: () => {
         chronicle(detail);
         detail.append(node('p', (player.progression.done ? 'Completed: ' : 'Today’s goal: ') + player.progression.objective),

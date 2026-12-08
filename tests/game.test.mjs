@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { apply, cityState, createWorld, erase, rollCity, snapshot } from '../src/game.mjs';
 import { backgrounds, skins, outfits, aspirations, dailyKey, dayIndex, recipes, names, surnames, fictionalName } from '../src/map.mjs';
 import { decodeWorld } from '../src/persistence.mjs';
+import { STORY_PARTS } from '../src/fake-stories.mjs';
 
 const opening = Date.parse('2026-12-04T12:00:00Z');
 const day = 86400000;
@@ -43,6 +44,31 @@ test('fictional catalogue supports varied identities and rename preserves the sa
   assert.equal(game.world.players.ari.name, newName);
   assert.equal(decodeWorld(JSON.stringify(game.world)).players.ari.name, newName);
   assert.throws(() => game.act('ari', 'rename', { name: newName }), /already/);
+});
+
+test('the Chronicle workshop publishes safe fiction, keeps player IDs private and supports response and deletion', () => {
+  const game = play();
+  game.create('t2_ari');
+  game.create('t2_bex');
+  const selection = Object.fromEntries(Object.entries(STORY_PARTS).map(([part, options]) => [part, Object.keys(options)[0]]));
+  assert.throws(() => game.act('t2_ari', 'publish-story', { selection, framing: 'fiction' }), /Visit/);
+  game.enter('t2_ari', 'press');
+  const published = game.act('t2_ari', 'publish-story', { selection, framing: 'fiction', anonymous: true, evidence: ['private:forged'] });
+  assert.equal(published.stories.length, 1);
+  assert.equal(published.stories[0].mine, true);
+  assert.equal(published.stories[0].authorName, 'Anonymous fictional neighbor');
+  assert.equal(published.stories[0].claimStatus, 'open-fiction');
+  assert.equal(game.world.storyFeed.entries[0].evidence.length, 0);
+  assert.equal(JSON.stringify(published.stories).includes('t2_ari'), false);
+  const storyId = published.stories[0].id;
+  const answered = game.act('t2_bex', 'respond-story', { storyId, responseType: 'advice', choice: 'listen' });
+  assert.equal(answered.stories[0].responses.advice.listen, 1);
+  assert.equal(answered.player.trust, 12);
+  assert.throws(() => game.act('t2_bex', 'respond-story', { storyId, responseType: 'advice', choice: 'space' }), /already/);
+  game.act('t2_ari', 'story-followup', { storyId, twist: 'helper' });
+  assert.ok(game.world.storyFeed.entries[0].followup);
+  erase(game.world, 't2_ari', game.time());
+  assert.equal(game.world.storyFeed.entries.length, 0);
 });
 
 test('all backgrounds create and can complete a café shift', () => {

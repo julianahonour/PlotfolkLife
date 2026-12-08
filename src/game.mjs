@@ -34,7 +34,9 @@ export function cityState(world, now) {
 
 export function snapshot(world, id, now) {
   const player = world.players[id];
-  const stories = (world.storyFeed?.entries ?? []).slice(0, 20).map(publicStory);
+  const stories = (world.storyFeed?.entries ?? []).slice(0, 20).map(entry => ({
+    ...publicStory(entry), mine: entry.authorId === id,
+  }));
   if (!player) return { city: cityState(world, now), player: null, signedIn: Boolean(id), stories };
   const view = structuredClone(player);
   advance(view, now);
@@ -83,7 +85,7 @@ function pay(player, amount, label) {
 function fictionalEvidence(player) {
   const evidence = [];
   if (player.showpiece || ['attention', 'overdue', 'resolved', 'continued'].includes(player.story)) evidence.push('life:jacket-rental');
-  if (player.routeStory?.status === 'resolved') evidence.push('route:records');
+  if (player.routeStory?.stage === 'sent') evidence.push('route:records');
   if (player.completed.includes('cafe')) evidence.push('work:cafe-shift');
   if (player.completed.includes('delivery')) evidence.push('work:delivery-shift');
   return evidence;

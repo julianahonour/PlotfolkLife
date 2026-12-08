@@ -2,6 +2,9 @@
 
 ## Second-PC Redis recovery, December 8, 2026
 
+- Shutdown recovery located the intact uncommitted working tree and the exact 734-line consolidated directive in local Codex session history. `2312ac31e03b3089c65a9fd08cf4c56debe95592` was pushed to `origin/checkpoint/plotfolk-development`; `git ls-remote` matched it. No application upload followed.
+- After connecting the Chronicle Story Workshop, in-game story feed, responses and follow-ups, `npm test` passed 32/32 and `npm run build` passed. This is source and local proof only. The prior eight-layout browser run's `.last-run.json` says passed, but its bundle predated the final edits and command output was lost across the reported shutdown; rerun after the new build.
+
 - `git fetch origin` confirmed `origin/main` at `3e183a2e00acdecb6097403d7fc015346e2e3c70`; clean checkout; `694f6ea` in ancestry. No later legitimate remote work found.
 - Installed Devvit Redis 0.15.4 source: `TxClient.get()` queues `Get` and returns `this`; `RedisClient.get()` returns a stored string or missing value. This directly explains the production `"[object Object]" is not valid JSON` stack. The fix reads world, presence and player-validation values through `redis.get()` after `watch()`.
 - `tests/redis-state.test.mjs` uses a builder-returning transaction mock. It passed creation/reload, presence watched reads, conflict retry and no overwrite on corrupt/unexpected values. `npm test`: 26 passed, 0 failed, 0 skipped. `npm run build`: passed. `npm run report:bundle`: client 696,230 raw / 288,053 gzip bytes; server 3,268,668 raw / 352,714 gzip bytes. These are package sizes, not load or runtime measurements.

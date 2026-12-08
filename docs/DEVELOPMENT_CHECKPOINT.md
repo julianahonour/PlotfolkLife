@@ -1,14 +1,14 @@
 # Development checkpoint and shutdown recovery
 
-Updated 2026-12-08, second-PC recovery after reported shutdown. Read this with `PROJECT_STATE.md`, `NEXT_SESSION.md` and the complete `REDDIT_FIRST_MASTER_DIRECTIVE.md` before new edits.
+Updated 2026-12-08, after the first pushed recovery checkpoint. Read this with `PROJECT_STATE.md`, `NEXT_SESSION.md` and the complete `REDDIT_FIRST_MASTER_DIRECTIVE.md` before new edits.
 
 | Field | Current fact |
 | --- | --- |
 | Phase | P0 Redis recovery locally verified; P1 naming/preview and P2 structured Fake Stories partially integrated |
-| Active branch at inventory | `main` at `3e183a2e00acdecb6097403d7fc015346e2e3c70` with uncommitted work; move to `checkpoint/plotfolk-development` for preservation |
+| Active branch | `checkpoint/plotfolk-development`; first pushed checkpoint `2312ac31e03b3089c65a9fd08cf4c56debe95592` |
 | Latest verified remote | `origin/main` `3e183a2e00acdecb6097403d7fc015346e2e3c70` after fresh fetch; no newer remote work |
-| Last successful fast tests | `npm test`: 31 passed, 0 failed, 0 skipped on the recovered working tree |
-| Last build | `npm run build` passed after P1 avatar preview, before final source adjustments and full Fake Stories integration; final build pending |
+| Last successful fast tests | `npm test`: 32 passed, 0 failed, 0 skipped after Story Workshop server integration |
+| Last build | `npm run build` passed after Story Workshop and in-game feed UI integration; final browser inspection pending |
 | Browser evidence | `.last-run.json` says passed for the prior eight-layout run; its bundle predated the final source edits and its command output was interrupted by shutdown, so final-code browser confirmation remains pending |
 | Installed Reddit version | CLI confirmed `plotfolk-life v0.0.3` on `plotfolk_life_dev`, with Devvit Admin Helper v0.0.6. User confirmed creation, 3D entry and refresh on desktop and physical phone. Do not replace or reset it until improved build passes preflight. |
 | Deployment safety | Current uncommitted integration is **not safe for deployment**; it has no final browser or native smoke result. |
@@ -19,7 +19,7 @@ The checkout had no staged changes or stashes. Git reflog ended at the fast-forw
 
 ## Known defects and unfinished work
 
-- Fake Stories domain has 16 categories and safe curated parts, but the client workshop/feed controls and integration tests are unfinished. `src/game.mjs` adds actions and public snapshots; inspect and finish these before main integration.
+- Fake Stories domain has 16 categories and safe curated parts. `src/game.mjs` now has server actions and public snapshots, and `src/play.mjs` has a Chronicle workshop plus in-game phone feed. Domain and integration Node tests pass; focused browser journey, visual audit and native deployment are still pending.
 - The local unbundled preview intentionally falls back to text; bundled Devvit 3D preview needs browser inspection after final build.
 - The naming catalogue, rename and story state are backward compatible with old version-1 saves in source, but migration must be tested on an old save and live upgrade must not be inferred from local tests.
 - Genuine two-account Realtime, independent saves, votes, same-account cross-device persistence, public judging access and complete physical mobile acceptance are still unverified.
@@ -27,9 +27,9 @@ The checkout had no staged changes or stashes. Git reflog ended at the fast-forw
 
 ## Next exact steps
 
-1. Create `checkpoint/plotfolk-development`, commit the complete directive, recovery docs and current recoverable source, push and compare local/remote SHA. Keep `main` unchanged until full checks pass.
-2. Complete Fake Stories server/client integration and tests. Check that all public projections hide Reddit user IDs and private finances; server derives author and evidence.
-3. Build once after integration, run Node tests, bundle report and eight-layout Chromium suite. Inspect actual onboarding and city captures; fix failures, then merge or fast-forward checked work into stable main and push. Verify final main CI SHA.
+1. First remote recovery checkpoint is confirmed at `2312ac31e03b3089c65a9fd08cf4c56debe95592` on `checkpoint/plotfolk-development`; `main` remains `3e183a2`. Push the next checked story-workshop milestone now and verify SHA.
+2. Add a focused Chromium journey for name preview/rename and the Chronicle workshop/feed; inspect screenshots. Check public projection for Reddit IDs and private finances; server derives author and evidence.
+3. Run bundle report and eight-layout Chromium suite after final build. Fix failures, then merge checked work into stable main and push. Verify final main CI SHA.
 4. Continue P2 onward in short milestones, using the same checkpoint cadence. Keep v0.0.3 installed until a newer release passes preflight and native smoke tests. No Git reset, force push, Redis clear or duplicate app/post.
 
 Reproduce: `npm ci --no-audit --no-fund`, `npm test`, `npm run build`, `npm run report:bundle`, `PLOTFOLK_BROWSER_BUILD=1 npm run test:browser -- --workers=1 --timeout=60000`. Sandbox loopback or binary execution may require normal command escalation. Check `git status -sb`, `git log -1 --oneline`, `git rev-parse origin/main` and `git ls-remote origin refs/heads/checkpoint/plotfolk-development` after a switch of PCs.

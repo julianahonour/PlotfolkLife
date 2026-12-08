@@ -8,10 +8,10 @@ Statuses refer to evidence, not intent. **Implemented** means source exists with
 | Character creation and 3D entry | `src/game.mjs`, `src/play.mjs`; user desktop/phone report | verified on Reddit | Full onboarding, rename and cross-device check |
 | Redis watched creation and reload correction | `src/redis-state.mjs`, `tests/redis-state.test.mjs`; local regression | tested locally | Push source; confirm live installed version |
 | Redis presence, retry and corrupt data guards | `src/redis-state.mjs`, `tests/redis-state.test.mjs` | tested locally | Real two-account presence and fault inspection |
-| Distinct fictional names and renaming | `src/map.mjs`, `src/game.mjs`; six preset names only | manual check pending | Implement broad generator, rename, migration and UI |
+| Distinct fictional names and renaming | `src/map.mjs`, `src/game.mjs`, `src/play.mjs`; 48 first names × 32 surname choices, randomization and rename | tested locally | Browser inspect preview/rename, old-save migration and native check |
 | Appearance, backgrounds and aspirations | `src/play.mjs`, `src/game.mjs`; ten backgrounds | tested locally | Preview, accessories, role effects and mobile UX |
 | Fake Life public/private split | Jacket rental in `src/game.mjs`; private server save | manual check pending | Persona choices, claims, evidence, loans and recovery |
-| Fake Stories workshop and safe creation | No authored creator | manual check pending | Structured provenance, publish, reactions, verdicts |
+| Fake Stories workshop and safe creation | `src/fake-stories.mjs`, `src/game.mjs`, `src/play.mjs`; 16 curated categories, nine slots, four framings, six response types | tested locally | Focused browser and native validation; richer evidence-driven verdict consequences |
 | Living Story Engine catalogue | `src/stories.mjs`; jacket and duplicated route | tested locally | 40 distinct definitions, 12 arcs and validators |
 | Existing paid role loops | `src/game.mjs`; café, sorting, delivery | tested locally | Native journey on phone and desktop |
 | Reddit-inspired role loops | Existing backgrounds are starting labels | manual check pending | Distinct moderator, investigator, storyteller, meme, debate, advice, gamer, organizer, collector and other loops |
@@ -19,7 +19,7 @@ Statuses refer to evidence, not intent. **Implemented** means source exists with
 | Eight Reddit-inspired districts | No district expansion | manual check pending | Real geometry, interiors, NPCs, interactions, navigation |
 | Experience Archive | Short authored archive in `src/play.mjs` | implemented | Actual completed outcomes, related discoveries, consent |
 | Chronicle and civic consequences | `src/game.mjs`, `src/play.mjs`; Node test | tested locally | Two-account live vote and next-day change |
-| Fictional community feed | No connected stateful feed | manual check pending | Phone and physical venue, reactions and safe labels |
+| Fictional community feed | Story feed in `src/play.mjs`, public projection in `src/game.mjs` | tested locally | Browser/native check, more actual game-state entries and privacy controls |
 | Virtual communities and permissions | No club state | manual check pending | Membership, roles, invitations, goals, authorization tests |
 | Public live avatars | `src/presence-client.mjs`, `src/presence-server.mjs`; local mock | tested locally | Two authenticated users, relay/latency/reconnection measurements |
 | Private home isolation | Protocol excludes homes; local tests | tested locally | Real two-account isolated verification and visits |
