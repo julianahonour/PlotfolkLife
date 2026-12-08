@@ -2,6 +2,7 @@ import { applyRouteStory, openRouteStory } from './stories.mjs';
 import { progressionView, recordProgress } from './progression.mjs';
 import { createStoryFeed, publishStory, respondToStory, addStoryFollowup, publicStory, StoryInputError } from './fake-stories.mjs';
 import { presentPersona, checkPersonaClaim, reconcilePersona, publicPersona, privateReality, PersonaError } from './fake-life.mjs';
+import { experienceArchive } from './archive.mjs';
 import { city, backgrounds, validFictionalName, skins, outfits, aspirations, recipes, dailyKey, dayIndex, target } from './map.mjs';
 
 const startingNeeds = { hunger: 85, energy: 85, hygiene: 85, happiness: 75, social: 60 };
@@ -23,8 +24,10 @@ export function cityState(world, now) {
   const before = world.days[yesterday]?.votes;
   const policy = before && before.meals !== before.transit ? (before.meals > before.transit ? 'meals' : 'transit') : null;
   const current = world.days[day];
+  const storiesToday = (world.storyFeed?.entries ?? []).filter(entry => entry.day === day).length;
   return {
     day, policy, routeCorrection: !!world.days[yesterday]?.routeCorrection, votes: current?.votes ?? { meals: 0, transit: 0 }, shifts: current?.shifts ?? 0,
+    storiesToday, headlineSource: policy ? 'Shared fictional ballot outcome' : 'Authored fictional city setting',
     foodPrice: policy === 'meals' ? 3 : 7,
     parcelPay: policy === 'transit' ? 24 : 18,
     headline: policy === 'meals' ? 'City vote brings cheaper meals to the market' :
@@ -47,7 +50,7 @@ export function snapshot(world, id, now) {
   view.progression = progressionView(view);
   delete view.activity;
   return { city: cityState(world, now), player: view, signedIn: true, stories, personas,
-    privateReality: privateReality(view) };
+    privateReality: privateReality(view), archive: experienceArchive(view) };
 }
 
 function advance(player, now) {

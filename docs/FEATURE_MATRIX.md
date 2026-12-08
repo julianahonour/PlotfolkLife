@@ -17,8 +17,8 @@ Statuses refer to evidence, not intent. **Implemented** means source exists with
 | Reddit-inspired role loops | Existing backgrounds are starting labels | manual check pending | Distinct moderator, investigator, storyteller, meme, debate, advice, gamer, organizer, collector and other loops |
 | Six-location 3D neighborhood | `src/map.mjs`, `src/three.mjs`, browser screenshots | tested locally | Native door and activity coverage |
 | Eight Reddit-inspired districts | No district expansion | manual check pending | Real geometry, interiors, NPCs, interactions, navigation |
-| Experience Archive | Short authored archive in `src/play.mjs` | implemented | Actual completed outcomes, related discoveries, consent |
-| Chronicle and civic consequences | `src/game.mjs`, `src/play.mjs`; Node test | tested locally | Two-account live vote and next-day change |
+| Experience Archive | `src/archive.mjs`, `src/game.mjs`, `src/play.mjs`; completed own outcomes plus clearly authored related paths | tested locally | Browser/native journey, consent-based sharing and broader outcomes |
+| Chronicle and civic consequences | `src/game.mjs`, `src/play.mjs`; source-labelled headline, actual story/shift counts and ballot result | tested locally | Two-account live vote and next-day change |
 | Fictional community feed | Story feed in `src/play.mjs`, public projection in `src/game.mjs` | tested locally | Browser/native check, more actual game-state entries and privacy controls |
 | Virtual communities and permissions | No club state | manual check pending | Membership, roles, invitations, goals, authorization tests |
 | Public live avatars | `src/presence-client.mjs`, `src/presence-server.mjs`; local mock | tested locally | Two authenticated users, relay/latency/reconnection measurements |

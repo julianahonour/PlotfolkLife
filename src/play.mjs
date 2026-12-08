@@ -295,12 +295,7 @@ function showVenue(id) {
       }));
       body.append(button('Read the experience archive', () => {
         venue = null;
-        open('Experience Archive', archive => {
-          archive.append(node('p', 'The window display · Fictional city story'),
-            node('p', 'A delivery rider hired a velvet coat for a portrait and returned it the same evening. The exchange gave her enough money for a month of bus fares.'),
-            node('p', 'Late shift · Fictional city story'),
-            node('p', 'A café trainee started arranging ingredients by order of use. The kitchen adopted the habit after the lunch rush.'));
-        });
+        open('Experience Archive', renderArchive);
       }));
     }
     if (id === 'depot' && job) add('End shift early', 'cancel', {}, 'Shift ended.');
@@ -312,11 +307,33 @@ function showVenue(id) {
 }
 
 function chronicle(body) {
-  body.append(node('p', data.city.day), node('h3', data.city.headline),
+  body.append(node('p', data.city.day + ' · Fictional city edition'), node('h3', data.city.headline),
+    node('p', data.city.headlineSource),
     node('p', data.city.shifts + ' completed shifts have been recorded today.'),
     node('p', 'The current ballot funds tomorrow’s market meals or parcel wages.'));
+  if (data.city.storiesToday) body.append(node('p', data.city.storiesToday + ' original fictional player stories were published in the in-game feed today.'));
   if (data.city.routeCorrection) body.append(node('p', 'Corrections: Dispatch has updated route 12 to reflect the new street name.'));
 
+}
+
+function renderArchive(body) {
+  body.append(node('p', 'Your completed fictional experiences. Related paths are authored possibilities, never another player’s private history.'));
+  if (!data.archive?.length) {
+    body.append(node('p', 'Your archive is waiting for its first completed experience. Try a café shift, investigate a delivery, or follow the jacket story.'));
+    return;
+  }
+  for (const experience of data.archive) {
+    const article = node('article');
+    article.className = 'feed-story';
+    article.append(node('h3', experience.title), node('p', experience.category),
+      node('p', experience.outcome), node('p', experience.lesson));
+    if (experience.related.length) {
+      article.append(node('p', 'Related fictional perspectives:'));
+      experience.related.forEach(item => article.append(node('p',
+        `${item.title} — ${item.label}. ${item.perspective}: ${item.alternative}`)));
+    }
+    body.append(article);
+  }
 }
 
 function catalogSelect(label, options) {
@@ -448,6 +465,7 @@ function phone(initialTab = 'Today') {
     const detail = node('section');
     const pages = {
       Feed: () => storyFeed(detail),
+      Archive: () => renderArchive(detail),
       Persona: () => personaPage(detail),
       Today: () => {
         chronicle(detail);

@@ -5,10 +5,10 @@ Updated 2026-12-08, after the first pushed recovery checkpoint. Read this with `
 | Field | Current fact |
 | --- | --- |
 | Phase | P0 Redis recovery locally verified; P1 naming/preview and P2 structured Fake Stories partially integrated |
-| Active branch | `checkpoint/plotfolk-development`; latest verified remote checkpoint `863c0f3f60f8f3b71dc593c5038718a54d2126eb` |
-| Latest verified remote | `origin/checkpoint/plotfolk-development` `863c0f3f60f8f3b71dc593c5038718a54d2126eb`; `origin/main` remains `3e183a2` |
-| Last successful fast tests | `npm test`: 42 passed, 0 failed, 0 skipped after Fake Life server integration |
-| Last build | `npm run build` passed after onboarding visual adjustment, before the subsequent Fake Life wiring |
+| Active branch | `checkpoint/plotfolk-development`; latest verified remote checkpoint `15ae2709b3c6334fe51e7ba4f93782e25560c7ec` |
+| Latest verified remote | `origin/checkpoint/plotfolk-development` `15ae2709b3c6334fe51e7ba4f93782e25560c7ec`; `origin/main` remains `3e183a2` |
+| Last successful fast tests | `npm test`: 44 passed, 0 failed, 0 skipped after Archive and Chronicle updates |
+| Last build | `npm run build` passed on checkpoint `15ae270`; Archive/Chronicle changes afterward need final rebuild |
 | Browser evidence | `.last-run.json` says passed for the prior eight-layout run; its bundle predated the final source edits and its command output was interrupted by shutdown, so final-code browser confirmation remains pending |
 | Installed Reddit version | CLI confirmed `plotfolk-life v0.0.3` on `plotfolk_life_dev`, with Devvit Admin Helper v0.0.6. User confirmed creation, 3D entry and refresh on desktop and physical phone. Do not replace or reset it until improved build passes preflight. |
 | Deployment safety | Current uncommitted integration is **not safe for deployment**; it has no final browser or native smoke result. |
@@ -26,6 +26,7 @@ The checkout had no staged changes or stashes. Git reflog ended at the fast-forw
 - Genuine two-account Realtime, independent saves, votes, same-account cross-device persistence, public judging access and complete physical mobile acceptance are still unverified.
 - `src/story-manifest.mjs` now authors exactly 40 definitions and 12 linked three-stage arcs with a validator. Only the two existing jacket and route stories have live engines; the other 38 definitions remain manifest-only, so the playable Living Story Engine target is incomplete.
 - `src/fake-life.mjs` is now connected to market persona presentation, Chronicle game-record checking and café reconciliation; public and private projections are separated. Node integration test passed, while browser/native checks are pending. Role loops, wider feed/Archive, communities, eight districts, security/privacy features and video remain incomplete.
+- `src/archive.mjs` now derives only completed outcomes from a player's own game state and labels related authored alternatives. Chronicle headlines are source-labelled and its new story count comes from the actual in-game feed. These changes passed 44 Node tests; full browser run underway on the preceding build.
 
 ## Next exact steps
 
