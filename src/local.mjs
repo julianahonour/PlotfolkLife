@@ -75,7 +75,10 @@ export async function createLocalHandler({ path = '.threadville-save.json', cloc
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === new URL(import.meta.url).pathname) {
-  const handle = await createLocalHandler({ built: process.env.PLOTFOLK_BROWSER_BUILD === '1' });
+  const handle = await createLocalHandler({
+    path: process.env.PLOTFOLK_LOCAL_SAVE,
+    built: process.env.PLOTFOLK_BROWSER_BUILD === '1',
+  });
   const server = createServer(async (request, response) => {
     try {
       const options = { method: request.method, headers: request.headers };

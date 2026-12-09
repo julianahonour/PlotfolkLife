@@ -589,8 +589,10 @@ function communityPage(body) {
     return;
   }
   if (data.player.inside === 'hall') for (const [topic, title] of Object.entries(CLUB_TOPICS)) {
-    if (!state.clubs.some(club => club.topic === topic)) body.append(button(`Start ${title}`, async () => {
-      if (await transact('club-create', { topic })) phone('Communities');
+    if (state.clubs.some(club => club.topic === topic)) continue;
+    const access = catalogSelect(`Membership for ${title}`, { open: 'Open membership', invite: 'Invitation only' });
+    body.append(access.wrap, button(`Start ${title}`, async () => {
+      if (await transact('club-create', { topic, access: access.select.value })) phone('Communities');
     }));
   }
   for (const club of state.clubs) {
@@ -601,6 +603,30 @@ function communityPage(body) {
       if (await transact('club-join', { clubId: club.id })) phone('Communities');
     }));
     if (club.myRole) {
+      section.append(node('p', `Your role: ${club.myRole}.`));
+      if (club.inviteCandidates?.length) {
+        const options = Object.fromEntries(club.inviteCandidates.map(person => [person.handle, person.name]));
+        const invite = catalogSelect(`Invite a neighbor to ${club.title}`, options);
+        section.append(invite.wrap, button('Send club invitation', async () => {
+          if (await transact('club-invite', { clubId: club.id, targetHandle: invite.select.value }, 'Club invitation sent.')) phone('Communities');
+        }));
+      }
+      for (const member of club.members.filter(item => item.handle !== state.myHandle)) {
+        section.append(node('p', `${member.name}, ${member.role}`));
+        if (club.myRole !== 'organizer') continue;
+        const role = catalogSelect(`Club role for ${member.name}`, { member: 'Member', steward: 'Steward' });
+        role.select.value = member.role;
+        section.append(role.wrap, button('Save club role', async () => {
+          if (await transact('club-role', { clubId: club.id, targetHandle: member.handle, role: role.select.value })) phone('Communities');
+        }), button(`Transfer leadership to ${member.name}`, () => {
+          open('Transfer club leadership', confirmation => {
+            confirmation.append(node('p', `${member.name} will become organizer of ${club.title}. You will become a steward.`),
+              button('Confirm transfer', async () => {
+                if (await transact('club-role', { clubId: club.id, targetHandle: member.handle, role: 'organizer' })) phone('Communities');
+              }), button('Cancel', () => phone('Communities')));
+          });
+        }));
+      }
       section.append(button('Contribute completed activity', async () => {
         if (await transact('club-contribute', { clubId: club.id })) phone('Communities');
       }));
@@ -631,6 +657,8 @@ function communityPage(body) {
   }
   for (const invite of state.clubInvites) body.append(button(`Join invited ${CLUB_TOPICS[invite.topic]}`, async () => {
     if (await transact('club-join', { clubId: invite.clubId })) phone('Communities');
+  }), button(`Decline invitation to ${CLUB_TOPICS[invite.topic]}`, async () => {
+    if (await transact('club-decline', { clubId: invite.clubId, invitationId: invite.id })) phone('Communities');
   }));
   for (const invite of state.visitInvites) {
     body.append(node('p', `${invite.host} invited you to visit their fictional home today.`));

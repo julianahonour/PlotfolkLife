@@ -6,7 +6,7 @@ import { presentPersona, checkPersonaClaim, reconcilePersona, publicPersona, pri
 import { experienceArchive } from './archive.mjs';
 import { storyOpportunities, startStory, inspectStoryEvidence, chooseStory, processStoryEffects, precedingStory, StoryEngineError } from './story-engine.mjs';
 import { ROLE_DEFINITIONS, roleChallenge, roleView, selectRole, performRoleActivity, RoleActivityError } from './role-activities.mjs';
-import { ensureCommunities, registerCommunityHandle, communityView, resolvePublicHandle, createClub, joinClub, leaveClub, contributeClubGoal, proposeImprovement, voteImprovement, setCommunityPrivacy, reportVirtualClub, requestFriendship, answerFriendship, blockCharacter, unblockCharacter, inviteHomeVisit, answerHomeVisit, inviteClub, setClubRole, clubReviewQueue, resolveVirtualReport, eraseCommunityPlayer, CommunityError } from './communities.mjs';
+import { ensureCommunities, registerCommunityHandle, communityView, resolvePublicHandle, createClub, joinClub, leaveClub, contributeClubGoal, proposeImprovement, voteImprovement, setCommunityPrivacy, reportVirtualClub, requestFriendship, answerFriendship, blockCharacter, unblockCharacter, inviteHomeVisit, answerHomeVisit, inviteClub, declineClubInvite, setClubRole, clubReviewQueue, resolveVirtualReport, eraseCommunityPlayer, CommunityError } from './communities.mjs';
 import { city, backgrounds, validFictionalName, validAppearance, cityPinXp, aspirations, recipes, dailyKey, dayIndex, target } from './map.mjs';
 
 const startingNeeds = { hunger: 85, energy: 85, hygiene: 85, happiness: 75, social: 60 };
@@ -279,6 +279,7 @@ export function apply(world, id, action, now) {
       case 'character-block':
       case 'character-unblock':
       case 'club-invite':
+      case 'club-decline':
       case 'club-role':
       case 'club-review':
       case 'club-resolve-report':
@@ -289,7 +290,7 @@ export function apply(world, id, action, now) {
           if (action.type === 'community-init') ensureCommunities(world);
           if (action.type === 'club-create') {
             at(player, 'hall');
-            createClub(world, id, { topic: action.topic, access: 'open', key: action.key }, now);
+            createClub(world, id, { topic: action.topic, access: action.access ?? 'open', key: action.key }, now);
           }
           if (action.type === 'club-join') joinClub(world, id, { clubId: action.clubId, key: action.key }, now);
           if (action.type === 'club-leave') leaveClub(world, id, { clubId: action.clubId, key: action.key });
@@ -303,6 +304,7 @@ export function apply(world, id, action, now) {
           if (action.type === 'character-block') blockCharacter(world, id, { targetId, key: action.key });
           if (action.type === 'character-unblock') unblockCharacter(world, id, { targetId, key: action.key });
           if (action.type === 'club-invite') inviteClub(world, id, { clubId: action.clubId, targetId, key: action.key }, now);
+          if (action.type === 'club-decline') declineClubInvite(world, id, { clubId: action.clubId, invitationId: action.invitationId, key: action.key }, now);
           if (action.type === 'club-role') setClubRole(world, id, { clubId: action.clubId, targetId, role: action.role, key: action.key });
           if (action.type === 'club-review') clubReviewQueue(world, id, action.clubId);
           if (action.type === 'club-resolve-report') resolveVirtualReport(world, id, { reportId: action.reportId, resolution: action.resolution, key: action.key });

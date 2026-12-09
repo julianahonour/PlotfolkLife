@@ -10,6 +10,7 @@ const MAX_MEMBERS = 12;
 const MAX_REQUESTS = 100;
 const MAX_REPORTS = 100;
 const MAX_ACTIONS = 512;
+const CLUB_INVITE_LIFETIME = 7 * 86_400_000;
 const day = now => new Date(now).toISOString().slice(0, 10);
 const previousDay = now => day(now - 86_400_000);
 const numberDay = value => Math.floor(Date.parse(value) / 86_400_000);
@@ -90,6 +91,10 @@ function canContact(world, state, a, b) {
   requirePlayer(world, b);
   requireThat(a !== b, 'Choose another character.');
   requireThat(!isBlocked(world, a, b), 'This character is unavailable for invitations.');
+}
+
+function pendingClubInvite(invite, now) {
+  return invite.status === 'pending' && now - invite.at < CLUB_INVITE_LIFETIME;
 }
 
 export function setCommunityPrivacy(world, actorId, { field, enabled, key }) {
@@ -185,7 +190,8 @@ export function joinClub(world, actorId, { clubId, key }, now) {
     const club = clubFor(state, clubId);
     requireThat(!membership(club, actorId), 'You already belong to this community.');
     requireThat(club.members.length < MAX_MEMBERS, 'This community is full.');
-    const invite = club.invites.find(item => item.to === actorId && item.status === 'pending');
+    const invite = settings(state, actorId).clubInvites && club.invites.find(item => item.to === actorId &&
+      pendingClubInvite(item, now) && membership(club, item.from) && !isBlocked(world, actorId, item.from));
     requireThat(club.access === 'open' || invite, 'An invitation is required.');
     if (invite) {
       canContact(world, state, actorId, invite.from);
@@ -216,7 +222,8 @@ export function setClubRole(world, actorId, { clubId, targetId, role, key }) {
     const club = clubFor(state, clubId);
     requireThat(requireMember(club, actorId).role === 'organizer', 'Only the virtual organizer may assign club roles.');
     const target = requireMember(club, targetId);
-    requireThat(actorId !== targetId && ['member', 'steward', 'organizer'].includes(role), 'Choose a valid role change.');
+    requireThat(actorId !== targetId && !isBlocked(world, actorId, targetId) &&
+      ['member', 'steward', 'organizer'].includes(role), 'Choose a valid role change.');
     if (role === 'organizer') club.members.find(member => member.id === actorId).role = 'steward';
     target.role = role;
     return { clubId, role, targetHandle: handle(state, targetId) };
@@ -230,13 +237,25 @@ export function inviteClub(world, actorId, { clubId, targetId, key }, now) {
     requireThat(['organizer', 'steward'].includes(requireMember(club, actorId).role),
       'Only club organizers and stewards may invite members.');
     canContact(world, state, actorId, targetId);
+    requireThat(settings(state, targetId).discoverable || connected(state, actorId, targetId), 'This character is not available to invite.');
     requireThat(settings(state, targetId).clubInvites, 'This character is not receiving club invitations.');
     requireThat(!membership(club, targetId), 'That character already belongs to this community.');
-    requireThat(!club.invites.some(invite => invite.to === targetId && invite.status === 'pending'),
+    club.invites = club.invites.filter(invite => pendingClubInvite(invite, now));
+    requireThat(!club.invites.some(invite => invite.to === targetId),
       'An invitation is already pending.');
     requireThat(club.invites.length < MAX_REQUESTS, 'The club invitation queue is full.');
     club.invites.push({ id: key, from: actorId, to: targetId, status: 'pending', at: now });
     return { clubId, invitationId: key, status: 'pending' };
+  });
+}
+
+export function declineClubInvite(world, actorId, { clubId, invitationId, key }, now) {
+  return actorAction(world, actorId, key, `club-decline:${clubId}:${invitationId}`, state => {
+    const club = clubFor(state, clubId);
+    const invite = club.invites.find(item => item.id === invitationId && item.to === actorId);
+    requireThat(invite && pendingClubInvite(invite, now), 'This club invitation is unavailable.');
+    invite.status = 'declined';
+    return { clubId, status: invite.status };
   });
 }
 
@@ -402,24 +421,31 @@ export function communityView(world, viewerId, now) {
   const ownSettings = { ...settings(state, viewerId) };
   const clubs = state.clubs.map(club => {
     const member = membership(club, viewerId);
+    const canManage = ['organizer', 'steward'].includes(member?.role);
     return {
       id: club.id, topic: club.topic, title: CLUB_TOPICS[club.topic], access: club.access,
       memberCount: club.members.length, reputation: club.reputation, myRole: member?.role ?? null,
       goal: clubDailyState(world, club.id, now),
-      reports: member && ['organizer', 'steward'].includes(member.role)
+      reports: canManage
         ? state.reports.filter(report => report.clubId === club.id && report.status === 'pending')
           .map(report => ({ id: report.id, reason: report.reason, at: report.at })) : [],
       members: member ? club.members.filter(item => item.id === viewerId ||
-        (settings(state, item.id).discoverable && !isBlocked(world, viewerId, item.id)))
+        ((settings(state, item.id).discoverable || connected(state, viewerId, item.id)) && !isBlocked(world, viewerId, item.id)))
         .map(item => ({ handle: handle(state, item.id), name: world.players[item.id]?.name ?? 'Fictional neighbor', role: item.role })) : [],
+      inviteCandidates: canManage ? Object.keys(world.players).filter(id => id !== viewerId &&
+        settings(state, id).clubInvites && (settings(state, id).discoverable || connected(state, viewerId, id)) &&
+        !isBlocked(world, viewerId, id) && !membership(club, id) &&
+        !club.invites.some(invite => invite.to === id && pendingClubInvite(invite, now)))
+        .slice(0, 24).map(id => ({ handle: handle(state, id), name: world.players[id].name })) : [],
     };
   });
   const friendInvites = state.friendRequests.filter(request => request.to === viewerId && request.status === 'pending' &&
     !isBlocked(world, viewerId, request.from)).map(request => ({
     id: request.id, from: world.players[request.from]?.name ?? 'Fictional neighbor',
   }));
-  const clubInvites = state.clubs.flatMap(club => club.invites.filter(invite => invite.to === viewerId && invite.status === 'pending' &&
-    !isBlocked(world, viewerId, invite.from)).map(invite => ({ id: invite.id, clubId: club.id, topic: club.topic })));
+  const clubInvites = ownSettings.clubInvites ? state.clubs.flatMap(club => club.invites.filter(invite =>
+    invite.to === viewerId && pendingClubInvite(invite, now) && membership(club, invite.from) &&
+    !isBlocked(world, viewerId, invite.from)).map(invite => ({ id: invite.id, clubId: club.id, topic: club.topic }))) : [];
   const friends = state.friends.filter(pair => pair.includes(viewerId)).map(pair => pair.find(id => id !== viewerId))
     .filter(id => world.players[id] && !isBlocked(world, viewerId, id)).map(id => ({
       handle: handle(state, id), name: world.players[id].name,

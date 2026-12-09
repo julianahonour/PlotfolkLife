@@ -39,12 +39,12 @@ Each item below has a separate acceptance target. Use **Not implemented**, **Par
 | Identity | Create, randomize and rename without changing save identity | Browser verified on v0.0.4 source, native pending |
 | Identity | Expanded curated name catalogue or moderated player-defined aliases | Browser verified on the development branch for 96 × 64 curated combinations and save/reload |
 | Identity | Skin, outfit, hair and live 3D preview | Browser verified on v0.0.4 source for starter options |
-| Identity | Faces, accessories, more hairstyles, wardrobe changes and unlocks | Partial, three faces, six hairstyles, seven outfits and four accessories are locally tested. Preview verified at five widths. Physical wardrobe browser check pending. |
+| Identity | Faces, accessories, more hairstyles, wardrobe changes and unlocks | Partial, three faces, six hairstyles, seven outfits and four accessories are locally tested. Preview verified at five widths. The physical wardrobe path passed at 1280px. |
 | Identity | Background advantages, disadvantages, personalities, aspirations and opportunities | Partial, resource and aspiration data exist, dedicated story hooks and effects pending |
 | Identity | Evolving or combined social roles | Partial, one active role can switch with skills retained |
 | Fake Life | Public persona and private finances, truthful and aspirational play | Locally tested through persona actions |
 | Fake Life | Rental agreement, deadlines and visible possessions | Partial, jacket renewal and apartment rent work |
-| Fake Life | Scheduled debt, loans, repayments, private obligation ledger | Locally tested through venue actions, due date, repayment, replay and private projection. Browser credit journey pending. |
+| Fake Life | Scheduled debt, loans, repayments, private obligation ledger | Locally tested through venue actions, due date, repayment, replay and private projection. Browser verified at 1280px through opening, full repayment and reload. |
 | Fake Life | Conflicting claims, fictional evidence, suspicion, confession, recovery | Partial, evidence checks and Nia reconciliation tested |
 | Fake Life | Fictional following and community or NPC reactions beyond Nia | Not implemented |
 | Fake Stories | Sixteen categories, composition, preview, safe anonymous attribution | Browser verified for selected Workshop publication and response |
@@ -73,7 +73,7 @@ Each item below has a separate acceptance target. Use **Not implemented**, **Par
 | NPCs | Trust, betrayal, rivalries, promises and reconciliation | Partial, Nia progression and selected story outcomes |
 | NPCs | NPC romance, consent, shared activities and relationship histories | Partial, one authored romance arc; persistent relationship loop pending |
 | Communities | Create, join, leave, roles, promotion, reports and consent | Locally tested server paths and partial client support |
-| Communities | Client invitations, role changes and review queue | Partial, some actions currently server-only |
+| Communities | Client invitations, role changes and review queue | Locally tested invite-only creation, opt-in invite, decline and organizer transfer. Client controls implemented; two-session browser verification pending. |
 | Communities | Cooperative investigations/gaming, elections, social events and shared projects | Partial, evidenced contribution goals and improvement ballots |
 | Multiplayer | Realtime presence, interpolation, budgets and zone cleanup | Locally tested; two authenticated Reddit accounts and latency pending |
 | Multiplayer | Independent saves, friendships, home consent and blocking | Locally tested consent and data projection; physical client visiting and native isolation pending |
