@@ -107,6 +107,10 @@ export function buildScene(player) {
       add(3.7, 1.24, -3, .65, .05, .54, '#6b8385');
       block(3.7, -3, 2.6, 1.2);
       labels.push(sign(3.7, -3, 'Wash station', 1.85));
+      add(-5.98, .85, 2.25, .5, 1.7, 1.2, '#775c47');
+      add(-5.69, 1.12, 2.25, .1, 1.04, .73, '#8bb8b6');
+      block(-5.98, 2.25, .5, 1.2);
+      labels.push(sign(-5.65, 2.25, 'Wardrobe mirror', 1.95));
       if (player.chair) {
         add(3.5, .45, .3, 1.28, .9, 1.14, '#b95e43');
         add(3.5, 1, -.16, 1.28, 1.1, .32, '#b95e43');
@@ -161,10 +165,9 @@ export function buildScene(player) {
 export function avatar(player) {
   const skin = player.skin;
   const outfit = player.showpiece ? '#e6b642' : player.outfit;
-  return [
+  const parts = [
     ['torso', box(0, .98, 0, .63, .61, .37, outfit)],
     ['head', box(0, 1.52, 0, .55, .49, .49, skin, 'crown')],
-    ['hair', box(0, 1.74, -.025, .57, .12 + .075 * player.hair, .51, '#3d3029', 'crown')],
     ['eyes', box(-.105, 1.56, .226, .055, .05, .046, '#362e28')],
     ['eyes', box(.105, 1.56, .226, .055, .05, .046, '#362e28')],
     ['leftArm', box(-.42, 1.04, 0, .2, .53, .22, outfit)],
@@ -174,4 +177,24 @@ export function avatar(player) {
     ['leftLeg', box(-.17, .16, .07, .25, .14, .4, '#f1dbb0')],
     ['rightLeg', box(.17, .16, .07, .25, .14, .4, '#f1dbb0')],
   ];
+  const hair = (x, y, z, w, h, d) => ['hair', box(x, y, z, w, h, d, '#3d3029', 'crown')];
+  if (player.hair === 3) parts.push(hair(-.1, 1.75, .04, .51, .17, .49), hair(.19, 1.68, -.05, .24, .26, .46));
+  else if (player.hair === 4) parts.push(hair(-.21, 1.78, -.08, .26, .31, .29), hair(.21, 1.78, -.08, .26, .31, .29), hair(0, 1.73, -.025, .49, .13, .46));
+  else if (player.hair !== 5) parts.push(hair(0, 1.74, -.025, .57, .12 + .075 * (player.hair ?? 0), .51));
+  const detail = (x, y, z, w, h, d, color) => parts.push(['detail', box(x, y, z, w, h, d, color)]);
+  if (player.face === 1) detail(0, 1.435, .273, .115, .028, .023, '#71473f');
+  if (player.face === 2) for (const x of [-.16, -.12, .12, .16]) detail(x, 1.48, .258, .024, .023, .024, '#965f46');
+  if (player.accessory === 1) {
+    for (const x of [-.105, .105]) {
+      for (const dy of [-.055, .055]) detail(x, 1.56 + dy, .258, .151, .019, .032, '#41373d');
+      for (const dx of [-.065, .065]) detail(x + dx, 1.56, .258, .02, .108, .032, '#41373d');
+    }
+    detail(0, 1.56, .258, .07, .02, .032, '#41373d');
+  }
+  if (player.accessory === 2) detail(0, 1.315, .176, .38, .11, .11, '#b24c42');
+  if (player.accessory === 3) {
+    detail(-.20, 1.15, .197, .092, .092, .033, '#efd178');
+    detail(-.20, 1.15, .216, .042, .042, .015, '#734d43');
+  }
+  return parts;
 }

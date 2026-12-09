@@ -131,7 +131,7 @@ export function createRenderer(canvas, sceneData, player) {
         if (distance > quality.far) continue;
         visible.add(other.id);
         const appearance = other.appearance;
-        const style = [appearance.skin, appearance.hair, appearance.outfit, appearance.showpiece].join('/');
+        const style = [appearance.skin, appearance.hair, appearance.outfit, appearance.face, appearance.accessory, appearance.showpiece].join('/');
         let model = remote.get(other.id);
         if (!model || model.style !== style) {
           if (model) scene.remove(model.group, model.shadow);

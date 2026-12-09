@@ -167,7 +167,7 @@ export function createNativeRenderer(canvas, scene, player) {
       const visible = new Set();
       for (const other of players) {
         visible.add(other.id);
-        const style = [other.appearance.skin, other.appearance.hair, other.appearance.outfit, other.appearance.showpiece].join('/');
+        const style = [other.appearance.skin, other.appearance.hair, other.appearance.outfit, other.appearance.face, other.appearance.accessory, other.appearance.showpiece].join('/');
         let model = neighbors.get(other.id);
         if (!model || model.style !== style) {
           if (model) gl.deleteBuffer(model.handle);

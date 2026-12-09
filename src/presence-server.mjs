@@ -56,6 +56,8 @@ export function updatePresence(state, player, userId, message, now, newId) {
     skin: player.skin,
     hair: player.hair,
     outfit: player.outfit,
+    ...(player.face === undefined ? {} : { face: player.face }),
+    ...(player.accessory === undefined ? {} : { accessory: player.accessory }),
     showpiece: Boolean(player.showpiece),
   };
   if (!isPublicAppearance(appearance)) return { status: 403 };

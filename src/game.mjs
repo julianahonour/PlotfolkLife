@@ -6,7 +6,7 @@ import { experienceArchive } from './archive.mjs';
 import { storyOpportunities, startStory, inspectStoryEvidence, chooseStory, processStoryEffects, precedingStory, StoryEngineError } from './story-engine.mjs';
 import { ROLE_DEFINITIONS, roleChallenge, roleView, selectRole, performRoleActivity, RoleActivityError } from './role-activities.mjs';
 import { ensureCommunities, registerCommunityHandle, communityView, resolvePublicHandle, createClub, joinClub, leaveClub, contributeClubGoal, proposeImprovement, voteImprovement, setCommunityPrivacy, reportVirtualClub, requestFriendship, answerFriendship, blockCharacter, unblockCharacter, inviteHomeVisit, answerHomeVisit, inviteClub, setClubRole, clubReviewQueue, resolveVirtualReport, eraseCommunityPlayer, CommunityError } from './communities.mjs';
-import { city, backgrounds, validFictionalName, skins, outfits, aspirations, recipes, dailyKey, dayIndex, target } from './map.mjs';
+import { city, backgrounds, validFictionalName, validAppearance, cityPinXp, aspirations, recipes, dailyKey, dayIndex, target } from './map.mjs';
 
 const startingNeeds = { hunger: 85, energy: 85, hygiene: 85, happiness: 75, social: 60 };
 const changed = (value, amount) => Math.max(0, Math.min(100, value + amount));
@@ -144,12 +144,11 @@ export function apply(world, id, action, now) {
   if (action.type === 'create') {
     requireThat(!player, 'Your character already exists.');
     requireThat(validFictionalName(action.name) && backgrounds.includes(action.background) &&
-      aspirations.includes(action.aspiration) && skins.includes(action.skin) &&
-      outfits.includes(action.outfit) && [0, 1, 2].includes(action.hair), 'Choose valid character options.');
+      aspirations.includes(action.aspiration) && validAppearance(action) && (action.accessory ?? 0) < 3, 'Choose valid character options.');
     const bonus = backgrounds.indexOf(action.background);
     player = world.players[id] = {
       version: 1, name: action.name, background: action.background, aspiration: action.aspiration,
-      skin: action.skin, outfit: action.outfit, hair: action.hair, cash: 32 + (bonus % 3) * 4,
+      skin: action.skin, outfit: action.outfit, hair: action.hair, face: action.face ?? 0, accessory: action.accessory ?? 0, cash: 32 + (bonus % 3) * 4,
       savings: 0, clout: bonus % 4, credibility: 55 - (bonus % 3) * 4, trust: 10, xp: 0,
       needs: { ...startingNeeds }, day: state.day, updatedAt: now, inside: null,
       completed: [], requests: [], job: null, skills: { cafe: 0, delivery: 0, sorting: 0 },
@@ -162,6 +161,13 @@ export function apply(world, id, action, now) {
     const recent = player.requests.filter(request => now - request.at < 1000);
     requireThat(recent.length < 8, 'Give the city a moment and try again.');
     switch (action.type) {
+      case 'wardrobe':
+        at(player, 'home');
+        requireThat(validAppearance(action), 'Choose valid wardrobe options.');
+        requireThat((action.accessory ?? 0) !== 3 || player.xp >= cityPinXp, 'Earn 30 experience to wear the city pin.');
+        Object.assign(player, { skin: action.skin, outfit: action.outfit, hair: action.hair,
+          face: action.face ?? 0, accessory: action.accessory ?? 0 });
+        break;
       case 'rename':
         requireThat(validFictionalName(action.name), 'Choose a name from the fictional name catalogue.');
         requireThat(player.name !== action.name, 'That is already your name.');

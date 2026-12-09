@@ -1,4 +1,5 @@
-import { city, backgrounds, names, surnames, fictionalName, skins, outfits, aspirations, recipes, dayIndex } from './map.mjs';
+import { city, backgrounds, names, surnames, fictionalName, skins, outfits, outfitLabels, hairstyles,
+  faceStyles, accessories, cityPinXp, aspirations, recipes, dayIndex } from './map.mjs';
 import { routeStoryActions, routeStoryHint } from './stories.mjs';
 import { buildScene } from './scene.mjs';
 import { createNativeRenderer } from './native.mjs';
@@ -106,6 +107,7 @@ function context() {
   }
   if (Math.hypot(motion.x, motion.z - 5.6) < 1.6) return { id: 'exit', name: 'Street' };
   if (current === 'home') {
+    if (Math.hypot(motion.x + 5.35, motion.z - 2.25) < 1.65) return { id: 'wardrobe', name: 'Wardrobe mirror' };
     if (Math.hypot(motion.x + 3.6, motion.z + 2) < 2.45) return { id: 'bed', name: 'Bed' };
     if (Math.hypot(motion.x - 3.7, motion.z + 2) < 1.9) return { id: 'wash', name: 'Wash station' };
     if (data.player.chair && Math.hypot(motion.x - 3.5, motion.z - .3) < 1.45) return { id: 'chair', name: 'Reading chair' };
@@ -140,7 +142,7 @@ async function transact(type, details = {}, success = '') {
         Object.assign(motion, { x: outsideEntrance.x, z: outsideEntrance.z + 3.7, orbit: 0 });
       }
     }
-    if (!before || ['buy', 'rent', 'story', 'enter', 'leave', 'role-activity', 'club-contribute'].includes(type)) refreshScene();
+    if (!before || ['buy', 'rent', 'story', 'enter', 'leave', 'role-activity', 'club-contribute', 'wardrobe'].includes(type)) refreshScene();
     updateHud();
     refreshPresence();
     if (before?.job && !data.player.job && type === 'work') success = 'Shift complete. Your wages are in your wallet.';
@@ -225,6 +227,7 @@ async function refreshScene(forceCompatibility = false) {
 }
 
 function showVenue(id) {
+  if (id === 'wardrobe') { openWardrobe(); return; }
   venue = id;
   const player = data.player;
   const today = data.city;
@@ -792,34 +795,91 @@ function phone(initialTab = 'Today') {
   });
 }
 
+function characterSelect(form, label, key, options, selected = 0) {
+  const wrap = node('label', label);
+  const control = node('select');
+  control.name = key;
+  options.forEach((value, index) => {
+    const item = node('option', value);
+    item.value = index;
+    control.append(item);
+  });
+  control.value = selected;
+  wrap.append(control);
+  form.append(wrap);
+}
+
+function appearanceControls(form, current = {}) {
+  const fields = [
+    ['Skin tone', 'skin', skins.map((_, index) => 'Tone ' + (index + 1)), skins.indexOf(current.skin)],
+    ['Outfit', 'outfit', outfitLabels, outfits.indexOf(current.outfit)],
+    ['Hair', 'hair', hairstyles, current.hair],
+    ['Face', 'face', faceStyles, current.face],
+    ['Accessory', 'accessory', accessories.slice(0, current.xp >= cityPinXp ? 4 : 3), current.accessory],
+  ];
+  for (const [label, key, options, selected] of fields) {
+    characterSelect(form, label, key, options, selected >= 0 && selected < options.length ? selected : 0);
+  }
+  return () => ({
+    skin: skins[Number(form.elements.skin.value)],
+    outfit: outfits[Number(form.elements.outfit.value)],
+    hair: Number(form.elements.hair.value),
+    face: Number(form.elements.face.value),
+    accessory: Number(form.elements.accessory.value),
+    showpiece: Boolean(current.showpiece),
+  });
+}
+
+function previewCharacter(container, form, appearance) {
+  const frame = node('div');
+  frame.className = 'avatar-stage';
+  const preview = node('canvas');
+  preview.className = 'avatar-preview';
+  preview.setAttribute('role', 'img');
+  preview.setAttribute('aria-label', 'Live 3D preview of your fictional character');
+  let renderer;
+  const rotate = button('Turn character', () => renderer?.turn());
+  rotate.disabled = true;
+  frame.append(preview, rotate);
+  container.append(frame);
+  const change = () => renderer?.update(appearance());
+  form.addEventListener('change', change);
+  const loadPreview = !local || import.meta.env?.DEV || import.meta.env?.PROD;
+  const showFallback = () => frame.replaceChildren(node('p', '3D preview is unavailable on this device. Your choices will still save.'));
+  (loadPreview ? import('./avatar-preview.mjs') : Promise.reject(new Error('Unbundled preview'))).then(({ createAvatarPreview }) => {
+    if (!frame.isConnected) return;
+    renderer = createAvatarPreview(preview, appearance());
+    rotate.disabled = false;
+  }).catch(showFallback);
+  return () => { form.removeEventListener('change', change); renderer?.dispose(); };
+}
+
+let disposeWardrobe;
+function openWardrobe() {
+  venue = null;
+  open('Wardrobe mirror', body => {
+    const form = node('form');
+    form.className = 'wardrobe-form';
+    const appearance = appearanceControls(form, data.player);
+    disposeWardrobe = previewCharacter(body, form, appearance);
+    if (data.player.xp < cityPinXp) body.append(node('p', 'The city pin unlocks at 30 experience.'));
+    if (data.player.showpiece) body.append(node('p', 'The rented jacket covers your selected outfit until it is returned.'));
+    const submit = node('button', 'Save outfit');
+    form.append(submit);
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      if (await transact('wardrobe', appearance(), 'Your new look is saved.')) close();
+    });
+    body.append(form);
+  });
+}
+
 function onboarding() {
   const start = $('#start');
   start.replaceChildren(node('h1', 'Make yourself at home'), node('p', 'Choose who you’ll be in ' + brand.name + '.'));
   if (presence) start.append(node('p', 'Other players in public places can see your fictional avatar. You can turn this off in Phone → Settings.'));
   const form = node('form');
-  const preview = node('canvas');
-  preview.className = 'avatar-preview';
-  preview.setAttribute('role', 'img');
-  preview.setAttribute('aria-label', 'Live 3D preview of your fictional character');
-  start.append(preview);
-  let previewRenderer;
-  const previewAppearance = () => ({
-    skin: skins[Number(form.elements.skin.value)],
-    outfit: outfits[Number(form.elements.outfit.value)],
-    hair: Number(form.elements.hair.value),
-  });
-  function select(label, key, options) {
-    const wrap = node('label', label);
-    const control = node('select');
-    control.name = key;
-    options.forEach((value, index) => {
-      const item = node('option', value);
-      item.value = index;
-      control.append(item);
-    });
-    wrap.append(control);
-    form.append(wrap);
-  }
+  const select = (label, key, options) => characterSelect(form, label, key, options);
   select('Nickname', 'nickname', names);
   select('Surname', 'surname', surnames.map(name => name || 'No surname'));
   form.append(button('Randomize fictional name', () => {
@@ -827,17 +887,9 @@ function onboarding() {
     form.elements.surname.value = Math.floor(Math.random() * surnames.length);
   }));
   select('Background', 'background', backgrounds);
-  select('Skin tone', 'skin', skins.map((_, index) => 'Tone ' + (index + 1)));
-  select('Outfit', 'outfit', ['Juniper', 'Clay', 'Iris', 'Ochre']);
-  select('Hair', 'hair', ['Crop', 'Quiff', 'Cloud']);
+  const appearance = appearanceControls(form);
   select('Aspiration', 'aspiration', aspirations);
-  const loadPreview = !local || import.meta.env?.DEV || import.meta.env?.PROD;
-  (loadPreview ? import('./avatar-preview.mjs') : Promise.reject(new Error('Unbundled preview'))).then(({ createAvatarPreview }) => {
-    if (!preview.isConnected) return;
-    try { previewRenderer = createAvatarPreview(preview, previewAppearance()); }
-    catch { preview.replaceWith(node('p', '3D preview is unavailable on this device. Your choices will still save.')); }
-  }).catch(() => preview.replaceWith(node('p', 'Preview is unavailable. Your choices will still save.')));
-  form.addEventListener('change', () => previewRenderer?.update(previewAppearance()));
+  const disposePreview = previewCharacter(start, form, appearance);
   const submit = node('button', 'Move in');
   form.append(submit);
   form.addEventListener('submit', async event => {
@@ -848,10 +900,9 @@ function onboarding() {
     delete fields.surname;
     fields.background = backgrounds[fields.background];
     fields.aspiration = aspirations[fields.aspiration];
-    fields.skin = skins[fields.skin];
-    fields.outfit = outfits[fields.outfit];
+    Object.assign(fields, appearance());
     submit.disabled = true;
-    if (await transact('create', fields)) { previewRenderer?.dispose(); begin(); }
+    if (await transact('create', fields)) { disposePreview(); begin(); }
     else submit.disabled = false;
   });
   start.append(form);
@@ -885,7 +936,11 @@ const controls = createControls({
 $('#phone').addEventListener('click', () => phone());
 $('#inventory').addEventListener('click', () => phone('Inventory'));
 $('#close').addEventListener('click', close);
-dialog.addEventListener('close', () => venue = null);
+dialog.addEventListener('close', () => {
+  venue = null;
+  disposeWardrobe?.();
+  disposeWardrobe = null;
+});
 $('#interact').addEventListener('click', interact);
 board.addEventListener('click', event => {
   if (!data?.player || data.player.inside || dialog.open) return;

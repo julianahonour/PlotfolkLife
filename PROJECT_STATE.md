@@ -1,5 +1,7 @@
 # Project state
 
+Identity expansion adds 6,144 curated names while preserving all 1,536 originals. The 3D preview and apartment wardrobe share six hairstyles, seven outfits, three faces and four accessories. The City Pin unlocks at 30 in-game XP. Existing saves without the new optional fields still load. 66 Node tests passed. Next verify the five required preview widths, the real wardrobe route and reduced motion. No changes to the judging installation.
+
 Post-hackathon work is isolated on `development/post-hackathon`, based on release record `93c4bc3074278d48361d48af8a733ab0d15ee3a3`. The user reported completing the Devpost entry manually. The submission window closed at 02:00 UTC on December 9, 2026 and v0.0.4 was built at 09:22 UTC and installed afterward. Preserve the submitted entry and judging installation. No submission, deployment or access change is authorized for this branch.
 
 This checkpoint verifies 136 runtime paths across all 38 recovered stories and both endings of each legacy arc in Node. Linked story offers now appear the next UTC day at the destination if prerequisites are satisfied. Shared outcomes are deduplicated and recorded in their scheduled Chronicle issue. The client labels linked offers and reports shared developments at the Chronicle. Next: expand curated identities, then complete browser checks of the new story and identity flows.

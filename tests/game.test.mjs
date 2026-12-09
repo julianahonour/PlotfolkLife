@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { randomUUID } from 'node:crypto';
 import { apply, cityState, createWorld, erase, rollCity, snapshot } from '../src/game.mjs';
-import { backgrounds, skins, outfits, aspirations, dailyKey, dayIndex, recipes, names, surnames, fictionalName } from '../src/map.mjs';
+import { backgrounds, skins, outfits, aspirations, dailyKey, dayIndex, recipes, names, surnames, fictionalName, validFictionalName } from '../src/map.mjs';
 import { decodeWorld } from '../src/persistence.mjs';
 import { STORY_PARTS } from '../src/fake-stories.mjs';
 
@@ -17,6 +17,33 @@ function play() {
   const leave = id => act(id, 'leave');
   return { world, act, create, enter, leave, time: () => now, advance: offset => now += offset };
 }
+
+test('expanded curated identities remain bounded and a wardrobe change preserves an old save', () => {
+  const game = play();
+  game.create('ari');
+  const saved = game.world.players.ari;
+  delete saved.face;
+  delete saved.accessory;
+  const valid = { skin: skins[0], outfit: outfits.at(-1), hair: 4, face: 2, accessory: 1 };
+  assert.throws(() => game.act('ari', 'wardrobe', valid), /Visit/);
+  game.enter('ari', 'home');
+  assert.throws(() => game.act('ari', 'wardrobe', { ...valid, face: null }), /valid wardrobe/);
+  assert.throws(() => game.act('ari', 'wardrobe', { ...valid, accessory: 3 }), /Earn 30/);
+  const newName = fictionalName(names.at(-1), surnames.at(-1));
+  assert.equal(new Set(names).size * new Set(surnames).size, 6144);
+  assert.equal(validFictionalName(newName), true);
+  assert.equal(validFictionalName('Ari '), false);
+  game.act('ari', 'rename', { name: newName });
+  game.act('ari', 'wardrobe', valid);
+  const restored = decodeWorld(JSON.stringify(game.world)).players.ari;
+  assert.equal(restored.name, newName);
+  assert.equal(restored.cash, 32);
+  assert.equal(restored.hair, 4);
+  assert.equal(restored.face, 2);
+  assert.equal(restored.accessory, 1);
+  saved.xp = 30;
+  assert.equal(game.act('ari', 'wardrobe', { ...valid, accessory: 3 }).player.accessory, 3);
+});
 
 test('sign-in and version checks protect saves', () => {
   const game = play();
