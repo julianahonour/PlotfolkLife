@@ -34,14 +34,14 @@ export function createCompatibilityRenderer(canvas, scene, player) {
         rectangular(left, top, w * scale, depth + h * scale, color);
         rectangular(left, top + depth, w * scale, h * scale, '#0002');
       }
-      const players = state.players ?? [];
-      for (const other of players) {
+      const actors = [...(state.players ?? []), ...(state.npcs ?? [])];
+      for (const other of actors) {
         const [x, y] = project(other.x, 1.24, other.z);
         rectangular(x - scale * .27, y, scale * .54, scale * 1.2, other.appearance.outfit);
         rectangular(x - scale * .22, y - scale * .38, scale * .44, scale * .4, other.appearance.skin);
       }
-      const labels = scene.labels.concat(players.map(other => ({
-        x: other.x, z: other.z, y: 2, label: other.appearance.name + ' (player)', remote: true,
+      const labels = scene.labels.concat(actors.map(other => ({
+        x: other.x, z: other.z, y: 2, label: other.appearance.name + (other.npcId ? ' (NPC)' : ' (player)'), remote: !other.npcId,
       })));
       return labels.map(label => {
         const [x, y] = project(label.x, label.y, label.z);

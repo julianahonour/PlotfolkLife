@@ -124,9 +124,9 @@ export function createRenderer(canvas, sceneData, player) {
       const stride = state.reducedMotion ? 0 : Math.sin(elapsed * 11) * .55;
       animate(character, state, state.moving ? stride : 0);
       const labels = [...sceneData.labels];
-      const players = state.players ?? [];
+      const actors = [...(state.players ?? []), ...(state.npcs ?? [])];
       const visible = new Set();
-      for (const other of players) {
+      for (const other of actors) {
         const distance = Math.hypot(other.x - state.x, other.z - state.z);
         if (distance > quality.far) continue;
         visible.add(other.id);
@@ -139,7 +139,7 @@ export function createRenderer(canvas, sceneData, player) {
           remote.set(other.id, model);
         }
         animate(model, other, other.moving && distance < quality.animationDistance ? stride : 0);
-        labels.push({ x: other.x, z: other.z, y: 2, label: appearance.name + ' (player)', remote: true });
+        labels.push({ x: other.x, z: other.z, y: 2, label: appearance.name + (other.npcId ? ' (NPC)' : ' (player)'), remote: !other.npcId });
       }
       for (const [id, model] of remote) {
         if (visible.has(id)) continue;

@@ -1,3 +1,4 @@
+import { rememberNeighborStory } from './neighbors.mjs';
 import { STORY_DEFINITIONS } from './story-manifest.mjs';
 
 // Runtime for authored, manifest-only stories. Existing jacket and route arcs
@@ -189,6 +190,7 @@ export function chooseStory(player, world, { storyId, choiceId, key }, now) {
     const history = { storyId, title: definition.title, theme: definition.theme, endingId: outcome.id,
       outcome: outcome.text, day: dayKey(now), startedDay: active.startedDay, at: now,
       evidence: [...active.evidence], choices: [...active.choices, { stage: stage.id, choiceId }] };
+    rememberNeighborStory(player, definition, outcome, now);
     state.history.unshift(history);
     state.history.length = Math.min(state.history.length, MAX_HISTORY);
     delete state.active[storyId];

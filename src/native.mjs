@@ -163,9 +163,9 @@ export function createNativeRenderer(canvas, scene, player) {
         const offset = stride * (index % 2 === 0 ? 1 : -1);
         draw(limb, [state.x + Math.sin(state.angle) * offset, 0, state.z + Math.cos(state.angle) * offset], state.angle);
       });
-      const players = state.players ?? [];
+      const actors = [...(state.players ?? []), ...(state.npcs ?? [])];
       const visible = new Set();
-      for (const other of players) {
+      for (const other of actors) {
         visible.add(other.id);
         const style = [other.appearance.skin, other.appearance.hair, other.appearance.outfit, other.appearance.face, other.appearance.accessory, other.appearance.showpiece].join('/');
         let model = neighbors.get(other.id);
@@ -181,8 +181,8 @@ export function createNativeRenderer(canvas, scene, player) {
         gl.deleteBuffer(model.handle);
         neighbors.delete(id);
       }
-      const labels = scene.labels.concat(players.map(other => ({
-        x: other.x, z: other.z, y: 2, label: other.appearance.name + ' (player)', remote: true,
+      const labels = scene.labels.concat(actors.map(other => ({
+        x: other.x, z: other.z, y: 2, label: other.appearance.name + (other.npcId ? ' (NPC)' : ' (player)'), remote: !other.npcId,
       })));
       return labels.map(label => {
         const rel = subtract([label.x, label.y, label.z], eye);

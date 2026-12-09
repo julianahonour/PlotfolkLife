@@ -122,11 +122,6 @@ export function buildScene(player) {
       add(0, 1.095, -2.3, 5.15, .14, 1.29, '#f7e1b3');
       block(0, -2.3, 5, 1.1);
       labels.push(sign(0, -1.65, site.object, 1.6));
-      if (site.id === 'cafe') {
-        add(-1.5, .57, -3.4, .48, 1.14, .36, '#405a8b');
-        add(-1.5, 1.34, -3.4, .49, .47, .42, '#995b43', 'crown');
-        labels.push(sign(-1.5, -3.4, 'Nia', 1.93));
-      }
       if (site.id === 'market' || site.id === 'depot') {
         ['#dc8a54', '#7e9a70', '#7393ab'].forEach((color, index) => add((index - 1) * 1.06, 1.36, -2.34, .63, .4, .57, color));
       }

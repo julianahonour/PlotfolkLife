@@ -14,6 +14,7 @@ import { STORY_DEFINITIONS } from './story-manifest.mjs';
 import { ROLE_DEFINITIONS } from './role-activities.mjs';
 import { CLUB_TOPICS, IMPROVEMENTS, REPORT_REASONS } from './community-catalog.mjs';
 import { LOAN_TERMS, LOAN_DAYS, LOAN_COOLDOWN_DAYS } from './loans.mjs';
+import { neighborhoodAt } from './neighbors.mjs';
 
 applyBrand(document);
 
@@ -118,6 +119,8 @@ function context() {
   if (Math.abs(motion.x) < 2.8 && motion.z > -2 && motion.z < .65) {
     return { id: current, name: city.find(site => site.id === current).object };
   }
+  const nearby = motion.npcs?.find(npc => Math.hypot(motion.x - npc.x, motion.z - npc.z) < 1.6);
+  if (nearby) return { id: nearby.id, name: nearby.appearance.name, npcId: nearby.npcId };
   return null;
 }
 
@@ -356,6 +359,31 @@ function showVenue(id) {
     }
     if (!body.children.length) paragraph('The counter has closed for today. Try the other workplaces.');
   });
+}
+
+function neighborConversation(id) {
+  const neighbor = data.neighbors?.find(item => item.id === id);
+  if (!neighbor) return;
+  venue = null;
+  open(`Talk with ${neighbor.name}`, body => {
+    body.append(node('p', `${neighbor.occupation}. ${neighbor.personality}.`), node('p', neighbor.greeting));
+    if (!neighbor.choices.length) body.append(node('p', 'You’ve already talked today. Come back on the next UTC day.'));
+    for (const choice of neighbor.choices) body.append(button(choice.label, async () => {
+      if (await transact('npc-talk', { npcId: id, choice: choice.id })) neighborConversation(id);
+    }));
+    if (neighbor.memories.length) body.append(node('p', neighbor.memories[0].label));
+  });
+}
+
+function neighborNotebook(body) {
+  body.append(node('p', 'Your private notes about fictional neighbors and where to find them.'));
+  for (const neighbor of data.neighbors ?? []) {
+    const location = city.find(site => site.id === neighbor.venue)?.name;
+    body.append(node('h3', neighbor.name), node('p', `${neighbor.occupation} at ${location}. ${neighbor.goal}`));
+    if (!neighbor.memories.length) continue;
+    body.append(node('p', `${neighbor.friendship ? 'Friend. ' : ''}Trust ${neighbor.trust}. Rapport ${neighbor.rapport}.`));
+    for (const memory of neighbor.memories.slice(0, 3)) body.append(node('p', `${memory.day}: ${memory.label}`));
+  }
 }
 
 function chronicle(body) {
@@ -702,6 +730,7 @@ function interact() {
   if (!candidate || dialog.open) return;
   if (candidate.id === 'exit') transact('leave');
   else if (!data.player.inside) transact('enter', { site: candidate.id });
+  else if (candidate.npcId) neighborConversation(candidate.npcId);
   else showVenue(candidate.id);
 }
 
@@ -716,6 +745,7 @@ function phone(initialTab = 'Today') {
       Stories: () => storyPage(detail),
       Roles: () => rolePage(detail),
       Communities: () => communityPage(detail),
+      Neighbors: () => neighborNotebook(detail),
       Feed: () => storyFeed(detail),
       Archive: () => renderArchive(detail),
       Persona: () => personaPage(detail),
@@ -1032,6 +1062,7 @@ function frame(now) {
     motion.quality = quality.preset;
     motion.players = presence?.sample() ?? [];
     const player = data.player;
+    motion.npcs = neighborhoodAt(player.inside, Date.now(), motion.reducedMotion);
     const inside = Boolean(player.inside);
     motion.moving = false;
     let remaining = elapsed;
@@ -1072,7 +1103,8 @@ function frame(now) {
     const prompt = $('#interact');
     prompt.hidden = !closest;
     if (closest) {
-      const text = (closest.id === 'exit' ? 'Exit to ' : player.inside ? 'Use ' : 'Enter ') + closest.name + (touchControls.matches ? '' : ' [E]');
+      const action = closest.id === 'exit' ? 'Exit to ' : closest.npcId ? 'Talk with ' : player.inside ? 'Use ' : 'Enter ';
+      const text = action + closest.name + (touchControls.matches ? '' : ' [E]');
       if (prompt.textContent !== text) prompt.textContent = text;
     }
   }

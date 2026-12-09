@@ -42,3 +42,7 @@ PLOTFOLK_BROWSER_BUILD=1 npm run test:browser -- --workers=1 --timeout=60000
 The built client lazy-loads Three.js and offers a gameplay-preserving Canvas compatibility renderer when WebGL fails. The server uses Hono, Devvit Redis watched transactions, Scheduler and Realtime. Redis retains the original `switchyard:world` and `switchyard:presence:v1` keys. There are no external data services or real-money systems.
 
 See [project state](PROJECT_STATE.md), [test evidence](docs/TEST_EVIDENCE.md) and the [native testing checklist](docs/CROSS_PLATFORM_TEST.md) for release results and checks that require Reddit accounts or devices. Chromium gameplay captures show the [Meme Arcade](docs/evidence/arcade-interior.png), [390px mobile layout](docs/evidence/release-mobile-390-city.png) and [768px tablet layout](docs/evidence/release-tablet-768-city.png).
+
+## Post-hackathon development
+
+The separate `development/post-hackathon` branch builds on the native v0.0.4 release. Its local preview includes expanded fictional names, a wardrobe mirror, private Civic Hall credit, invitation-only virtual clubs, scheduled fictional neighbors and next-day story follow-ups. See the [feature matrix](docs/FEATURE_MATRIX.md) for evidence and remaining acceptance. The follow-up build has its own test history, separate from the installed release.

@@ -1,3 +1,4 @@
+import { neighborViews, talkToNeighbor, NeighborError } from './neighbors.mjs';
 import { applyRouteStory, openRouteStory } from './stories.mjs';
 import { advanceLoan, openLoan, repayLoan, LoanError } from './loans.mjs';
 import { progressionView, recordProgress } from './progression.mjs';
@@ -63,11 +64,13 @@ export function snapshot(world, id, now) {
       ...(event === 'follow-up' ? { follows: precedingStory(view, story, now).title } : {}) });
   }
   const storyOffers = [...offers.values()].slice(0, 8);
+  const neighbors = neighborViews(view, now);
+  delete view.neighbors;
   const roles = roleView(view, world, now);
   const roleTask = roles.active ? roleChallenge(roles.active, now) : null;
   const communitiesInitialized = Boolean(world.communities);
   return { city: cityState(world, now), player: view, signedIn: true, stories, personas,
-    privateReality: privateReality(view), archive: experienceArchive(view), storyOffers, roles, roleTask,
+    privateReality: privateReality(view), archive: experienceArchive(view), storyOffers, roles, roleTask, neighbors,
     communities: communityView({ players: world.players,
       communities: world.communities ? structuredClone(world.communities) : undefined }, id, now), communitiesInitialized };
 }
@@ -164,6 +167,10 @@ export function apply(world, id, action, now) {
     const recent = player.requests.filter(request => now - request.at < 1000);
     requireThat(recent.length < 8, 'Give the city a moment and try again.');
     switch (action.type) {
+      case 'npc-talk':
+        try { talkToNeighbor(player, action.npcId, action.choice, now); }
+        catch (error) { if (error instanceof NeighborError) throw new GameError(error.message); throw error; }
+        break;
       case 'wardrobe':
         at(player, 'home');
         requireThat(validAppearance(action), 'Choose valid wardrobe options.');

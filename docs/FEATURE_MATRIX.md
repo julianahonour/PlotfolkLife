@@ -68,10 +68,10 @@ Each item below has a separate acceptance target. Use **Not implemented**, **Par
 | Districts | Lurker Village home storage and quieter social progression | Partial, working private home, needs and observation role |
 | Districts | Community District clubhouses, studios and social events | Partial, browser verified Commons and existing club controls |
 | Navigation | Eight usable venues, collision, paths and landmarks | Locally tested all eight rooms, selected browser routes; progressive districts pending |
-| NPCs | Original NPC personalities, occupations, interests, goals and routines | Partial, authored dialogue and stationary venue characters |
-| NPCs | Physical routes, schedules and memories | Not implemented as a general system |
-| NPCs | Trust, betrayal, rivalries, promises and reconciliation | Partial, Nia progression and selected story outcomes |
-| NPCs | NPC romance, consent, shared activities and relationship histories | Partial, one authored romance arc; persistent relationship loop pending |
+| NPCs | Original NPC personalities, occupations, interests, goals and routines | Locally tested. Six NPCs have original dialogue, biographies, interests and two venue shifts |
+| NPCs | Physical routes, schedules and memories | Locally tested for authored venue routes and player-private memories; physical NPC browser check pending |
+| NPCs | Trust, betrayal, rivalries, promises and reconciliation | Locally tested friendship, promises, missed promise repair and story recall. Rivalry and betrayal histories pending |
+| NPCs | NPC romance, consent, shared activities and relationship histories | Partial, one authored romance arc and Kit’s optional fictional coffee invitation. Broader relationship paths pending |
 | Communities | Create, join, leave, roles, promotion, reports and consent | Locally tested server paths and partial client support |
 | Communities | Client invitations, role changes and review queue | Locally tested invite-only creation, opt-in invite, decline and organizer transfer. Client controls implemented; two-session browser verification pending. |
 | Communities | Cooperative investigations/gaming, elections, social events and shared projects | Partial, evidenced contribution goals and improvement ballots |
