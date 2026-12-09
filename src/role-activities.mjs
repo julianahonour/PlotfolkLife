@@ -11,6 +11,10 @@ export const ROLE_DEFINITIONS = Object.freeze({
   collector: { title: 'Collector', venue: 'market', metric: 'knowledge', loop: 'catalogue' },
   lurker: { title: 'Lurker', venue: 'street', metric: 'knowledge', loop: 'observe' },
   factchecker: { title: 'Fact Checker', venue: 'press', metric: 'credibility', loop: 'verify' },
+  storyteller: { title: 'Fictional Storyteller', venue: 'press', metric: 'creativity', loop: 'workshop-revision' },
+  confessor: { title: 'Anonymous Confessor', venue: 'home', metric: 'trust', loop: 'private-reflection' },
+  theorist: { title: 'Theory Builder', venue: 'commons', metric: 'knowledge', loop: 'evidence-synthesis' },
+  journalist: { title: 'Journalist', venue: 'press', metric: 'reputation', loop: 'sourced-publication' },
 });
 
 const dayKey = now => new Date(now).toISOString().slice(0, 10);
@@ -72,7 +76,30 @@ const memeCaptions = Object.freeze({ late: 'When the update arrives one minute l
 const colors = ['amber', 'blue', 'green'];
 const pick = (items, now) => items[((dayIndex(now) % items.length) + items.length) % items.length];
 
-export function roleChallenge(role, now) {
+function activityProjects(role, world, player, actorId, now) {
+  if (!world || !player || !actorId) return [];
+  const today = dayKey(now);
+  const authored = (world.storyFeed?.entries ?? []).filter(entry => entry.authorId === actorId && entry.day === today);
+  const project = (id, title) => ({ id, title });
+  switch (role) {
+    case 'storyteller':
+      return authored.filter(entry => entry.framing === 'fiction' && entry.followup && !entry.anonymous)
+        .map(entry => project(entry.id, entry.title));
+    case 'confessor':
+      return authored.filter(entry => entry.anonymous && entry.selection?.category === 'confession' && entry.framing === 'fiction')
+        .map(entry => project(entry.id, entry.title));
+    case 'theorist':
+      return (player.storyEngine?.history ?? []).filter(story => story.day === today && story.evidence.length > 1)
+        .map(story => project(story.storyId, story.title));
+    case 'journalist':
+      return player.routeStory?.stage === 'sent' && player.routeStory.resolution === 'publish' &&
+        player.routeStory.resolvedDay === today && player.routeStory.evidence.includes('depot') && player.routeStory.evidence.includes('hall')
+        ? [project('route-12', 'Route 12 correction')] : [];
+    default: return [];
+  }
+}
+
+export function roleChallenge(role, now, { world, player, actorId } = {}) {
   check(own(ROLE_DEFINITIONS, role) && Number.isFinite(now), 'Choose a supported role activity.');
   const base = { role, venue: ROLE_DEFINITIONS[role].venue, day: dayKey(now), loop: ROLE_DEFINITIONS[role].loop };
   switch (role) {
@@ -105,6 +132,12 @@ export function roleChallenge(role, now) {
     }
     case 'factchecker': return { ...base, caseId: 'jacket-caption', prompt: 'A fictional portrait calls a rented jacket owned.',
       records: ['rental-agreement', 'portrait-caption'], verdicts: ['supported', 'contradicted', 'uncertain'] };
+    case 'storyteller': return { ...base, prompt: 'Publish open fiction in the Story Workshop, add a follow-up twist, then file the revised story here.', projects: activityProjects(role, world, player, actorId, now) };
+    case 'confessor': return { ...base, prompt: 'Publish an anonymous open-fiction confession at the Workshop, then choose a private reflection at home.', projects: activityProjects(role, world, player, actorId, now),
+      choices: ['make-amends', 'keep-a-boundary'] };
+    case 'theorist': return { ...base, prompt: 'Resolve an in-world story with at least two clues. Bring it to Community Commons and decide how cautiously to express your theory.', projects: activityProjects(role, world, player, actorId, now),
+      choices: ['compare-the-two-sources', 'explain-what-remains-unknown'] };
+    case 'journalist': return { ...base, prompt: 'Check both route records and publish the correction. File a sourced dispatch for the next Chronicle edition.', projects: activityProjects(role, world, player, actorId, now) };
   }
 }
 
@@ -152,10 +185,22 @@ function evaluate(role, player, response, challenge) {
       check(response.record === 'rental-agreement' && response.verdict === 'contradicted',
         'Compare the fictional rental agreement with the portrait caption.');
       return { result: 'record-checked' };
+    case 'storyteller':
+    case 'confessor':
+    case 'theorist':
+    case 'journalist': {
+      check(challenge.projects.some(item => item.id === response.project), 'Complete and select a matching in-world project first.');
+      if (role === 'storyteller') return { result: 'revision-filed' };
+      if (role === 'journalist') return { result: 'correction-dispatch' };
+      check(challenge.choices.includes(response.choice), 'Choose a supported fictional response.');
+      return { result: response.choice, effect: role === 'confessor'
+        ? response.choice === 'make-amends' ? 'trust' : 'happiness'
+        : response.choice === 'compare-the-two-sources' ? 'knowledge' : 'credibility' };
+    }
   }
 }
 
-export function performRoleActivity(player, world, { role, response, key }, now) {
+export function performRoleActivity(player, world, { role, response, key, actorId }, now) {
   check(Number.isFinite(now) && validKey(key) && own(ROLE_DEFINITIONS, role), 'Choose a supported role activity.');
   const state = ensureRoleState(player);
   const previous = state.history.find(item => item.key === key);
@@ -164,7 +209,7 @@ export function performRoleActivity(player, world, { role, response, key }, now)
     return previous;
   }
   check(state.active === role, 'Choose this role at Civic Hall first.');
-  const challenge = roleChallenge(role, now);
+  const challenge = roleChallenge(role, now, { world, player, actorId });
   const location = player.inside ?? 'street';
   check(location === challenge.venue, `Visit ${challenge.venue} to complete this activity.`);
   check(state.daily[role] !== challenge.day, 'You completed this role activity today.');
@@ -175,6 +220,8 @@ export function performRoleActivity(player, world, { role, response, key }, now)
   state.skills[role] = clamp((state.skills[role] ?? 0) + 1);
   const metric = ROLE_DEFINITIONS[role].metric;
   state.metrics[metric] = clamp((state.metrics[metric] ?? 0) + 3);
+  if (outcome.effect === 'happiness' && player.needs) player.needs.happiness = clamp(player.needs.happiness + 4);
+  else if (outcome.effect && outcome.effect !== 'happiness') player[outcome.effect] = clamp((player[outcome.effect] ?? 0) + 3);
   if (outcome.collect) state.collection.push(outcome.collect);
   if (outcome.shared) {
     world.roleCommunity ??= { gardenGathering: {} };

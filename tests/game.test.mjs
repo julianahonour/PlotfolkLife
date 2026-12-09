@@ -302,6 +302,7 @@ for (const resolution of ['publish', 'internal']) test(`a paid delivery resolves
   assert.throws(() => game.act('ari', 'route-story', { option: 'read' }), /records/);
   game.leave('ari');
   game.enter('ari', 'hall');
+  if (resolution === 'publish') game.act('ari', 'role-select', { role: 'journalist' });
   game.act('ari', 'route-story', { option: 'read' });
   game.leave('ari');
   game.enter('ari', 'press');
@@ -310,9 +311,14 @@ for (const resolution of ['publish', 'internal']) test(`a paid delivery resolves
   assert.equal(published.player.credibility, afterDelivery.credibility + (resolution === 'publish' ? 6 : 3));
   assert.equal(published.city.routeCorrection, false);
   assert.throws(() => game.act('ari', 'route-story', { option: 'internal' }), /records/);
+  if (resolution === 'publish') {
+    assert.equal(published.roleTask.projects[0].id, 'route-12');
+    assert.equal(game.act('ari', 'role-activity', { role: 'journalist', response: { project: 'route-12' } }).city.routeDispatch, false);
+  }
   game.advance(day);
   const neighbor = game.create('bex');
   assert.equal(neighbor.city.routeCorrection, resolution === 'publish');
+  assert.equal(neighbor.city.routeDispatch, resolution === 'publish');
   assert.equal(neighbor.player.routeStory, undefined);
 });
 

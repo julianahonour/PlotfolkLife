@@ -34,6 +34,7 @@ export function cityState(world, now) {
     day, policy, routeCorrection: !!world.days[yesterday]?.routeCorrection, votes: current?.votes ?? { meals: 0, transit: 0 }, shifts: current?.shifts ?? 0,
     storiesToday, communityStories: current?.communityStories ?? [], storyCorrections: current?.storyCorrections ?? [],
     storyDevelopments: current?.storyDevelopments ?? [],
+    routeDispatch: Boolean(world.days[yesterday]?.routeDispatch),
     headlineSource: policy ? 'Shared fictional ballot outcome' : 'Authored fictional city setting',
     foodPrice: policy === 'meals' ? 3 : 7,
     parcelPay: policy === 'transit' ? 24 : 18,
@@ -73,7 +74,7 @@ export function snapshot(world, id, now) {
   const neighbors = neighborViews(view, now);
   delete view.neighbors;
   const roles = roleView(view, world, now);
-  const roleTask = roles.active ? roleChallenge(roles.active, now) : null;
+  const roleTask = roles.active ? roleChallenge(roles.active, now, { world, player: view, actorId: id }) : null;
   const communitiesInitialized = Boolean(world.communities);
   return { city: cityState(world, now), player: view, signedIn: true, stories, personas,
     privateReality: privateReality(view), archive: experienceArchive(view), storyOffers, roles, roleTask, neighbors,
@@ -282,11 +283,12 @@ export function apply(world, id, action, now) {
           if (action.type === 'role-select') selectRole(player, { role: action.role, key: action.key }, now);
           else {
             const replayed = player.roles?.history.some(item => item.key === action.key);
-            const result = performRoleActivity(player, world, { role: action.role, response: action.response, key: action.key }, now);
+            const result = performRoleActivity(player, world, { role: action.role, response: action.response, key: action.key, actorId: id }, now);
             if (!replayed) {
               player.xp += 5;
               player.journal.unshift(`Completed a ${ROLE_DEFINITIONS[action.role].title} activity: ${result.result}.`);
               recordProgress(player, 'role-activity');
+              if (result.role === 'journalist') getDay(world, state.day).routeDispatch = true;
             }
           }
         } catch (error) { if (error instanceof RoleActivityError) throw new GameError(error.message); throw error; }

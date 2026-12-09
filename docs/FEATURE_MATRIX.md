@@ -56,8 +56,8 @@ Each item below has a separate acceptance target. Use **Not implemented**, **Par
 | Story engine | Prerequisites, location gates, evidence, cooldown, replay and save round-trip | Locally tested, end-to-end acquisition of every prerequisite pending |
 | Story engine | Cross-story follow-ups, next UTC day effects and corrections | Locally tested for linked offer and scheduler; authored economic, NPC and relationship outcomes are partial |
 | Roles | Moderator, Investigator, Memelord, Debater, Advice Giver, Gamer, Organizer, Collector, Lurker, Fact Checker | Locally tested for ten distinct loops; some loops have browser checks |
-| Roles | Storyteller, Confessor, Drama Detective, Theory Builder, Wholesome Contributor | Partial as related gameplay for some; no distinct selectable roles |
-| Roles | Celebrity, Karma Farmer, Journalist, Niche Expert and AMA Host | Not implemented as distinct roles |
+| Roles | Storyteller, Confessor, Theory Builder and Journalist | Locally tested distinct roles built on authenticated authored/collected evidence and actual next-day dispatch. Browser coverage pending |
+| Roles | Celebrity, Karma Farmer, Drama Detective, Wholesome Contributor, Niche Expert and AMA Host | Not implemented as distinct roles |
 | Roles | Fake Millionaire, Content Creator, Researcher, Plot Twist Creator, Relationship Enthusiast, Revenge Storyteller and Hustler | Partial as background or related gameplay for some; distinct loops pending |
 | Districts | Thread Square plaza and public debates | Partial, functional café, plaza and story clues |
 | Districts | Persona Hills luxury rentals and celebrity life | Partial, functional market and Persona Booth |

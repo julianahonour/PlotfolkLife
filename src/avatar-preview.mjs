@@ -23,6 +23,8 @@ export function createAvatarPreview(canvas, appearance) {
   let materials = [];
   let rotation = 0;
   let animation = 0;
+  let width = 0;
+  let height = 0;
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   function update(next) {
     if (character) scene.remove(character);
@@ -42,11 +44,15 @@ export function createAvatarPreview(canvas, appearance) {
     draw();
   }
   function draw() {
-    const width = Math.max(1, canvas.clientWidth);
-    const height = Math.max(1, canvas.clientHeight);
-    renderer.setSize(width, height, false);
-    camera.aspect = width / height;
-    camera.updateProjectionMatrix();
+    const nextWidth = Math.max(1, canvas.clientWidth);
+    const nextHeight = Math.max(1, canvas.clientHeight);
+    if (nextWidth !== width || nextHeight !== height) {
+      width = nextWidth;
+      height = nextHeight;
+      renderer.setSize(width, height, false);
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+    }
     renderer.render(scene, camera);
   }
   update(appearance);

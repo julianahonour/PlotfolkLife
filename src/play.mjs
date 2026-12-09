@@ -395,6 +395,7 @@ function chronicle(body, edition = data.city) {
     node('p', `Civic ballot: ${edition.votes.meals} for cheaper meals and ${edition.votes.transit} for higher delivery wages.`));
   if (edition.storiesToday) body.append(node('p', edition.storiesToday + ' original fictional player stories were published in the in-game feed.'));
   if (edition.routeCorrection) body.append(node('p', 'Corrections: Dispatch has updated route 12 to reflect the new street name.'));
+  if (edition.routeDispatch) body.append(node('p', 'Fictional journalist’s dispatch: The depot book used the old route number. Civic Hall’s approved street map records the rename.'));
   for (const development of edition.storyDevelopments ?? []) {
     const story = STORY_DEFINITIONS.find(item => item.id === development.storyId);
     const ending = story?.endings.find(item => item.id === development.endingId);
@@ -602,6 +603,37 @@ function storyPage(body) {
   for (const entry of data.player.storyEngine?.history?.slice(0, 4) ?? []) body.append(node('p', `${entry.title}: ${entry.outcome}`));
 }
 
+function arcadeMemory(body, challenge) {
+  const board = node('section');
+  const round = [];
+  let recalling = false;
+  function draw() {
+    board.replaceChildren();
+    if (!recalling) {
+      board.append(node('p', `Memorize: ${challenge.sequence.join(', ')}.`),
+        button('Hide sequence and play', () => { recalling = true; draw(); }));
+      return;
+    }
+    const status = node('p', round.length ? `Your sequence: ${round.join(', ')}.` : 'Enter the three colors from memory.');
+    status.setAttribute('aria-live', 'polite');
+    board.append(status);
+    for (const color of ['amber', 'blue', 'green']) {
+      const control = button(color, () => { round.push(color); draw(); board.querySelector('[data-focus]')?.focus(); });
+      control.disabled = round.length >= challenge.sequence.length;
+      if (!control.disabled) control.dataset.focus = '';
+      board.append(control);
+    }
+    const submit = button('Complete role activity', async () => {
+      if (await transact('role-activity', { role: 'gamer', response: { sequence: round } })) phone('Roles');
+    });
+    submit.disabled = round.length !== challenge.sequence.length;
+    if (!submit.disabled) submit.dataset.focus = '';
+    board.append(button('Reset round', () => { round.length = 0; recalling = false; draw(); }), submit);
+  }
+  draw();
+  body.append(board);
+}
+
 function rolePage(body) {
   const { roles, roleTask } = data;
   body.append(node('p', `Current role: ${roles.active ? ROLE_DEFINITIONS[roles.active].title : 'Choose a role at Civic Hall'}. Role progress persists with your character.`));
@@ -614,6 +646,11 @@ function rolePage(body) {
   body.append(node('p', roleTask.prompt), node('p', `Activity location: ${roleTask.venue === 'street' ? 'Juniper Square' : city.find(site => site.id === roleTask.venue)?.name ?? roleTask.venue}.`));
   if (roles.completedToday.includes(roles.active)) { body.append(node('p', 'Completed today. Return tomorrow for another challenge.')); return; }
   if ((data.player.inside ?? 'street') !== roleTask.venue) return;
+  if (roleTask.projects && !roleTask.projects.length) {
+    body.append(node('p', 'No completed project is ready to file today.'));
+    return;
+  }
+  if (roles.active === 'gamer') { arcadeMemory(body, roleTask); return; }
   const fields = {};
   const addField = (label, key, values) => {
     const field = catalogSelect(label, Object.fromEntries(values.map(value => [value, value.replaceAll('-', ' ')])));
@@ -626,15 +663,23 @@ function rolePage(body) {
     case 'memelord': addField('Original template', 'template', Object.keys(roleTask.templates)); addField('Caption', 'caption', Object.keys(roleTask.captions)); break;
     case 'debater': addField('Source', 'source', roleTask.sources); addField('Tone', 'tone', roleTask.tones); addField('Position', 'position', ['compromise', 'insist']); break;
     case 'advisor': addField('Advice', 'choice', roleTask.choices); break;
-    case 'gamer': for (const [index, color] of roleTask.sequence.entries()) addField(`Color ${index + 1} (remember the sequence: ${roleTask.sequence.join(', ')})`, `color${index}`, ['amber', 'blue', 'green']); break;
     case 'organizer': addField('Contribution', 'contribution', roleTask.contributions); break;
     case 'collector': addField('Item earned', 'item', roleTask.items); break;
     case 'lurker': addField('What did you notice?', 'observation', roleTask.choices); break;
     case 'factchecker': addField('Record', 'record', roleTask.records); addField('Verdict', 'verdict', roleTask.verdicts); break;
+    case 'storyteller':
+    case 'confessor':
+    case 'theorist':
+    case 'journalist': {
+      const project = catalogSelect('In-world project', Object.fromEntries(roleTask.projects.map(item => [item.id, item.title])));
+      fields.project = project.select;
+      body.append(project.wrap);
+      if (roleTask.choices) addField('Your approach', 'choice', roleTask.choices);
+      break;
+    }
   }
   body.append(button('Complete role activity', async () => {
     const response = Object.fromEntries(Object.entries(fields).map(([key, select]) => [key, select.value]));
-    if (roles.active === 'gamer') response.sequence = [response.color0, response.color1, response.color2];
     if (await transact('role-activity', { role: roles.active, response })) phone('Roles');
   }));
   body.append(node('p', `Shared garden contributions today: ${roles.sharedGarden.contributions} of ${roles.sharedGarden.target}.`));

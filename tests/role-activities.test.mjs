@@ -28,6 +28,10 @@ function answer(role, challenge) {
     case 'collector': return { item: 'reading-chair' };
     case 'lurker': return { observation: challenge.caseId === 'two-dates' ? 'notice-date' : 'tool-signature' };
     case 'factchecker': return { record: 'rental-agreement', verdict: 'contradicted' };
+    case 'storyteller': return { project: 'tale' };
+    case 'confessor': return { project: 'secret', choice: 'make-amends' };
+    case 'theorist': return { project: 'evidence-case', choice: 'compare-the-two-sources' };
+    case 'journalist': return { project: 'route-12' };
   }
 }
 
@@ -36,21 +40,26 @@ test('old saves acquire role state without changing money, and every role has a 
   const state = ensureRoleState(person);
   assert.equal(state.active, null);
   assert.equal(person.cash, 32);
-  assert.equal(Object.keys(ROLE_DEFINITIONS).length, 10);
-  assert.equal(new Set(Object.values(ROLE_DEFINITIONS).map(role => role.loop)).size, 10);
+  assert.equal(Object.keys(ROLE_DEFINITIONS).length, 14);
+  assert.equal(new Set(Object.values(ROLE_DEFINITIONS).map(role => role.loop)).size, 14);
   assert.equal(roleChallenge('advisor', now).answer, undefined);
   assert.equal(roleChallenge('lurker', now).answer, undefined);
   assert.throws(() => roleChallenge('actual-reddit-moderation', now), RoleActivityError);
 });
 
-test('ten different role activities require physical locations and reward non-currency progression', () => {
+test('all fourteen role activities require physical locations and reward non-currency progression', () => {
   const person = player();
-  const world = {};
+  const world = { storyFeed: { entries: [
+    { id: 'tale', title: 'Fictional revision', authorId: 'actor', day: '2026-12-08', framing: 'fiction', followup: {} },
+    { id: 'secret', title: 'Anonymous fiction', authorId: 'actor', day: '2026-12-08', framing: 'fiction', anonymous: true, selection: { category: 'confession' } },
+  ] } };
+  person.storyEngine = { history: [{ storyId: 'evidence-case', title: 'Evidence case', day: '2026-12-08', evidence: ['first', 'second'] }] };
+  Object.assign(person.routeStory, { stage: 'sent', resolution: 'publish', resolvedDay: '2026-12-08' });
   for (const role of Object.keys(ROLE_DEFINITIONS)) {
     person.inside = 'hall';
     selectRole(person, { role, key: key() }, now);
     const challenge = roleChallenge(role, now);
-    const action = { role, response: answer(role, challenge), key: key() };
+    const action = { role, response: answer(role, challenge), key: key(), actorId: 'actor' };
     const wrongSite = challenge.venue === 'hall' ? 'cafe' : 'hall';
     person.inside = wrongSite;
     assert.throws(() => performRoleActivity(person, world, action, now), /Visit/);
@@ -64,7 +73,7 @@ test('ten different role activities require physical locations and reward non-cu
     assert.throws(() => performRoleActivity(person, world, { ...action, key: key() }, now), /completed/);
   }
   assert.equal(person.roles.collection.includes('reading-chair'), true);
-  assert.equal(roleView(person, world, now).completedToday.length, 10);
+  assert.equal(roleView(person, world, now).completedToday.length, 14);
   assert.equal(world.roleCommunity.gardenGathering['2026-12-08'].contributions, 1);
 });
 
