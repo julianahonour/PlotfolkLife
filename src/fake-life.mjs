@@ -1,3 +1,5 @@
+import { privateLoan } from './loans.mjs';
+
 // Server-side fictional persona rules. The public view deliberately omits
 // balances, obligations, source records, account IDs and private choices.
 export const PERSONA_CLAIMS = Object.freeze({
@@ -44,7 +46,8 @@ export function derivePersonaEvidence(player) {
   if (player.showpiece === true) evidence.push('rental:gold-jacket-active');
   if (player.story === 'resolved') evidence.push('rental:gold-jacket-returned');
   if (player.rented === true) evidence.push('housing:upgraded-lease');
-  if (Number.isFinite(player.cash) && Number.isFinite(player.savings) && player.cash + player.savings >= 100) {
+  if (Number.isFinite(player.cash) && Number.isFinite(player.savings) &&
+      player.cash + player.savings - (player.loan?.remaining ?? 0) >= 100) {
     evidence.push('finance:threshold-met');
   }
   if (Array.isArray(player.completed) && player.completed.includes('cafe')) evidence.push('work:cafe-completed');
@@ -157,6 +160,7 @@ export function privateReality(player) {
   return {
     cash: player.cash,
     savings: player.savings,
+    loan: privateLoan(player),
     possessions: {
       jacketRental: player.showpiece === true,
       upgradedApartmentLease: player.rented === true,

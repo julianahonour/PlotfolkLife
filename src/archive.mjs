@@ -47,7 +47,8 @@ export function experienceArchive(player) {
     outcome: `You completed the ${role.role} activity with outcome ${role.result}.`,
     lesson: 'A completed role action grows your skill and can support shared goals.', related: [],
   });
-  for (const entry of (player.ledger ?? []).filter(item => item.amount > 0).slice(0, 5)) {
+  const wages = ['Café shift', 'Depot sorting', 'Parcel delivery'];
+  for (const entry of (player.ledger ?? []).filter(item => item.amount > 0 && wages.includes(item.label)).slice(0, 5)) {
     entries.push({ id: `own:work:${entry.day}:${entry.label}`, category: 'Workplace',
       title: entry.label, outcome: `You earned ${entry.amount} fictional LifeCoins through a completed activity.`,
       lesson: 'A small completed task can open the next story.', related: relatedAuthored('workplace') });

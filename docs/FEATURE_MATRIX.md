@@ -37,14 +37,14 @@ Each item below has a separate acceptance target. Use **Not implemented**, **Par
 | Area | Acceptance target | Evidence level and remaining proof |
 | --- | --- | --- |
 | Identity | Create, randomize and rename without changing save identity | Browser verified on v0.0.4 source, native pending |
-| Identity | Expanded curated name catalogue or moderated player-defined aliases | Partial, curated 48 × 32 shipped |
+| Identity | Expanded curated name catalogue or moderated player-defined aliases | Browser verified on the development branch for 96 × 64 curated combinations and save/reload |
 | Identity | Skin, outfit, hair and live 3D preview | Browser verified on v0.0.4 source for starter options |
-| Identity | Faces, accessories, more hairstyles, wardrobe changes and unlocks | Not implemented |
+| Identity | Faces, accessories, more hairstyles, wardrobe changes and unlocks | Partial, three faces, six hairstyles, seven outfits and four accessories are locally tested. Preview verified at five widths. Physical wardrobe browser check pending. |
 | Identity | Background advantages, disadvantages, personalities, aspirations and opportunities | Partial, resource and aspiration data exist, dedicated story hooks and effects pending |
 | Identity | Evolving or combined social roles | Partial, one active role can switch with skills retained |
 | Fake Life | Public persona and private finances, truthful and aspirational play | Locally tested through persona actions |
 | Fake Life | Rental agreement, deadlines and visible possessions | Partial, jacket renewal and apartment rent work |
-| Fake Life | Scheduled debt, loans, repayments, private obligation ledger | Not implemented |
+| Fake Life | Scheduled debt, loans, repayments, private obligation ledger | Locally tested through venue actions, due date, repayment, replay and private projection. Browser credit journey pending. |
 | Fake Life | Conflicting claims, fictional evidence, suspicion, confession, recovery | Partial, evidence checks and Nia reconciliation tested |
 | Fake Life | Fictional following and community or NPC reactions beyond Nia | Not implemented |
 | Fake Stories | Sixteen categories, composition, preview, safe anonymous attribution | Browser verified for selected Workshop publication and response |

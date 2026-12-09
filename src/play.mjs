@@ -13,6 +13,7 @@ import { PERSONA_CLAIMS, PERSONA_FRAMINGS } from './fake-life.mjs';
 import { STORY_DEFINITIONS } from './story-manifest.mjs';
 import { ROLE_DEFINITIONS } from './role-activities.mjs';
 import { CLUB_TOPICS, IMPROVEMENTS, REPORT_REASONS } from './community-catalog.mjs';
+import { LOAN_TERMS, LOAN_DAYS, LOAN_COOLDOWN_DAYS } from './loans.mjs';
 
 applyBrand(document);
 
@@ -303,6 +304,21 @@ function showVenue(id) {
       paragraph('Savings: ' + player.savings + ' LC');
       add('Save 5 LC', 'bank', { amount: 5, direction: 'save' });
       add('Withdraw 5 LC', 'bank', { amount: 5, direction: 'withdraw' });
+      const loan = data.privateReality.loan;
+      if (loan?.remaining > 0) {
+        paragraph(`Private credit agreement: ${loan.remaining} LC left, due ${loan.dueDay} UTC.`);
+        if (loan.status === 'overdue') paragraph('Overdue. The balance stays fixed.');
+        const payment = Math.min(5, loan.remaining, player.cash);
+        if (payment > 0 && payment < loan.remaining) add(`Repay ${payment} LC`, 'loan-repay', { openedDay: loan.openedDay, amount: payment });
+        add(`Clear balance · ${loan.remaining} LC`, 'loan-repay', { openedDay: loan.openedDay, amount: loan.remaining },
+          'Your private agreement is paid.', player.cash >= loan.remaining);
+      } else {
+        const canBorrow = !loan || dayIndex(today.day) - dayIndex(loan.openedDay) >= LOAN_COOLDOWN_DAYS;
+        if (canBorrow) {
+          paragraph(`Optional fictional credit. Repay within ${LOAN_DAYS} UTC days. Late balances do not grow.`);
+          for (const { principal, fee } of LOAN_TERMS) add(`Borrow ${principal} LC · repay ${principal + fee} LC`, 'loan-open', { principal });
+        } else paragraph('Your last agreement is paid. The desk offers one agreement per seven UTC days.');
+      }
       body.append(button('Choose a community role', () => { venue = null; phone('Roles'); }));
       body.append(button('Visit virtual communities', () => { venue = null; phone('Communities'); }));
     }
@@ -481,6 +497,9 @@ function personaPage(body) {
     node('p', `Cash ${own.cash} LC, savings ${own.savings} LC. Happiness ${own.happiness}.`),
     node('p', own.possessions.jacketRental ? 'The gold jacket is rented, with a 28 LC renewal when due.' : 'No active gold jacket rental.'),
     node('p', own.possessions.upgradedApartmentLease ? 'Your upgraded apartment is leased, with 8 LC rent when due.' : 'Your starter room has no rent.'));
+  if (own.loan) body.append(node('p', own.loan.remaining
+    ? `Private credit: ${own.loan.remaining} LC left, due ${own.loan.dueDay} UTC. ${own.loan.status === 'overdue' ? 'Overdue. ' : ''}Repay at Civic Hall.`
+    : 'Your last private credit agreement is paid.'));
   if (current?.status === 'unverified') body.append(node('p', 'Visit the Chronicle office to compare your claim with fictional records.'));
   if (current?.status === 'contradicted') body.append(node('p', 'Talk with Nia at Sunbeam Café to admit the gap or show real progress.'));
   if (data.personas?.length) {

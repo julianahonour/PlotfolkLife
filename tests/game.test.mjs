@@ -315,3 +315,54 @@ for (const resolution of ['publish', 'internal']) test(`a paid delivery resolves
   assert.equal(neighbor.city.routeCorrection, resolution === 'publish');
   assert.equal(neighbor.player.routeStory, undefined);
 });
+
+test('private credit agreements enforce the venue, replay protection, fixed debt and repayment', () => {
+  const game = play();
+  game.create('ari');
+  game.create('bex');
+  assert.throws(() => game.act('ari', 'loan-open', { principal: 20 }), /Visit/);
+  game.enter('ari', 'hall');
+  assert.throws(() => game.act('ari', 'loan-open', { principal: 1000 }), /agreement/);
+  const opened = game.act('ari', 'loan-open', { principal: 20 });
+  assert.equal(opened.player.cash, 52);
+  assert.equal(opened.privateReality.loan.remaining, 22);
+  assert.equal(opened.privateReality.loan.dueDay, '2026-12-07');
+  assert.equal(opened.archive.length, 0, 'Borrowing is not a completed shift');
+  assert.throws(() => game.act('ari', 'loan-open', { principal: 20 }), /current agreement/);
+  const detail = { openedDay: opened.privateReality.loan.openedDay };
+  assert.throws(() => game.act('ari', 'loan-repay', { ...detail, amount: 23 }), /remaining balance/);
+  assert.throws(() => game.act('ari', 'loan-repay', { ...detail, openedDay: '2026-12-03', amount: 5 }), /no longer/);
+  const repayment = { ...detail, amount: 5, key: 'repayment-0001' };
+  const partial = game.act('ari', 'loan-repay', repayment);
+  assert.equal(partial.privateReality.loan.remaining, 17);
+  assert.equal(game.act('ari', 'loan-repay', repayment).player.cash, 47);
+  assert.equal(snapshot(game.world, 'bex', game.time()).privateReality.loan, null);
+  assert.equal(Object.hasOwn(partial.player.loan, 'payments'), false);
+  game.advance(day * 4);
+  const late = game.act('ari', 'bank', { direction: 'save', amount: 1 });
+  assert.equal(late.privateReality.loan.status, 'overdue');
+  assert.equal(late.privateReality.loan.remaining, 17);
+  assert.equal(late.player.journal.filter(line => line.includes('credit agreement is overdue')).length, 1);
+  assert.equal(game.act('ari', 'loan-repay', { ...detail, amount: 17 }).privateReality.loan.status, 'repaid');
+  assert.throws(() => game.act('ari', 'loan-open', { principal: 40 }), /seven UTC days/);
+  game.advance(day * 3);
+  assert.equal(game.act('ari', 'loan-open', { principal: 40 }).privateReality.loan.remaining, 44);
+});
+
+test('borrowed cash does not verify a wealthy persona claim', () => {
+  const game = play();
+  game.create('ari');
+  const character = game.world.players.ari;
+  // A saved balance represents prior play without simulating unrelated shifts.
+  character.cash = 90;
+  game.enter('ari', 'hall');
+  game.act('ari', 'loan-open', { principal: 20 });
+  assert.equal(character.cash, 110);
+  game.leave('ari');
+  game.enter('ari', 'market');
+  const profile = game.act('ari', 'persona-present', { claim: 'wealthy', framing: 'factual' });
+  assert.equal(profile.player.persona.current.status, 'unverified');
+  const publicCard = profile.personas.find(persona => persona.name === character.name);
+  assert.equal(Object.hasOwn(publicCard, 'loan'), false);
+  assert.equal(Object.hasOwn(publicCard, 'cash'), false);
+});

@@ -1,4 +1,5 @@
 import { applyRouteStory, openRouteStory } from './stories.mjs';
+import { advanceLoan, openLoan, repayLoan, LoanError } from './loans.mjs';
 import { progressionView, recordProgress } from './progression.mjs';
 import { createStoryFeed, publishStory, respondToStory, addStoryFollowup, publicStory, StoryInputError } from './fake-stories.mjs';
 import { presentPersona, checkPersonaClaim, reconcilePersona, publicPersona, privateReality, PersonaError } from './fake-life.mjs';
@@ -52,6 +53,7 @@ export function snapshot(world, id, now) {
   const view = structuredClone(player);
   advance(view, now);
   delete view.requests;
+  if (view.loan) delete view.loan.payments;
   view.progression = progressionView(view);
   delete view.activity;
   const events = ['follow-up', 'daily', 'investigate', 'visit', 'read', 'help', 'publish', 'buy', 'rent', 'vote', 'work', 'delivery'];
@@ -83,6 +85,7 @@ function advance(player, now) {
   player.day = day;
   player.completed = [];
   player.job = null;
+  advanceLoan(player, day);
   if (player.showpiece && player.cash < 28) {
     player.story = 'overdue';
     player.journal.unshift('The jacket rental came due. Nia asked about the unopened invoice.');
@@ -444,6 +447,19 @@ export function apply(world, id, action, now) {
           pay(player, action.amount, 'Savings withdrawal');
         }
         break;
+      case 'loan-open':
+      case 'loan-repay': {
+        at(player, 'hall');
+        const post = (amount, label) => pay(player, amount, label);
+        try {
+          if (action.type === 'loan-open') openLoan(player, action.principal, state.day, post);
+          else repayLoan(player, action, post);
+        } catch (error) {
+          if (error instanceof LoanError) throw new GameError(error.message);
+          throw error;
+        }
+        break;
+      }
       default:
         throw new GameError('Unknown activity.');
     }
