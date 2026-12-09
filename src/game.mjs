@@ -29,7 +29,7 @@ export function cityState(world, now) {
   const before = world.days[yesterday]?.votes;
   const policy = before && before.meals !== before.transit ? (before.meals > before.transit ? 'meals' : 'transit') : null;
   const current = world.days[day];
-  const storiesToday = (world.storyFeed?.entries ?? []).filter(entry => entry.day === day).length;
+  const storiesToday = current?.storiesPublished ?? (world.storyFeed?.entries ?? []).filter(entry => entry.day === day).length;
   return {
     day, policy, routeCorrection: !!world.days[yesterday]?.routeCorrection, votes: current?.votes ?? { meals: 0, transit: 0 }, shifts: current?.shifts ?? 0,
     storiesToday, communityStories: current?.communityStories ?? [], storyCorrections: current?.storyCorrections ?? [],
@@ -41,6 +41,12 @@ export function cityState(world, now) {
       policy === 'transit' ? 'City vote boosts parcel delivery wages' :
         ['Market Day at Juniper Square', 'The depot has a new parcel route', 'Sunbeam Café opens its daily counter'][dayIndex(day) % 3],
   };
+}
+
+function chronicleHistory(world, now) {
+  const today = dailyKey(now);
+  return Object.keys(world.days).filter(day => /^\d{4}-\d{2}-\d{2}$/.test(day) && day < today && Number.isFinite(Date.parse(day)))
+    .sort().reverse().slice(0, 7).map(day => cityState(world, Date.parse(day)));
 }
 
 export function snapshot(world, id, now) {
@@ -71,6 +77,7 @@ export function snapshot(world, id, now) {
   const communitiesInitialized = Boolean(world.communities);
   return { city: cityState(world, now), player: view, signedIn: true, stories, personas,
     privateReality: privateReality(view), archive: experienceArchive(view), storyOffers, roles, roleTask, neighbors,
+    previousEditions: chronicleHistory(world, now),
     communities: communityView({ players: world.players,
       communities: world.communities ? structuredClone(world.communities) : undefined }, id, now), communitiesInitialized };
 }
@@ -211,6 +218,8 @@ export function apply(world, id, action, now) {
       }
       case 'publish-story': {
         at(player, 'press');
+        const exists = world.storyFeed?.entries.some(entry => entry.id === action.key);
+        const previousCount = state.storiesToday;
         try {
           publishStory(world.storyFeed ??= createStoryFeed(), {
             id: action.key, key: action.key, authorId: id, authorName: player.name,
@@ -222,6 +231,9 @@ export function apply(world, id, action, now) {
           if (error instanceof StoryInputError) throw new GameError(error.message);
           throw error;
         }
+        if (exists) break;
+        getDay(world, state.day).storiesPublished = previousCount + 1;
+        recordProgress(player, 'publish-story');
         player.clout = changed(player.clout, 3);
         player.journal.unshift('You published an original fictional story at the Chronicle workshop.');
         break;
@@ -256,7 +268,11 @@ export function apply(world, id, action, now) {
         try {
           if (action.type === 'story-start') startStory(player, world, { storyId: action.storyId, event: action.event, key: action.key }, now);
           if (action.type === 'story-evidence') inspectStoryEvidence(player, { storyId: action.storyId, evidenceId: action.evidenceId, key: action.key }, now);
-          if (action.type === 'story-choice') chooseStory(player, world, { storyId: action.storyId, choiceId: action.choiceId, key: action.key }, now);
+          if (action.type === 'story-choice') {
+            const replayed = player.storyEngine?.requests.some(request => request.key === action.key);
+            const result = chooseStory(player, world, { storyId: action.storyId, choiceId: action.choiceId, key: action.key }, now);
+            if (result.endingId && !replayed) recordProgress(player, 'story-complete');
+          }
         } catch (error) { if (error instanceof StoryEngineError) throw new GameError(error.message); throw error; }
         break;
       }
@@ -265,9 +281,13 @@ export function apply(world, id, action, now) {
         try {
           if (action.type === 'role-select') selectRole(player, { role: action.role, key: action.key }, now);
           else {
+            const replayed = player.roles?.history.some(item => item.key === action.key);
             const result = performRoleActivity(player, world, { role: action.role, response: action.response, key: action.key }, now);
-            player.xp += 5;
-            player.journal.unshift(`Completed a ${ROLE_DEFINITIONS[action.role].title} activity: ${result.result}.`);
+            if (!replayed) {
+              player.xp += 5;
+              player.journal.unshift(`Completed a ${ROLE_DEFINITIONS[action.role].title} activity: ${result.result}.`);
+              recordProgress(player, 'role-activity');
+            }
           }
         } catch (error) { if (error instanceof RoleActivityError) throw new GameError(error.message); throw error; }
         break;
@@ -301,7 +321,10 @@ export function apply(world, id, action, now) {
           }
           if (action.type === 'club-join') joinClub(world, id, { clubId: action.clubId, key: action.key }, now);
           if (action.type === 'club-leave') leaveClub(world, id, { clubId: action.clubId, key: action.key });
-          if (action.type === 'club-contribute') contributeClubGoal(world, id, { clubId: action.clubId, key: action.key }, now);
+          if (action.type === 'club-contribute') {
+            const result = contributeClubGoal(world, id, { clubId: action.clubId, key: action.key }, now);
+            if (result.day === state.day) recordProgress(player, 'club-contribute');
+          }
           if (action.type === 'club-propose') proposeImprovement(world, id, { clubId: action.clubId, choice: action.choice, key: action.key }, now);
           if (action.type === 'club-vote') voteImprovement(world, id, { clubId: action.clubId, vote: action.vote, key: action.key }, now);
           if (action.type === 'club-privacy') setCommunityPrivacy(world, id, { field: action.field, enabled: action.enabled, key: action.key });
@@ -426,12 +449,16 @@ export function apply(world, id, action, now) {
           player.story = 'continued';
           player.journal.unshift('You kept up appearances. Nia stopped bringing up the invoice.');
         }
+        recordProgress(player, 'story-complete');
         break;
       case 'route-story': {
         const result = applyRouteStory(player, action.option);
         requireThat(result, 'Visit the relevant desk and check both records first.');
         if (result.publicCorrection) getDay(world, state.day).routeCorrection = true;
-        if (action.option !== 'read') recordProgress(player, 'story');
+        if (action.option !== 'read') {
+          recordProgress(player, 'story');
+          recordProgress(player, 'story-complete');
+        }
         break;
       }
       case 'vote': {
@@ -473,7 +500,7 @@ export function apply(world, id, action, now) {
         throw new GameError('Unknown activity.');
     }
   }
-  if (action.type !== 'work') recordProgress(player, action.type);
+  if (!['work', 'publish-story', 'role-activity', 'club-contribute'].includes(action.type)) recordProgress(player, action.type);
   registerCommunityHandle(world, id);
   player.journal = player.journal.slice(0, 20);
   player.requests = [...player.requests.slice(-127), { key: action.key, at: now }];

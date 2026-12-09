@@ -69,7 +69,7 @@ Each item below has a separate acceptance target. Use **Not implemented**, **Par
 | Districts | Community District clubhouses, studios and social events | Partial, browser verified Commons and existing club controls |
 | Navigation | Eight usable venues, collision, paths and landmarks | Locally tested all eight rooms, selected browser routes; progressive districts pending |
 | NPCs | Original NPC personalities, occupations, interests, goals and routines | Locally tested. Six NPCs have original dialogue, biographies, interests and two venue shifts |
-| NPCs | Physical routes, schedules and memories | Locally tested for authored venue routes and player-private memories; physical NPC browser check pending |
+| NPCs | Physical routes, schedules and memories | Locally tested for authored venue routes and player-private memories; Nia conversation and reload browser verified at 1280px |
 | NPCs | Trust, betrayal, rivalries, promises and reconciliation | Locally tested friendship, promises, missed promise repair and story recall. Rivalry and betrayal histories pending |
 | NPCs | NPC romance, consent, shared activities and relationship histories | Partial, one authored romance arc and Kit’s optional fictional coffee invitation. Broader relationship paths pending |
 | Communities | Create, join, leave, roles, promotion, reports and consent | Locally tested server paths and partial client support |
@@ -80,10 +80,10 @@ Each item below has a separate acceptance target. Use **Not implemented**, **Par
 | Archive | Completed fictional histories and related authored experiences | Locally tested in actual story outcomes |
 | Archive | Categories, alternate endings, advice, lessons and consented sharing | Partial, authored recommendations and permissions exist; wider sharing and previews pending |
 | Feed | Fiction, confessions and persona data with provenance | Browser verified for workshop feed response; remaining categories and notifications pending |
-| Chronicle | Ballot prices/wages, route correction and scheduled story developments | Locally tested; historical edition navigation and wider coverage pending |
+| Chronicle | Ballot prices/wages, route correction and scheduled story developments | Locally tested historical edition data and aggregate publication counts. Browser navigation and broader coverage pending |
 | Returning play | Daily stories, votes, role challenges, goals and achievements | Partial, selected local and browser journeys |
 | Returning play | Daily confessions, moral dilemmas, debates, meme competitions and events | Partial rotation and role tasks; dedicated competitions and events pending |
-| Returning play | Weekly challenges, rankings, non-punitive streaks and cooperative events | Partial, recent active-day display; dedicated systems pending |
+| Returning play | Weekly challenges, rankings, non-punitive streaks and cooperative events | Partial, UTC weekly challenge, once-only rewards and permanent badges locally tested. Rankings and cooperative events pending |
 | Returning play | First meaningful experience in approximately 3–5 minutes | External verification pending, needs timed player checks |
 | Lifestyle | Banking, needs, work, housing, named inventory and visible furniture | Locally tested, selected browser journeys; native acceptance pending |
 | Lifestyle | Home storage, wardrobe, stress, private goals and broader metrics | Partial, core needs and role progression exist |

@@ -366,3 +366,35 @@ test('borrowed cash does not verify a wealthy persona claim', () => {
   assert.equal(Object.hasOwn(publicCard, 'loan'), false);
   assert.equal(Object.hasOwn(publicCard, 'cash'), false);
 });
+
+test('weekly progress counts different completed actions once and rolls over without losing badges', () => {
+  const game = play();
+  game.create('ari');
+  game.advance(day * 17); // Monday, December 21: Neighborhood correspondent.
+  game.enter('ari', 'press');
+  const selection = Object.fromEntries(Object.entries(STORY_PARTS).map(([part, choices]) => [part, Object.keys(choices)[0]]));
+  const publish = { selection, framing: 'fiction', key: 'weekly-story-publish' };
+  game.act('ari', 'publish-story', publish);
+  game.act('ari', 'publish-story', publish);
+  game.leave('ari');
+  game.enter('ari', 'market');
+  game.act('ari', 'story-start', { storyId: 'window-display', event: 'daily' });
+  let weekly = snapshot(game.world, 'ari', game.time()).player.progression.weekly;
+  assert.equal(weekly.criteria.filter(item => item.done).length, 1);
+  game.act('ari', 'story-evidence', { storyId: 'window-display', evidenceId: 'window-display-clue' });
+  game.act('ari', 'story-choice', { storyId: 'window-display', choiceId: 'first' });
+  game.leave('ari');
+  game.enter('ari', 'cafe');
+  const result = game.act('ari', 'npc-talk', { npcId: 'nia', choice: 'listen' });
+  weekly = result.player.progression.weekly;
+  assert.equal(weekly.complete, true);
+  assert.equal(result.player.xp, 5);
+  assert.equal(game.act('ari', 'visit').player.xp, 5);
+  game.advance(day * 7);
+  const following = snapshot(game.world, 'ari', game.time());
+  assert.equal(following.player.progression.weekly.complete, false);
+  assert.ok(following.player.progression.badges.includes(weekly.title));
+  assert.equal(following.previousEditions[0].storiesToday, 1);
+  assert.deepEqual(following.previousEditions[0].votes, { meals: 0, transit: 0 });
+  assert.equal(Object.hasOwn(following.previousEditions[0], 'ballot'), false);
+});

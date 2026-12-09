@@ -21,3 +21,7 @@ The official rules and current Devvit CLI/playtest documentation were rechecked 
 
 - https://developers.reddit.com/docs/guides/launch/launch-guide
 - https://developers.reddit.com/docs/guides/launch/feature-guide
+
+### Future release and rollback boundary
+
+Freeze judging version 0.0.4 under app `plotfolk-life` and the existing post. The post-hackathon branch is preview-only until separately authorized. Before a future upgrade, select an exact green source commit, qualify old saves and current Redis transaction behavior, and run a rehearsal in a separately authorized environment with isolated test saves. Rehearse the rollback build against saves produced by the candidate, including new curated names, wardrobe fields and private credit. The historical 0.0.4 binary predates those features and has narrower appearance validation, so redisplaying or synchronizing expanded identities after a rollback is not yet qualified. Use a compatible forward correction if the older binary would hide or invalidate new state. Keep the same app and installation identifiers and never clear either Redis namespace.

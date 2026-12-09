@@ -316,7 +316,7 @@ export function contributeClubGoal(world, actorId, { clubId, key }, now) {
       recordToday.completed = true;
       club.reputation = bounded(club.reputation + 5);
     }
-    return { clubId, goal: summary.goal, progress: recordToday.contributions.length,
+    return { clubId, goal: summary.goal, day: today, progress: recordToday.contributions.length,
       complete: recordToday.completed, policy: summary.policy };
   });
 }

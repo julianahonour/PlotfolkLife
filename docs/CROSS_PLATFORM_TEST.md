@@ -34,3 +34,13 @@ Once a test post exists, use its native expanded view in desktop Reddit, the And
 11. Bring two authorized accounts into the same public zone. Check opt-in presence, movement and reconnect, then check independent balances and private homes. Accept a friendship or visit invitation explicitly, block the other character and check that new contact is prevented. Verify access from an authorized non-owner account or with an actual judge through Admin Helper.
 
 Send one report with pass/fail beside the step numbers, the device and Reddit app versions, and screenshots for visible issues. See [the feature matrix](FEATURE_MATRIX.md) for roadmap requirements that still need implementation or separate verification.
+
+### Future candidate additions
+
+Use these checks only on an authorized installation of the future candidate. The existing judging post remains on v0.0.4.
+
+12. Create a character with an expanded name, face and accessory, turn the preview with and without reduced motion, and change the outfit at the apartment mirror. Check the City Pin after earning 30 in-game XP.
+13. At Civic Hall, open and repay a fictional credit agreement. Check the private Persona view and a separate account's view. Check the due date again after crossing UTC midnight.
+14. Follow an NPC between scheduled stops, talk, form a friendship and check a saved promise. Complete a linked story and return on the following UTC day to find the destination offer and any Chronicle follow-up.
+15. Create an invitation-only club with one account and enable discovery with the other. Confirm invite, decline, re-invite, join, steward assignment and leader transfer. Check that an unaffiliated account cannot use any of the management controls.
+16. Complete the current weekly challenge using distinct gameplay actions. Confirm the reward once and that a new UTC week preserves the badge. Read earlier Chronicle issues and verify that feed response counts reflect actual actions.

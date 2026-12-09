@@ -386,17 +386,31 @@ function neighborNotebook(body) {
   }
 }
 
-function chronicle(body) {
-  body.append(node('p', data.city.day + ' · Fictional city edition'), node('h3', data.city.headline),
-    node('p', data.city.headlineSource),
-    node('p', data.city.shifts + ' completed shifts have been recorded today.'),
-    node('p', 'The current ballot funds tomorrow’s market meals or parcel wages.'));
-  if (data.city.storiesToday) body.append(node('p', data.city.storiesToday + ' original fictional player stories were published in the in-game feed today.'));
-  if (data.city.routeCorrection) body.append(node('p', 'Corrections: Dispatch has updated route 12 to reflect the new street name.'));
-  for (const development of data.city.storyDevelopments ?? []) {
+function chronicle(body, edition = data.city) {
+  const today = edition.day === data.city.day;
+  body.append(node('p', edition.day + ' · Fictional city edition'), node('h3', edition.headline),
+    node('p', edition.headlineSource),
+    node('p', edition.shifts + ' completed shifts were recorded for this edition.'),
+    node('p', `Market meals ${edition.foodPrice} LC. Parcel wage ${edition.parcelPay} LC.`),
+    node('p', `Civic ballot: ${edition.votes.meals} for cheaper meals and ${edition.votes.transit} for higher delivery wages.`));
+  if (edition.storiesToday) body.append(node('p', edition.storiesToday + ' original fictional player stories were published in the in-game feed.'));
+  if (edition.routeCorrection) body.append(node('p', 'Corrections: Dispatch has updated route 12 to reflect the new street name.'));
+  for (const development of edition.storyDevelopments ?? []) {
     const story = STORY_DEFINITIONS.find(item => item.id === development.storyId);
     const ending = story?.endings.find(item => item.id === development.endingId);
     if (ending) body.append(node('p', `${development.type === 'chronicle-correction' ? 'Fictional correction' : 'Fictional community update'} · ${story.title}: ${ending.text}`));
+  }
+  if (today && data.previousEditions?.length) {
+    const past = node('details');
+    past.append(node('summary', 'Past editions'));
+    for (const issue of data.previousEditions) past.append(button(`Read issue from ${issue.day}`, () => {
+      venue = null;
+      open('City Chronicle', archive => {
+        chronicle(archive, issue);
+        archive.append(button('Return to today', () => phone('Today')));
+      });
+    }));
+    body.append(past);
   }
 }
 
@@ -483,11 +497,30 @@ function storyWorkshop() {
 function storyFeed(body) {
   body.append(node('p', 'Original stories made inside Plotfolk Life. These are fictional gameplay, not real Reddit posts. Visit the Chronicle office to publish your own.'));
   const stories = data.stories ?? [];
-  if (!stories.length) { body.append(node('p', 'No player stories have been published yet. The Story Workshop is open at the Chronicle office.')); return; }
+  const cityUpdate = node('details');
+  cityUpdate.append(node('summary', `City bulletin: ${data.city.headline}`));
+  chronicle(cityUpdate);
+  body.append(cityUpdate);
+  for (const club of data.communities?.clubs ?? []) if (club.myRole && club.goal.complete) {
+    body.append(node('p', `${club.title} reached its shared fictional goal today.`));
+  }
+  if (data.storyOffers?.length) body.append(button('See opportunities at this location', () => phone('Stories')));
+  if (!stories.length) body.append(node('p', 'No player stories have been published yet. Visit the Story Workshop at the Chronicle office.'));
   for (const story of stories) {
     const article = node('article');
     article.className = 'feed-story';
     article.append(node('h3', story.title), node('p', story.label + ' by ' + story.authorName), node('p', story.body));
+    const responses = Object.entries(story.responses ?? {}).flatMap(([type, choices]) =>
+      Object.entries(choices).filter(([, total]) => total > 0)
+        .map(([choice, total]) => `${STORY_RESPONSES[type]?.[choice] ?? choice}: ${total}`));
+    if (responses.length) {
+      const discussion = node('details');
+      discussion.append(node('summary', 'Fictional community responses'));
+      const list = node('ul');
+      for (const response of responses) list.append(node('li', response));
+      discussion.append(list);
+      article.append(discussion);
+    }
     if (story.claimStatus === 'unverified-in-world') article.append(node('p', 'This game-event claim has no attached fictional evidence.'));
     if (story.followup) article.append(node('p', 'Follow-up: ' + story.followup.text));
     const type = catalogSelect('Respond with', Object.fromEntries(Object.keys(STORY_RESPONSES).map(key => [key, key[0].toUpperCase() + key.slice(1)])));
@@ -753,6 +786,12 @@ function phone(initialTab = 'Today') {
         chronicle(detail);
         detail.append(node('p', (player.progression.done ? 'Completed: ' : 'Today’s goal: ') + player.progression.objective),
           node('p', 'Active in the past week: ' + player.progression.daysInLastWeek + ' days.'));
+        const weekly = player.progression.weekly;
+        detail.append(node('h3', 'This UTC week: ' + weekly.title));
+        const goals = node('ul');
+        for (const criterion of weekly.criteria) goals.append(node('li', (criterion.done ? 'Done: ' : '') + criterion.label));
+        detail.append(goals);
+        if (weekly.complete) detail.append(node('p', 'Weekly challenge complete. You earned 5 experience.'));
         if (player.progression.badges.length) detail.append(node('p', 'Achievements: ' + player.progression.badges.join(', ')));
         detail.append(node('p', player.job?.kind === 'delivery'
           ? 'Active parcel: ' + city.find(site => site.id === player.job.target).name
