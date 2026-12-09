@@ -15,6 +15,12 @@ test('open the post, create a character, enter the café, work and reload', asyn
   await page.getByRole('button', { name: 'Move in' }).click();
   await expect(page.locator('#world')).toHaveAttribute('data-renderer', primaryRenderer);
   await expect(page.locator('#place')).toHaveText('Juniper Square');
+  const mapBounds = await page.locator('#map').boundingBox();
+  for (const marker of await page.locator('#map [data-site]').all()) {
+    const bounds = await marker.boundingBox();
+    expect(bounds.x).toBeGreaterThanOrEqual(mapBounds.x);
+    expect(bounds.x + bounds.width).toBeLessThanOrEqual(mapBounds.x + mapBounds.width);
+  }
   await page.screenshot({ path: info.outputPath('city.png') });
 
   const touch = !info.project.name.startsWith('desktop');

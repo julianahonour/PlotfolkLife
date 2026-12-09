@@ -1,8 +1,12 @@
 # Development checkpoint and shutdown recovery
 
+The release continuation fixed the minimap label and kept the full venue name for assistive technology. Both targeted Chromium journeys passed at 390px and 768px, including marker bounds, café wages and save reload. Screenshots were inspected. The 61 Node tests, production build and bundle report passed. Devvit preflight confirmed the original app under u/juliesop, v0.0.3 installed, and Admin Helper v0.0.6 present. The final-code CI run gates promotion and the native upgrade.
+
 ## Main-PC integration checkpoint, December 8, 2026
 
 The café race correction passed four repeated full 3D café journeys on the frozen build: desktop-1280 twice and mobile-390 twice (2.8 minutes, 4/4). Each journey checked saved intermediate ingredients, wage payment and reload. `npm test` passed 61/61, `npm run build` and `git diff --check` passed. The complete nine-layout browser matrix and final-code CI remain outstanding. Reddit v0.0.3 remains installed.
+
+Checkpoint `b425fd3f65dbde7cf14639540017555595cddc86` was pushed and remote SHA verified. [GitHub Actions run 48157374846](https://github.com/julianahonour/PlotfolkLife/actions/runs/48157374846) succeeded on that exact source: Node suite, build, bundle report and all nine browser projects, with 38 passes and 34 intentional skips. A local all-project run was externally terminated (exit 143) after all eight desktop-1280 cases passed; it is not counted as a complete local pass. Local 768px touch verification and CI screenshot review are underway. Native v0.0.3 remains installed pending main promotion and native preflight.
 
 Fetched `origin/checkpoint/plotfolk-development` at `9e7b034b9fbe962196e10772c36ff0964b77e665`; `origin/main` remains `3e183a2`. The seven pre-existing main-PC edits were preserved in Git stash `main-PC uncommitted work before checkpoint recovery`. Restored its CI and café browser corrections on the checkpoint branch; the Redis correction already existed there. The stash remains available for review and was not dropped.
 

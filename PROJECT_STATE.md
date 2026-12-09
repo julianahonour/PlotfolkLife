@@ -1,6 +1,10 @@
 # Project state
 
+The release continuation fixed the minimap label and kept the full venue name for assistive technology. Both targeted Chromium journeys passed at 390px and 768px, including marker bounds, café wages and save reload. Screenshots were inspected. The 61 Node tests, production build and bundle report passed. Devvit preflight confirmed the original app under u/juliesop, v0.0.3 installed, and Admin Helper v0.0.6 present. The final-code CI run gates promotion and the native upgrade.
+
 **Current verification, December 8:** The corrected café journey passed 4/4 repeated Chromium runs at 1280 and 390 CSS pixels; all checked ingredient state, wages and reload. Node suite 61/61 and build passed. Full nine-layout matrix and final-code CI are next. Native Reddit still runs v0.0.3.
+
+**Release gate update:** `b425fd3` has a successful GitHub Actions run [48157374846](https://github.com/julianahonour/PlotfolkLife/actions/runs/48157374846), including 38 passed and 34 intentionally skipped browser cases across all nine layouts. A local full run ended with external signal 143 after eight passing 1280 cases; the 768px project is being checked separately. Installed Reddit v0.0.3 is unchanged.
 
 ## Main-PC continuation, December 8, 2026
 

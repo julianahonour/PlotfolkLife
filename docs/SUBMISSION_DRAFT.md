@@ -2,10 +2,12 @@
 
 **Tagline:** Everyone has a story. Live yours.
 
+The published submission window closed December 9, 2026 at 02:00 UTC. This draft is retained for the project record. See the [official rules](https://redditgameofday2026.devpost.com/rules) and [release record](../PROJECT_STATE.md).
+
 - **App listing:** https://developers.reddit.com/apps/plotfolk-life
 - **Test subreddit:** https://www.reddit.com/r/plotfolk_life_dev/
 - **Playable Interactive Post:** https://www.reddit.com/r/plotfolk_life_dev/comments/1yfymw9/plotfolk_life_everyone_has_a_story_live_yours/
-**Source:** https://github.com/julianahonour/PlotfolkLife
+- **Source:** https://github.com/julianahonour/PlotfolkLife
 
 ## Inspiration
 

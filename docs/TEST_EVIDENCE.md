@@ -1,5 +1,13 @@
 # Test evidence
 
+The release continuation fixed the minimap label and kept the full venue name for assistive technology. Both targeted Chromium journeys passed at 390px and 768px, including marker bounds, café wages and save reload. Screenshots were inspected. The 61 Node tests, production build and bundle report passed. Devvit preflight confirmed the original app under u/juliesop, v0.0.3 installed, and Admin Helper v0.0.6 present. The final-code CI run gates promotion and the native upgrade.
+
+## December 8 final candidate checks
+
+- Checkpoint `b425fd3f65dbde7cf14639540017555595cddc86` was pushed and the remote branch SHA matched. The café transaction race correction passed four repeated full Chromium journeys, two desktop-1280 and two mobile-390, with saved intermediate ingredients, wages and reload checked in every run. `npm test` passed 61/61; `npm run build` and `git diff --check` passed. A nine-layout matrix and matching GitHub Actions run are in progress; neither is counted as a pass yet.
+- [CI run 48157374846](https://github.com/julianahonour/PlotfolkLife/actions/runs/48157374846) succeeded on exact source commit `b425fd3`: 61 Node tests, production build, bundle report and nine Playwright projects (38 pass, 34 intentional skips). A separate local all-project process received external signal 143 after eight desktop-1280 cases had passed, so it is recorded as interrupted rather than passed. A separate local 768px run and screenshot inspection are underway.
+- Devvit CLI confirms the original app ID under `u/juliesop` and installed v0.0.3 on `plotfolk_life_dev`. The native installation has not yet been upgraded. Current app screenshots are local software-rendered Chromium evidence; a physical-device and genuine two-account Realtime check remain open.
+
 ## Main-PC integrated candidate, December 8, 2026
 
 - Fetched and reconciled recovery branch `9e7b034`; preserved main-PC uncommitted work in a Git stash. The latest pushed integration checkpoints are `6586d01`, `aff9e48` and `b01f212`. The original `switchyard:world` and `switchyard:presence:v1` keys and installed v0.0.3 remain unchanged.

@@ -1,6 +1,10 @@
 # Resume Plotfolk Life from the recovered implementation
 
+The release continuation fixed the minimap label and kept the full venue name for assistive technology. Both targeted Chromium journeys passed at 390px and 768px, including marker bounds, café wages and save reload. Screenshots were inspected. The 61 Node tests, production build and bundle report passed. Devvit preflight confirmed the original app under u/juliesop, v0.0.3 installed, and Admin Helper v0.0.6 present. The final-code CI run gates promotion and the native upgrade.
+
 **Immediate next step:** The café race fix passed four focused full 3D journeys (desktop-1280 and mobile-390, two each); Node 61/61 and build passed. Push this worktree to `checkpoint/plotfolk-development`, verify remote SHA, then run the full nine-layout browser matrix without rebuilding assets mid-run. Installed Reddit v0.0.3 remains untouched.
+
+**Verified candidate:** `b425fd3` matched the remote checkpoint branch and [CI run 48157374846](https://github.com/julianahonour/PlotfolkLife/actions/runs/48157374846) passed 61 Node tests, build and the complete nine-layout browser matrix (38 pass, 34 intentional skips). A local long matrix was externally terminated after eight desktop-1280 passes. Finish local 768px and CI screenshot inspection, commit documentation evidence, then promote safely to main and run native preflight. The installed v0.0.3 is still the fallback.
 
 **Newest main-PC continuation:** Work on `checkpoint/plotfolk-development`, fetched from remote `9e7b034`. Pre-existing main-PC edits are preserved in stash `main-PC uncommitted work before checkpoint recovery`; do not drop it until reconciled. Current uncommitted work adds CI/café corrections and integrates story, role and virtual club modules into server/game/client. Focused integration tests passed 6/6, production build passed, and desktop-1440 café passed. Finish the running focused browser matrix, run full Node/browser checks, inspect screenshots, then commit/push and verify remote SHA. Keep existing Reddit v0.0.3 installed until a verified candidate is ready.
 

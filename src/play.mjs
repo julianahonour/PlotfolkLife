@@ -897,7 +897,7 @@ board.addEventListener('click', event => {
 });
 
 for (const site of city) {
-  const mark = node('span', site.name.split(' ')[0]);
+  const mark = node('span', site.id === 'commons' ? 'Club' : site.name.split(' ')[0]);
   mark.dataset.site = site.id;
   mark.tabIndex = 0;
   mark.setAttribute('role', 'button');
@@ -907,7 +907,7 @@ for (const site of city) {
     event.preventDefault();
     mark.click();
   });
-  mark.style.left = (site.x + 25) * 2 + '%';
+  mark.style.left = `clamp(14px, ${(site.x + 25) * 2}%, 100% - 14px)`;
   mark.style.top = (site.z + 27) / 54 * 100 + '%';
   board.append(mark);
 }
