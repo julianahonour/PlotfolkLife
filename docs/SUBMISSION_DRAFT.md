@@ -21,6 +21,8 @@ The Story Workshop composes original labelled fiction for an in-game feed. Playe
 
 The eight current venue districts are Thread Square, Persona Hills, Mystery District, Story Quarter, Drama Court, Meme and Gaming District, Lurker Village and Community District. All eight have walkable 3D interiors and in-game interactions. Gameplay includes desktop controls, touch controls, adaptive graphics and a Canvas compatibility mode.
 
+The game has 1,536 curated first-name and surname combinations, eight virtual club topics, ten role activities, and three paid shift types. The authored catalogue has 40 definitions, including 12 arcs. The integrated story engine serves 38 of those definitions, including ten arcs, and the original jacket and delivery engines serve the other two arcs. Browser tests cover selected story journeys. The complete release evidence and open requirements are recorded in the [feature matrix](FEATURE_MATRIX.md).
+
 ## How we built it
 
 The client uses Three.js and Vite. Devvit Web hosts the Interactive Post and Hono API. Reddit Redis stores the versioned world, private players and shared civic state through watched transactions. Devvit Scheduler rolls daily content, and Devvit Realtime relays public-zone avatars. Curated names and structured fictional content avoid publishing unreviewed free text. Node and Playwright tests cover core actions and responsive journeys. The original save keys and installed app identity are preserved.
@@ -31,6 +33,6 @@ The first native release exposed a Devvit Redis transaction getter behavior that
 
 ## Current verification before submission
 
-The user verified v0.0.3 character creation, 3D entry and refresh on desktop and a physical phone. The larger integrated candidate is on `checkpoint/plotfolk-development` and awaits final browser, CI and native release checks. The private test subreddit has Devvit Admin Helper installed, but independent judge access is unverified. Do not submit this draft as if the integrated candidate were already installed. Update the exact commit, installed version, CI run, screenshots and honest feature counts after release verification.
+The existing subreddit runs Plotfolk Life v0.0.4 from commit `9851fcadd02b5163a7a9eb35a88b75176d7877ba`. The release passed 61 Node tests and 38 browser cases across nine layouts. Devvit Admin Helper v0.0.6 is installed for judge access. Authenticated gameplay on v0.0.4 and judge access still need direct checks. The user previously verified character creation, 3D entry and refresh on v0.0.3. See [release CI](https://github.com/julianahonour/PlotfolkLife/actions/runs/48268703116), [mobile screenshot](evidence/release-mobile-390-city.png) and the [native checklist](CROSS_PLATFORM_TEST.md).
 
 **Video:** Optional under the official rules. If ready, use actual game footage and one natural professional male narrator, opening with the product premise in the first five seconds. Keep it under one minute and host it publicly on a permitted platform. Do not delay the playable submission for the video.

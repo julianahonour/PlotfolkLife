@@ -1,5 +1,8 @@
 # Development checkpoint and shutdown recovery
 
+Devvit v0.0.4 was uploaded and installed in place on December 9, 2026 from source commit `9851fcadd02b5163a7a9eb35a88b75176d7877ba`. [Final source CI](https://github.com/julianahonour/PlotfolkLife/actions/runs/48268703116) passed all 61 Node tests, the build, the bundle report and all nine browser layouts (38 passed, 34 intentional skips). Devvit independently listed v0.0.4 and Admin Helper v0.0.6 on the existing `plotfolk_life_dev` subreddit. The app ID, post ID `1yfymw9`, save schema and both Redis namespaces were preserved. Authenticated v0.0.4 gameplay, cross-device saves, two-account Realtime and judge sign-in remain open. Use the consolidated native checklist in `docs/CROSS_PLATFORM_TEST.md`.
+
+
 The release continuation fixed the minimap label and kept the full venue name for assistive technology. Both targeted Chromium journeys passed at 390px and 768px, including marker bounds, café wages and save reload. Screenshots were inspected. The 61 Node tests, production build and bundle report passed. Devvit preflight confirmed the original app under u/juliesop, v0.0.3 installed, and Admin Helper v0.0.6 present. The final-code CI run gates promotion and the native upgrade.
 
 ## Main-PC integration checkpoint, December 8, 2026
