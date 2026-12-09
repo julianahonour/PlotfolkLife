@@ -346,7 +346,11 @@ function chronicle(body) {
     node('p', 'The current ballot funds tomorrow’s market meals or parcel wages.'));
   if (data.city.storiesToday) body.append(node('p', data.city.storiesToday + ' original fictional player stories were published in the in-game feed today.'));
   if (data.city.routeCorrection) body.append(node('p', 'Corrections: Dispatch has updated route 12 to reflect the new street name.'));
-
+  for (const development of data.city.storyDevelopments ?? []) {
+    const story = STORY_DEFINITIONS.find(item => item.id === development.storyId);
+    const ending = story?.endings.find(item => item.id === development.endingId);
+    if (ending) body.append(node('p', `${development.type === 'chronicle-correction' ? 'Fictional correction' : 'Fictional community update'} · ${story.title}: ${ending.text}`));
+  }
 }
 
 function renderArchive(body) {
@@ -506,6 +510,7 @@ function storyPage(body) {
     body.append(section);
   }
   for (const offer of data.storyOffers ?? []) {
+    if (offer.follows) body.append(node('p', `Follow-up to ${offer.follows}`));
     body.append(button(`Begin ${offer.title}`, async () => {
       if (await transact('story-start', { storyId: offer.id, event: offer.event })) phone('Stories');
     }));

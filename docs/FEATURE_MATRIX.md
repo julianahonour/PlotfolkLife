@@ -29,3 +29,69 @@ Statuses refer to evidence, not intent. **Implemented** means source exists with
 | Reporting, blocking and deletion | `src/communities.mjs`, `src/game.mjs`: server-enforced club reports, friendship blocks, opt-in discovery, privacy and player erase; local integration tests | tested locally | Native two-account authorization and deletion verification |
 | README, demo, submission | `README.md`, `docs/SUBMISSION_DRAFT.md`, storyboard | implemented | Update verified claims; authentic MP4 and manual approval |
 | Conventional vehicles, schooling, business | Historical directive only | optional | Add only when they strengthen Reddit-first loops |
+
+## Post-hackathon acceptance audit
+
+Each item below has a separate acceptance target. Use **Not implemented**, **Partial**, **Implemented**, **Locally tested**, **Browser verified**, **Native Reddit verified**, **External verification pending** and **Optional** as evidence levels. Browser verification refers to the stated build and flow only. The v0.0.4 installation confirms the version and post, while direct gameplay evidence on Reddit is still limited to previously reported v0.0.3 entry and reload. The post-hackathon branch is a local/browser candidate.
+
+| Area | Acceptance target | Evidence level and remaining proof |
+| --- | --- | --- |
+| Identity | Create, randomize and rename without changing save identity | Browser verified on v0.0.4 source, native pending |
+| Identity | Expanded curated name catalogue or moderated player-defined aliases | Partial, curated 48 × 32 shipped |
+| Identity | Skin, outfit, hair and live 3D preview | Browser verified on v0.0.4 source for starter options |
+| Identity | Faces, accessories, more hairstyles, wardrobe changes and unlocks | Not implemented |
+| Identity | Background advantages, disadvantages, personalities, aspirations and opportunities | Partial, resource and aspiration data exist, dedicated story hooks and effects pending |
+| Identity | Evolving or combined social roles | Partial, one active role can switch with skills retained |
+| Fake Life | Public persona and private finances, truthful and aspirational play | Locally tested through persona actions |
+| Fake Life | Rental agreement, deadlines and visible possessions | Partial, jacket renewal and apartment rent work |
+| Fake Life | Scheduled debt, loans, repayments, private obligation ledger | Not implemented |
+| Fake Life | Conflicting claims, fictional evidence, suspicion, confession, recovery | Partial, evidence checks and Nia reconciliation tested |
+| Fake Life | Fictional following and community or NPC reactions beyond Nia | Not implemented |
+| Fake Stories | Sixteen categories, composition, preview, safe anonymous attribution | Browser verified for selected Workshop publication and response |
+| Fake Stories | Multiple endings, contradictory retellings, predictions, participant motives | Partial, structured components, framings and author twists exist |
+| Fake Stories | Reactions, advice, questions, theory, challenge and verdict | Locally tested for existing structured responses |
+| Fake Stories | Physical evidence discovery and credible verdicts for Workshop stories | Partial, server evidence and fact-checking exist, richer case paths pending |
+| Story engine | 38 recovered stories, ten recovered arcs and every reachable ending | Locally tested across 136 action paths with seeded prerequisites; selected browser journeys only |
+| Story engine | Original jacket and route arcs and their four outcomes | Locally tested through both resolutions of each arc |
+| Story engine | Prerequisites, location gates, evidence, cooldown, replay and save round-trip | Locally tested, end-to-end acquisition of every prerequisite pending |
+| Story engine | Cross-story follow-ups, next UTC day effects and corrections | Locally tested for linked offer and scheduler; authored economic, NPC and relationship outcomes are partial |
+| Roles | Moderator, Investigator, Memelord, Debater, Advice Giver, Gamer, Organizer, Collector, Lurker, Fact Checker | Locally tested for ten distinct loops; some loops have browser checks |
+| Roles | Storyteller, Confessor, Drama Detective, Theory Builder, Wholesome Contributor | Partial as related gameplay for some; no distinct selectable roles |
+| Roles | Celebrity, Karma Farmer, Journalist, Niche Expert and AMA Host | Not implemented as distinct roles |
+| Roles | Fake Millionaire, Content Creator, Researcher, Plot Twist Creator, Relationship Enthusiast, Revenge Storyteller and Hustler | Partial as background or related gameplay for some; distinct loops pending |
+| Districts | Thread Square plaza and public debates | Partial, functional café, plaza and story clues |
+| Districts | Persona Hills luxury rentals and celebrity life | Partial, functional market and Persona Booth |
+| Districts | Mystery District interviews and evidence offices | Partial, depot and physical investigation clues |
+| Districts | Story Quarter confession venue, workshop and archive | Partial, workshop and archive exist at the Chronicle |
+| Districts | Drama Court hearings and evidence-based verdicts | Partial, Civic Hall voting and moderator/debate tasks |
+| Districts | Meme and Gaming competitions and cooperative play | Partial, browser verified arcade interior and one activity |
+| Districts | Lurker Village home storage and quieter social progression | Partial, working private home, needs and observation role |
+| Districts | Community District clubhouses, studios and social events | Partial, browser verified Commons and existing club controls |
+| Navigation | Eight usable venues, collision, paths and landmarks | Locally tested all eight rooms, selected browser routes; progressive districts pending |
+| NPCs | Original NPC personalities, occupations, interests, goals and routines | Partial, authored dialogue and stationary venue characters |
+| NPCs | Physical routes, schedules and memories | Not implemented as a general system |
+| NPCs | Trust, betrayal, rivalries, promises and reconciliation | Partial, Nia progression and selected story outcomes |
+| NPCs | NPC romance, consent, shared activities and relationship histories | Partial, one authored romance arc; persistent relationship loop pending |
+| Communities | Create, join, leave, roles, promotion, reports and consent | Locally tested server paths and partial client support |
+| Communities | Client invitations, role changes and review queue | Partial, some actions currently server-only |
+| Communities | Cooperative investigations/gaming, elections, social events and shared projects | Partial, evidenced contribution goals and improvement ballots |
+| Multiplayer | Realtime presence, interpolation, budgets and zone cleanup | Locally tested; two authenticated Reddit accounts and latency pending |
+| Multiplayer | Independent saves, friendships, home consent and blocking | Locally tested consent and data projection; physical client visiting and native isolation pending |
+| Archive | Completed fictional histories and related authored experiences | Locally tested in actual story outcomes |
+| Archive | Categories, alternate endings, advice, lessons and consented sharing | Partial, authored recommendations and permissions exist; wider sharing and previews pending |
+| Feed | Fiction, confessions and persona data with provenance | Browser verified for workshop feed response; remaining categories and notifications pending |
+| Chronicle | Ballot prices/wages, route correction and scheduled story developments | Locally tested; historical edition navigation and wider coverage pending |
+| Returning play | Daily stories, votes, role challenges, goals and achievements | Partial, selected local and browser journeys |
+| Returning play | Daily confessions, moral dilemmas, debates, meme competitions and events | Partial rotation and role tasks; dedicated competitions and events pending |
+| Returning play | Weekly challenges, rankings, non-punitive streaks and cooperative events | Partial, recent active-day display; dedicated systems pending |
+| Returning play | First meaningful experience in approximately 3–5 minutes | External verification pending, needs timed player checks |
+| Lifestyle | Banking, needs, work, housing, named inventory and visible furniture | Locally tested, selected browser journeys; native acceptance pending |
+| Lifestyle | Home storage, wardrobe, stress, private goals and broader metrics | Partial, core needs and role progression exist |
+| Security | Context auth, bounded writes, replay, Redis conflicts and migration | Locally tested; per-advisory dependency exposure and live transaction verification pending |
+| Security | Private projections, consent, deletion, moderation and anti-abuse | Partial, tested community checks; review across all feed and visibility surfaces pending |
+| Visuals | Character models, original environments, HUD, minimap and responsive input | Browser verified on baseline; richer geometry, motion, lighting, feedback, audio and interaction UI pending |
+| Performance | Bundle size, WebGL recovery, adaptive graphics, reduced motion | Browser verified on baseline; device FPS, memory, draw calls, network and load benchmarks pending |
+| Native acceptance | Existing v0.0.4 account/save, physical devices, judges and two-account checks | External verification pending, use consolidated checklist |
+| Trailer | Authentic footage, narration, captions, rendered and checked MP4 | Not implemented, storyboard exists |
+| Release | Verified source, asset provenance, README, rollback and handoff | Partial, immutable judging release history preserved; future candidate pending |
+| Conventional simulation | Full vehicles, schools and generic businesses | Optional |

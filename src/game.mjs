@@ -3,7 +3,7 @@ import { progressionView, recordProgress } from './progression.mjs';
 import { createStoryFeed, publishStory, respondToStory, addStoryFollowup, publicStory, StoryInputError } from './fake-stories.mjs';
 import { presentPersona, checkPersonaClaim, reconcilePersona, publicPersona, privateReality, PersonaError } from './fake-life.mjs';
 import { experienceArchive } from './archive.mjs';
-import { storyOpportunities, startStory, inspectStoryEvidence, chooseStory, processStoryEffects, StoryEngineError } from './story-engine.mjs';
+import { storyOpportunities, startStory, inspectStoryEvidence, chooseStory, processStoryEffects, precedingStory, StoryEngineError } from './story-engine.mjs';
 import { ROLE_DEFINITIONS, roleChallenge, roleView, selectRole, performRoleActivity, RoleActivityError } from './role-activities.mjs';
 import { ensureCommunities, registerCommunityHandle, communityView, resolvePublicHandle, createClub, joinClub, leaveClub, contributeClubGoal, proposeImprovement, voteImprovement, setCommunityPrivacy, reportVirtualClub, requestFriendship, answerFriendship, blockCharacter, unblockCharacter, inviteHomeVisit, answerHomeVisit, inviteClub, setClubRole, clubReviewQueue, resolveVirtualReport, eraseCommunityPlayer, CommunityError } from './communities.mjs';
 import { city, backgrounds, validFictionalName, skins, outfits, aspirations, recipes, dailyKey, dayIndex, target } from './map.mjs';
@@ -31,6 +31,7 @@ export function cityState(world, now) {
   return {
     day, policy, routeCorrection: !!world.days[yesterday]?.routeCorrection, votes: current?.votes ?? { meals: 0, transit: 0 }, shifts: current?.shifts ?? 0,
     storiesToday, communityStories: current?.communityStories ?? [], storyCorrections: current?.storyCorrections ?? [],
+    storyDevelopments: current?.storyDevelopments ?? [],
     headlineSource: policy ? 'Shared fictional ballot outcome' : 'Authored fictional city setting',
     foodPrice: policy === 'meals' ? 3 : 7,
     parcelPay: policy === 'transit' ? 24 : 18,
@@ -53,11 +54,13 @@ export function snapshot(world, id, now) {
   delete view.requests;
   view.progression = progressionView(view);
   delete view.activity;
-  const location = view.inside ?? 'street';
-  const events = ['daily', 'investigate', 'visit', 'read', 'help', 'publish', 'buy', 'rent', 'vote', 'work', 'delivery'];
-  const storyOffers = events.flatMap(event => storyOpportunities(view, world, now, event, Infinity))
-    .filter(story => story.trigger.location === location)
-    .slice(0, 8).map(story => ({ id: story.id, title: story.title, event: story.trigger.event, theme: story.theme }));
+  const events = ['follow-up', 'daily', 'investigate', 'visit', 'read', 'help', 'publish', 'buy', 'rent', 'vote', 'work', 'delivery'];
+  const offers = new Map();
+  for (const event of events) for (const story of storyOpportunities(view, world, now, event, Infinity)) {
+    if (!offers.has(story.id)) offers.set(story.id, { id: story.id, title: story.title, event, theme: story.theme,
+      ...(event === 'follow-up' ? { follows: precedingStory(view, story, now).title } : {}) });
+  }
+  const storyOffers = [...offers.values()].slice(0, 8);
   const roles = roleView(view, world, now);
   const roleTask = roles.active ? roleChallenge(roles.active, now) : null;
   const communitiesInitialized = Boolean(world.communities);
@@ -391,6 +394,7 @@ export function apply(world, id, action, now) {
         at(player, 'cafe');
         requireThat(player.story === 'overdue', 'There’s no overdue rental to discuss.');
         requireThat(['return', 'keep'].includes(action.choice), 'Choose a response.');
+        player.jacketResolvedDay = state.day;
         if (action.choice === 'return') {
           player.showpiece = false;
           player.clout = Math.max(0, player.clout - 8);

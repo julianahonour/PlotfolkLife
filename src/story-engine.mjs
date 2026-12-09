@@ -72,9 +72,22 @@ function cooldownReady(state, definition, now) {
   const last = state.history.find(entry => entry.storyId === definition.id);
   return !last || Date.parse(dayKey(now)) - Date.parse(last.day) >= definition.cooldownDays * 86_400_000;
 }
+export function precedingStory(player, definition, now) {
+  const legacy = [
+    { storyId: 'jacket-truth', day: player.jacketResolvedDay },
+    { storyId: 'duplicated-route', day: player.routeStory?.resolvedDay },
+  ];
+  const source = [...(player.storyEngine?.history ?? []), ...legacy].find(entry =>
+    entry.day && entry.day < dayKey(now) && byId.get(entry.storyId)?.links.includes(definition.id));
+  return source ? byId.get(source.storyId) : null;
+}
+
 function triggerReady(definition, player, world, event, now) {
-  return definition.trigger.event === event && definition.trigger.location === location(player) &&
-    definition.prerequisites.every(token => prerequisiteMet(token, player, world, now));
+  if (definition.trigger.location !== location(player) ||
+      !definition.prerequisites.every(token => prerequisiteMet(token, player, world, now))) return false;
+  return event === 'follow-up'
+    ? Boolean(precedingStory(player, definition, now))
+    : definition.trigger.event === event;
 }
 
 // A small deterministic daily rotation keeps physical venues readable. The
@@ -136,21 +149,22 @@ function applyImmediate(player, outcome) {
   }
 }
 
-function schedule(world, definition, outcome, active, now) {
+function schedule(world, definition, outcome, now) {
   const matching = definition.followupEffects.filter(effect => effect.onEnding === outcome.id &&
-    ['community-next-day', 'chronicle-correction', 'archive-outcome'].includes(effect.type));
+    ['community-next-day', 'chronicle-correction'].includes(effect.type));
   if (!matching.length) return;
+  const dueDay = nextDay(dayKey(now));
   world.storyEffects ??= { pending: [], applied: [] };
-  requireThat(Array.isArray(world.storyEffects.pending) && Array.isArray(world.storyEffects.applied) &&
-    world.storyEffects.pending.length + matching.length <= MAX_PENDING, 'The community story queue is full.');
-  for (const effect of matching) {
-    // Private archive outcomes are already recorded in the character history;
-    // only shared consequences enter the world queue.
-    if (effect.type === 'archive-outcome') continue;
-    const id = `${active.startedAt}:${definition.id}:${outcome.id}:${effect.type}`;
-    world.storyEffects.pending.push({ id, dueDay: nextDay(dayKey(now)), storyId: definition.id,
-      endingId: outcome.id, type: effect.type });
-  }
+  const { pending, applied } = world.storyEffects;
+  requireThat(Array.isArray(pending) && Array.isArray(applied), 'The community story queue is unavailable.');
+  // One Chronicle development per authored outcome and edition, even when
+  // several players reach that outcome independently.
+  const effects = matching.map(({ type }) => ({
+    id: `${Date.parse(dueDay)}:${definition.id}:${outcome.id}:${type}`,
+    dueDay, storyId: definition.id, endingId: outcome.id, type,
+  })).filter(effect => !pending.some(item => item.id === effect.id) && !applied.includes(effect.id));
+  requireThat(pending.length + effects.length <= MAX_PENDING, 'The community story queue is full.');
+  pending.push(...effects);
 }
 
 export function chooseStory(player, world, { storyId, choiceId, key }, now) {
@@ -170,8 +184,8 @@ export function chooseStory(player, world, { storyId, choiceId, key }, now) {
       'Inspect the game-world evidence before deciding.');
     const outcome = definition.endings.find(item => item.id === choice.ending);
     requireThat(outcome, 'This fictional ending is unavailable.');
+    schedule(world, definition, outcome, now);
     applyImmediate(player, outcome);
-    schedule(world, definition, outcome, active, now);
     const history = { storyId, title: definition.title, theme: definition.theme, endingId: outcome.id,
       outcome: outcome.text, day: dayKey(now), startedDay: active.startedDay, at: now,
       evidence: [...active.evidence], choices: [...active.choices, { stage: stage.id, choiceId }] };
@@ -211,11 +225,15 @@ export function processStoryEffects(world, now) {
       dayKey(Date.parse(effect.dueDay)) === effect.dueDay, 'Unsafe scheduled story effect.');
     if (state.applied.includes(effect.id)) continue;
     if (effect.dueDay > today) { remaining.push(effect); continue; }
-    const edition = world.days[today] ??= { ballot: {}, votes: { meals: 0, transit: 0 }, shifts: 0 };
+    const edition = world.days[effect.dueDay] ??= { ballot: {}, votes: { meals: 0, transit: 0 }, shifts: 0 };
     const field = effect.type === 'community-next-day' ? 'communityStories' : 'storyCorrections';
     edition[field] ??= [];
     requireThat(Array.isArray(edition[field]), 'The community edition is unavailable.');
     if (!edition[field].includes(effect.storyId)) edition[field].push(effect.storyId);
+    edition.storyDevelopments ??= [];
+    if (!edition.storyDevelopments.some(item => item.storyId === effect.storyId && item.endingId === effect.endingId && item.type === effect.type)) {
+      edition.storyDevelopments.push({ storyId: effect.storyId, endingId: effect.endingId, type: effect.type });
+    }
     state.applied.push(effect.id);
     applied++;
   }

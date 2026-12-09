@@ -146,3 +146,81 @@ test('each recovered story definition can become a real location-based opportuni
     assert.ok(offered.some(story => story.id === definition.id), `${definition.id} is reachable at its venue`);
   }
 });
+
+function* storyPaths(story, stageId = story.start, path = []) {
+  const stage = story.stages.find(item => item.id === stageId);
+  for (const choice of stage.choices) {
+    const next = [...path, { stage, choice }];
+    if (choice.ending) yield next;
+    else yield* storyPaths(story, choice.next, next);
+  }
+}
+
+test('every recovered story path finishes through game actions and survives save round-trip', () => {
+  let paths = 0;
+  for (const story of STORY_DEFINITIONS.filter(item => item.implementation === 'manifest-only')) {
+    const endings = new Set();
+    for (const path of storyPaths(story)) {
+      let world = createWorld();
+      const id = 't2_one';
+      create(world, id);
+      // Seed established game prerequisites. Traversal, evidence, choices and
+      // outcomes below use the same game actions as the client.
+      Object.assign(world.players[id], {
+        story: 'overdue', showpiece: true, completed: ['cafe', 'delivery'],
+        voted: '2026-12-08', clout: 20, trust: 30, credibility: 60,
+      });
+      rollCity(world, now - 86400000);
+      let time = now;
+      const act = (type, details) => action(world, id, type, details, time += 1100);
+      const travel = destination => {
+        const current = world.players[id].inside ?? 'street';
+        if (current === destination) return;
+        if (current !== 'street') act('leave');
+        if (destination !== 'street') act('enter', { site: destination });
+      };
+      travel(story.trigger.location);
+      assert.ok(snapshot(world, id, time).storyOffers.some(offer => offer.id === story.id), story.id);
+      act('story-start', { storyId: story.id, event: story.trigger.event });
+      for (const clue of story.evidence) {
+        travel(clue.location);
+        act('story-evidence', { storyId: story.id, evidenceId: clue.id });
+      }
+      world = JSON.parse(JSON.stringify(world));
+      for (const { stage, choice } of path) {
+        travel(stage.location);
+        act('story-choice', { storyId: story.id, choiceId: choice.id });
+      }
+      const final = snapshot(JSON.parse(JSON.stringify(world)), id, time);
+      const ending = path.at(-1).choice.ending;
+      assert.equal(final.player.storyEngine.history[0]?.endingId, ending, story.id);
+      assert.ok(final.archive.some(entry => entry.outcome === story.endings.find(item => item.id === ending).text), story.id);
+      assert.equal(final.player.storyEngine.active[story.id], undefined);
+      endings.add(ending);
+      paths++;
+    }
+    assert.deepEqual([...endings].sort(), story.endings.map(item => item.id).sort(), story.id);
+  }
+  assert.equal(paths, 136);
+});
+
+test('a completed story creates a location-based follow-up on the next day', () => {
+  const world = createWorld();
+  create(world, 't2_one');
+  action(world, 't2_one', 'enter', { site: 'market' }, now + 1100);
+  action(world, 't2_one', 'story-start', { storyId: 'market-mentor', event: 'daily' }, now + 2200);
+  const clue = STORY_DEFINITIONS.find(item => item.id === 'market-mentor').evidence[0];
+  action(world, 't2_one', 'story-evidence', { storyId: 'market-mentor', evidenceId: clue.id }, now + 3300);
+  action(world, 't2_one', 'story-choice', { storyId: 'market-mentor', choiceId: 'first' }, now + 4400);
+  const target = STORY_DEFINITIONS.find(item => item.id === 'market-mentor').links[0];
+  const venue = STORY_DEFINITIONS.find(item => item.id === target).trigger.location;
+  action(world, 't2_one', 'leave', {}, now + 5500);
+  if (venue !== 'street') action(world, 't2_one', 'enter', { site: venue }, now + 6600);
+  assert.throws(() => action(world, 't2_one', 'story-start', { storyId: target, event: 'follow-up' }, now + 7700), /trigger/);
+  const tomorrow = now + 86400000;
+  const offers = snapshot(world, 't2_one', tomorrow).storyOffers.filter(offer => offer.id === target);
+  assert.equal(offers.length, 1);
+  assert.equal(offers[0].event, 'follow-up');
+  assert.ok(offers[0].follows);
+  assert.ok(action(world, 't2_one', 'story-start', { storyId: target, event: 'follow-up' }, tomorrow).player.storyEngine.active[target]);
+});

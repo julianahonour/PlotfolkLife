@@ -54,6 +54,7 @@ export function applyRouteStory(player, option) {
   }
   story.stage = 'sent';
   story.resolution = option;
+  story.resolvedDay = player.day;
   player.credibility = Math.min(100, player.credibility + (option === 'publish' ? 6 : 3));
   if (option === 'internal') player.clout = Math.max(0, player.clout - 1);
   player.journal.unshift(option === 'publish'

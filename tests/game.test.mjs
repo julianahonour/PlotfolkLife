@@ -257,7 +257,7 @@ test('daily goals rotate and badges reflect completed activities only', () => {
   assert.deepEqual(absent.badges, played.badges);
 });
 
-test('a paid delivery opens a physical evidence route and a public correction appears in the next issue', () => {
+for (const resolution of ['publish', 'internal']) test(`a paid delivery resolves with ${resolution} after collecting both physical records`, () => {
   const game = play();
   game.create('ari');
   game.enter('ari', 'press');
@@ -278,13 +278,13 @@ test('a paid delivery opens a physical evidence route and a public correction ap
   game.act('ari', 'route-story', { option: 'read' });
   game.leave('ari');
   game.enter('ari', 'press');
-  const published = game.act('ari', 'route-story', { option: 'publish' });
-  assert.equal(published.player.routeStory.resolution, 'publish');
-  assert.equal(published.player.credibility, afterDelivery.credibility + 6);
+  const published = game.act('ari', 'route-story', { option: resolution });
+  assert.equal(published.player.routeStory.resolution, resolution);
+  assert.equal(published.player.credibility, afterDelivery.credibility + (resolution === 'publish' ? 6 : 3));
   assert.equal(published.city.routeCorrection, false);
   assert.throws(() => game.act('ari', 'route-story', { option: 'internal' }), /records/);
   game.advance(day);
   const neighbor = game.create('bex');
-  assert.equal(neighbor.city.routeCorrection, true);
+  assert.equal(neighbor.city.routeCorrection, resolution === 'publish');
   assert.equal(neighbor.player.routeStory, undefined);
 });

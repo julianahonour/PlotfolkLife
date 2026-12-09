@@ -112,3 +112,18 @@ test('private outcome does not schedule a public correction and corrupted queue 
   city.storyEffects = { pending: [{ id: 'unsafe-command', type: 'delete-save', dueDay: '2026-12-09', storyId: story.id }], applied: [] };
   assert.throws(() => processStoryEffects(city, now + 86_400_000), /Unsafe scheduled/);
 });
+
+test('missed rollovers publish developments in their scheduled historical issue', () => {
+  const city = world();
+  const future = '2026-12-09';
+  city.storyEffects = { pending: [{
+    id: `${Date.parse(future)}:garden-vote:open-garden:community-next-day`,
+    dueDay: future, storyId: 'garden-vote', endingId: 'open-garden', type: 'community-next-day',
+  }], applied: [] };
+  assert.equal(processStoryEffects(city, now + 3 * 86400000), 1);
+  assert.deepEqual(city.days[future].storyDevelopments, [
+    { storyId: 'garden-vote', endingId: 'open-garden', type: 'community-next-day' },
+  ]);
+  assert.equal(city.days['2026-12-11'], undefined);
+  assert.equal(processStoryEffects(city, now + 3 * 86400000), 0);
+});
