@@ -93,6 +93,7 @@ function open(title, fill) {
   body.replaceChildren();
   fill(body);
   if (!dialog.open) dialog.showModal();
+  else dialog.scrollTop = 0;
 }
 
 function close() {

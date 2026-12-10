@@ -13,9 +13,16 @@ async function communities(page) {
   await page.getByRole('button', { name: 'Communities', exact: true }).click();
 }
 
+async function resume(page) {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Continue your life', exact: true }).click({ timeout: 15000 });
+  await communities(page);
+}
+
 test('two local players use private club invitations and transfer leadership', async ({ page, browser, context }, info) => {
   test.skip(info.project.name !== 'desktop-1280', 'Focused two-session club permissions journey.');
-  test.setTimeout(120000);
+  // Multiple independent save resumes can exceed two minutes in software WebGL.
+  test.setTimeout(180000);
   const guestContext = await browser.newContext({ baseURL: info.project.use.baseURL });
   let guest = await guestContext.newPage();
   try {
@@ -37,23 +44,20 @@ test('two local players use private club invitations and transfer leadership', a
     await expect(page.getByText('Club invitation sent.')).toBeVisible();
     await page.close();
     guest = await guestContext.newPage();
-    await guest.goto('/');
-    await communities(guest);
+    await resume(guest);
     await guest.getByRole('button', { name: 'Join invited Mystery Circle' }).click();
     await expect(guest.getByText('Your role: member.')).toBeVisible();
     await guest.close();
     const host = await context.newPage();
-    await host.goto('/');
-    await communities(host);
+    await resume(host);
     club = host.locator('.feed-story').filter({ hasText: 'Mystery Circle' });
     await club.getByRole('button', { name: 'Transfer leadership to Bex' }).click();
     await expect(host.getByText('Bex will become organizer of Mystery Circle. You will become a steward.')).toBeVisible();
-    await host.getByRole('button', { name: 'Confirm transfer' }).click();
+    await host.getByRole('button', { name: 'Confirm transfer' }).press('Enter');
     await expect(club.getByText('Your role: steward.')).toBeVisible();
     await host.close();
     guest = await guestContext.newPage();
-    await guest.goto('/');
-    await communities(guest);
+    await resume(guest);
     await expect(guest.getByText('Your role: organizer.')).toBeVisible();
   } finally {
     await guestContext.close();
